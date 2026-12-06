@@ -39,7 +39,7 @@ func newProvider(cfg *config.Config, sc config.SourceConfig, client *http.Client
 		return &githubProvider{base: common}, nil
 	case "static":
 		return &staticProvider{base: common}, nil
-	case "chain":
+	case "chain", "newest":
 		chain := &chainProvider{base: common}
 		for i, sourceCfg := range sc.Sources {
 			provider, err := newProvider(cfg, sourceCfg, client, cache)
@@ -47,6 +47,9 @@ func newProvider(cfg *config.Config, sc config.SourceConfig, client *http.Client
 				return nil, fmt.Errorf("source.sources[%d]: %w", i, err)
 			}
 			chain.sources = append(chain.sources, provider)
+		}
+		if sc.Type == "newest" {
+			return &newestProvider{chainProvider: chain}, nil
 		}
 		return chain, nil
 	default:

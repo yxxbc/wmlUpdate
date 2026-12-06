@@ -382,7 +382,7 @@ func writeEngineError(w http.ResponseWriter, err error) {
 		status = http.StatusBadRequest
 	case "no_release", "no_asset":
 		status = http.StatusNotFound
-	case "source", "network":
+	case "source", "source_incomplete", "network":
 		status = http.StatusBadGateway
 	case "locked":
 		status = http.StatusConflict

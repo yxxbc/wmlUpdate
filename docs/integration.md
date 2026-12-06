@@ -125,6 +125,7 @@ Failure:
 | --- | --- | --- |
 | `config` | 2 | Invalid config, version or flags |
 | `source` / `network` | 3 | Source unavailable, malformed response, HTTP failure |
+| `source_incomplete` | 3 | Some feeds failed or were unusable; no available update could be established |
 | `no_release` / `no_asset` | 3 | Nothing eligible / no asset for this platform |
 | `integrity` | 4 | Signature, checksum or size failure |
 | `install` / `rollback` | 5 | Filesystem/install failure |

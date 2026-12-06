@@ -230,6 +230,36 @@ as the metadata source while downloading through a proxy:
 Mirrors receive no source `headers`/token. Credentials are only sent to the
 asset URL's original host (and same-host fallbacks).
 
+### Newest / concurrent discovery
+
+```json
+{
+  "type": "newest",
+  "sources": [
+    {"type": "github", "owner": "acme", "repo": "myapp"},
+    {"type": "static", "manifest_url": "https://mirror.example.com/stable/manifest.json"}
+  ]
+}
+```
+
+Unlike `chain`, `newest` queries up to eight leaf sources concurrently with
+an eight-second discovery budget (or an earlier caller deadline). Use a
+separate `static` child per independently updated mirror. Each child still
+supplies its latest channel-matching release; among these candidates, the
+highest SemVer with an eligible, verifiable platform artifact wins. Source
+order breaks version ties. A stable static feed cannot select prereleases. See the runnable configuration
+shape in [examples/config/newest.json](https://github.com/yxxbc/wmlUpdate/blob/main/examples/config/newest.json).
+
+A valid newer candidate is returned even if another source fails. If a source
+fails or offers an invalid/unsupported candidate and the successful sources
+cannot offer a newer release, `Check` returns `source_incomplete`, not an
+up-to-date result. Parent-context cancellation terminates the check. This is a
+discovery policy, not signed metadata expiry or proof that every mirror is
+fresh. Only configure trusted release sources.
+
+`Apply` is unchanged: it uses the exact checked release. Download failover
+requires the same version and the original SHA-256.
+
 ## `asset_rules`
 
 GitHub assets have no platform metadata, and self-hosted manifests may omit it.

@@ -102,7 +102,7 @@ func exitCode(err error) int {
 	switch engine.CodeOf(err) {
 	case "config":
 		return 2
-	case "source", "network", "no_release", "no_asset":
+	case "source", "source_incomplete", "network", "no_release", "no_asset":
 		return 3
 	case "integrity":
 		return 4

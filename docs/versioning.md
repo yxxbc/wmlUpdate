@@ -61,7 +61,8 @@ The stable public surface is:
 
 Within a major version:
 
-- **minor** releases add fields, sources, options and commands;
+- **minor** releases add fields, sources, options and commands. For example,
+  the opt-in `newest` source does not change existing `chain` semantics;
 - **patch** releases fix defects without changing documented behavior;
 - **major** releases may change or remove exported identifiers, method
   signatures or documented protocol semantics;

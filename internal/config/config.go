@@ -25,6 +25,9 @@ import (
 
 const CurrentSchemaVersion = 1
 
+// MaxNewestSources bounds the number of simultaneous discovery requests.
+const MaxNewestSources = 8
+
 // Config is the complete updater configuration. JSON is the only supported
 // format so it can be generated and consumed by any language.
 type Config struct {
@@ -46,10 +49,9 @@ type Config struct {
 
 // SourceConfig describes where releases are discovered and downloaded.
 type SourceConfig struct {
-	Type string `json:"type"` // github | static | chain
+	Type string `json:"type"` // github | static | chain | newest
 
-	// Chain: sources are tried in order. A source that fails to return valid
-	// metadata falls through to the next source.
+	// Chain tries sources in order; Newest checks them concurrently.
 	Sources []SourceConfig `json:"sources,omitempty"`
 
 	// GitHub
@@ -339,15 +341,18 @@ func finalizeSourceConfig(sc *SourceConfig, path string, depth int) error {
 		sc.AssetMirrors = mirrors
 	}
 	switch sc.Type {
-	case "chain":
+	case "chain", "newest":
 		if depth > 0 {
 			return fmt.Errorf("%s: nested source chains are not supported", path)
 		}
 		if len(sc.Sources) == 0 {
 			return fmt.Errorf("%s.sources must contain at least one source", path)
 		}
+		if sc.Type == "newest" && len(sc.Sources) > MaxNewestSources {
+			return fmt.Errorf("%s.sources must contain at most %d sources for newest discovery", path, MaxNewestSources)
+		}
 		if sc.ManifestURL != "" || len(sc.ManifestURLs) > 0 || sc.Owner != "" || sc.Repo != "" {
-			return fmt.Errorf("%s: chain sources must be configured inside sources[]", path)
+			return fmt.Errorf("%s: %s sources must be configured inside sources[]", path, sc.Type)
 		}
 		for i := range sc.Sources {
 			if err := finalizeSourceConfig(&sc.Sources[i], fmt.Sprintf("%s.sources[%d]", path, i), depth+1); err != nil {
@@ -408,7 +413,7 @@ func finalizeSourceConfig(sc *SourceConfig, path string, depth int) error {
 			sc.Headers = headers
 		}
 	default:
-		return fmt.Errorf("%s.type must be github, static or chain, got %q", path, sc.Type)
+		return fmt.Errorf("%s.type must be github, static, chain or newest, got %q", path, sc.Type)
 	}
 	return nil
 }

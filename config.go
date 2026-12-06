@@ -30,13 +30,15 @@ const (
 	SourceGitHub = "github"
 	SourceStatic = "static"
 	SourceChain  = "chain"
+	SourceNewest = "newest"
 )
 
 // SourceConfig describes GitHub Releases or a self-hosted manifest.
 type SourceConfig struct {
 	Type string `json:"type"`
 
-	// Chain tries sources in order until one returns valid metadata.
+	// Chain tries sources in order. Newest checks sources concurrently and
+	// selects the highest eligible release.
 	Sources []SourceConfig `json:"sources,omitempty"`
 
 	// GitHub Releases.

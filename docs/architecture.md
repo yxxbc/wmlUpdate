@@ -32,7 +32,8 @@ github.com/yxxbc/wmlUpdate (package wmlupdate)
        └─ internal/engine ──────── orchestration, checked snapshots, results
             ├─ internal/source ──┬─ github.go   Releases API + checksums
             │                    ├─ static.go   signed manifest + mirrors
-            │                    └─ chain.go    ordered failover
+            │                    ├─ chain.go    ordered failover
+            │                    └─ newest.go   bounded concurrent discovery
             ├─ internal/httpx ──── hardened client, retry, resumable download
             ├─ internal/manifest  manifest model, validation, signature
             ├─ internal/checksum  SHA-256 and sha256sum parsing

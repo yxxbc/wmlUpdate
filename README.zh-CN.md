@@ -80,6 +80,10 @@ result, err := u.Apply(ctx, update, wmlupdate.ApplyOptions{})
 不支持 iOS、iPadOS、Android、鸿蒙应用安装。这个 SDK 面向 Go 桌面端/服务端应用，
 不处理移动商店或移动端安装模型。
 
+自动发现可选择有序回退（`chain`），也可并发检查多个源选取最高适用版本（`newest`）。
+若部分源失败且没有可用新版，后者返回 `source_incomplete`，不会误报已是最新。
+详见[配置参考](docs/configuration.md)。
+
 ## 安装
 
 ```bash
