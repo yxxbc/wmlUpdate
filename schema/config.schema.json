@@ -293,7 +293,8 @@
           "enum": [
             "github",
             "static",
-            "chain"
+            "chain",
+            "newest"
           ]
         },
         "owner": {
@@ -336,7 +337,7 @@
           "items": {
             "$ref": "#/$defs/source"
           },
-          "description": "Ordered fallback sources for type=chain. Nested chains are rejected at runtime."
+          "description": "Ordered sources for type=chain or type=newest. Nested source groups are rejected at runtime."
         },
         "manifest_urls": {
           "type": "array",
@@ -397,7 +398,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "chain"
+                "enum": ["chain", "newest"]
               }
             }
           },
@@ -405,6 +406,22 @@
             "required": [
               "sources"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "newest"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "maxItems": 8
+              }
+            }
           }
         }
       ]

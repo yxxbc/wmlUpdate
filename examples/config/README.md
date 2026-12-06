@@ -5,6 +5,7 @@
 - `self-hosted.json` — a signed static manifest with an optional bearer header.
 - `chain.json` — GitHub plus static mirrors with asset template failover, proxy
   placeholder and macOS metadata options.
+- `newest.json` — concurrent discovery across GitHub and independent mirrors.
 - `publish.json` — input to `wml-update publish`.
 
 These are templates. Replace the app ID, repository, URLs, paths, public key and

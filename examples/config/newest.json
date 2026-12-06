@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/yxxbc/wmlUpdate/main/schema/config.schema.json",
+  "schema_version": 1,
+  "app_id": "com.example.myapp",
+  "channel": "stable",
+  "current_version": "1.4.2",
+  "source": {
+    "type": "newest",
+    "sources": [
+      {"type": "github", "owner": "acme", "repo": "myapp", "tag_prefix": "v"},
+      {"type": "static", "manifest_url": "https://mirror1.example.com/stable/manifest.json"},
+      {"type": "static", "manifest_url": "https://mirror2.example.com/stable/manifest.json"}
+    ]
+  },
+  "security": {
+    "public_key_file": "keys/signing-key.pub.pem"
+  },
+  "asset_rules": [
+    {"os": "darwin", "match": "myapp-{version}-macos-universal.zip", "format": "zip"},
+    {"os": "windows", "arch": "amd64", "match": "myapp-{version}-windows-amd64.zip", "format": "zip"},
+    {"os": "linux", "arch": "amd64", "match": "myapp-{version}-linux-amd64.tar.gz", "format": "tar.gz"}
+  ],
+  "install": {
+    "type": "external"
+  }
+}

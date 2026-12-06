@@ -198,25 +198,27 @@ func (e *Engine) CheckDetailed(ctx context.Context, currentVersion string) (*Che
 
 func (e *Engine) checkWith(ctx context.Context, current version.Version) (*Check, error) {
 	e.emitLog("source", "querying %s source", e.provider.Name())
-	rel, err := e.provider.Fetch(ctx)
-	if err != nil {
-		if errors.Is(err, source.ErrNoRelease) {
-			return nil, wrap("no_release", err)
+	var rel *release.Release
+	var asset release.Asset
+	if provider, ok := e.provider.(source.CandidateProvider); ok {
+		var err error
+		rel, asset, err = e.pickNewest(ctx, current, provider)
+		if err != nil {
+			return nil, err
 		}
-		return nil, wrap("source", err)
-	}
-	asset, err := selectAsset(rel, e.cfg, e.platform)
-	if err != nil {
-		return nil, wrap("no_asset", err)
-	}
-	if asset.SHA256 == "" && !e.cfg.Security.AllowUnverifiedAssets {
-		return nil, fail("integrity", "release %s has no SHA-256 for %s and security.allow_unverified_assets is false", rel.Tag, asset.Name)
-	}
-	if asset.SHA256 != "" && !validSHA256(asset.SHA256) {
-		return nil, fail("integrity", "release %s has an invalid SHA-256 for %s", rel.Tag, asset.Name)
-	}
-	if err := e.validateAsset(asset); err != nil {
-		return nil, err
+	} else {
+		var err error
+		rel, err = e.provider.Fetch(ctx)
+		if err != nil {
+			if errors.Is(err, source.ErrNoRelease) {
+				return nil, wrap("no_release", err)
+			}
+			return nil, wrap("source", err)
+		}
+		asset, err = e.checkedAsset(rel)
+		if err != nil {
+			return nil, err
+		}
 	}
 	res := &Result{
 		CurrentVersion: current.String(),
@@ -246,6 +248,104 @@ func (e *Engine) checkWith(ctx context.Context, current version.Version) (*Check
 		res.Status = StatusUpToDate
 	}
 	return &Check{Result: res, Current: current, Release: rel, Asset: asset}, nil
+}
+
+// pickNewest ranks only eligible candidates and never interprets partial
+// discovery as proof that no update exists.
+func (e *Engine) pickNewest(ctx context.Context, current version.Version, provider source.CandidateProvider) (*release.Release, release.Asset, error) {
+	candidates, err := provider.FetchCandidates(ctx)
+	if err != nil {
+		return nil, release.Asset{}, wrap("cancelled", err)
+	}
+	var best *release.Release
+	var asset release.Asset
+	var failures []error
+	for i, candidate := range candidates {
+		if candidate.Err != nil {
+			if !errors.Is(candidate.Err, source.ErrNoRelease) {
+				failures = append(failures, candidate.Err)
+			}
+			continue
+		}
+		rel := candidate.Release
+		// Static feeds must match the channel and cannot opt in to
+		// prereleases on stable. The GitHub provider already applies its
+		// configured prerelease policy before returning a release.
+		if rel.Source == "static" && e.cfg.Channel == "stable" && rel.Prerelease {
+			failures = append(failures, fmt.Errorf("source %d: prerelease %s on the stable channel", i+1, rel.Tag))
+			continue
+		}
+		selected, err := e.checkedNewestAsset(rel)
+		if err != nil {
+			failures = append(failures, fmt.Errorf("source %d: %w", i+1, err))
+			continue
+		}
+		if best == nil || rel.Version.Compare(best.Version) > 0 {
+			best, asset = rel, selected
+		}
+	}
+	if len(failures) > 0 && (best == nil || best.Version.Compare(current) <= 0) {
+		return nil, release.Asset{}, wrap("source_incomplete", fmt.Errorf("could not determine whether a newer release exists: %w", errors.Join(failures...)))
+	}
+	if best == nil {
+		return nil, release.Asset{}, wrap("no_release", source.ErrNoRelease)
+	}
+	return best, asset, nil
+}
+
+// checkedNewestAsset excludes explicitly incompatible metadata before any
+// filename rule can infer a platform, and rejects artifacts with no permitted
+// URL before they can outrank a usable release from another source.
+func (e *Engine) checkedNewestAsset(rel *release.Release) (release.Asset, error) {
+	filtered := *rel
+	filtered.Assets = make([]release.Asset, 0, len(rel.Assets))
+	for _, asset := range rel.Assets {
+		if asset.OS != "" && !strings.EqualFold(asset.OS, e.platform.OS) {
+			continue
+		}
+		if strings.EqualFold(asset.Arch, "universal") && e.platform.OS == "darwin" &&
+			(e.platform.Arch == "amd64" || e.platform.Arch == "arm64") {
+			// Treat Darwin universal manifests as architecture-neutral. The
+			// selected asset still gets the actual client architecture.
+			asset.Arch = ""
+		}
+		if asset.Arch != "" && !strings.EqualFold(asset.Arch, e.platform.Arch) {
+			continue
+		}
+		filtered.Assets = append(filtered.Assets, asset)
+	}
+	asset, err := e.checkedAsset(&filtered)
+	if err != nil {
+		return release.Asset{}, err
+	}
+	if asset.Size < 0 || asset.Size > e.cfg.Download.MaxBytes {
+		return release.Asset{}, fail("no_asset", "artifact %s is outside the configured download size limit", asset.Name)
+	}
+	policy := httpx.Policy{AllowInsecure: e.cfg.Security.AllowInsecureHTTP, AllowedHosts: e.cfg.Security.AllowedHosts}
+	for _, raw := range append([]string{asset.URL}, asset.FallbackURLs...) {
+		u, err := url.Parse(raw)
+		if err == nil && u.Host != "" && httpx.CheckURL(u, policy) == nil {
+			return asset, nil
+		}
+	}
+	return release.Asset{}, fail("no_asset", "artifact %s has no URL allowed by the network policy", asset.Name)
+}
+
+func (e *Engine) checkedAsset(rel *release.Release) (release.Asset, error) {
+	asset, err := selectAsset(rel, e.cfg, e.platform)
+	if err != nil {
+		return release.Asset{}, wrap("no_asset", err)
+	}
+	if asset.SHA256 == "" && !e.cfg.Security.AllowUnverifiedAssets {
+		return release.Asset{}, fail("integrity", "release %s has no SHA-256 for %s and security.allow_unverified_assets is false", rel.Tag, asset.Name)
+	}
+	if asset.SHA256 != "" && !validSHA256(asset.SHA256) {
+		return release.Asset{}, fail("integrity", "release %s has an invalid SHA-256 for %s", rel.Tag, asset.Name)
+	}
+	if err := e.validateAsset(asset); err != nil {
+		return release.Asset{}, err
+	}
+	return asset, nil
 }
 
 // Update checks, downloads, verifies and installs the latest release.

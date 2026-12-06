@@ -67,7 +67,7 @@ The same engine is exposed as:
 - **Windows, macOS and Linux**, `amd64` and `arm64`, using one CGO-free binary
   for the optional sidecar.
 - **GitHub Releases or self-hosted static manifests**, with an ordered **source
-  chain** and same-version/SHA-256 mirror failover.
+  chain**, opt-in concurrent newest discovery and same-version/SHA-256 mirror failover.
 - **SHA-256 for every artifact**, optional **Ed25519 detached signatures**,
   TLS enforcement and host allowlists.
 - **Transactional directory/file installs** with backups, crash recovery and

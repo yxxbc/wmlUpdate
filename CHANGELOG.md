@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Opt-in concurrent `newest` discovery across release sources, selecting the
+  highest platform-eligible version without reporting an incomplete check as
+  up to date. Existing ordered `chain` behavior is unchanged.
+
 ## [1.1.0] - 2026-10-28
 
 ### Added

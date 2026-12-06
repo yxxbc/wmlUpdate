@@ -213,7 +213,7 @@ if err != nil {
 ```
 
 `errors.Is(err, wmlupdate.ErrNoUpdate)` also works. Codes match the CLI/API
-protocol: `config`, `source`, `network`, `no_release`, `no_asset`, `integrity`,
+protocol: `config`, `source`, `source_incomplete`, `network`, `no_release`, `no_asset`, `integrity`,
 `install`, `rollback`, `locked`, `state`, `io`, `cancelled`, `no_update`.
 
 ## Lifetime and concurrency
