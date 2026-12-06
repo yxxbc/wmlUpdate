@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WML Update optional delta index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "app_id", "channel", "version", "entries"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "app_id": {"type": "string", "minLength": 1},
+    "channel": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "base_name", "base_sha256", "target_sha256", "url", "sha256", "size", "format"],
+        "properties": {
+          "from": {"type": "string", "minLength": 1},
+          "base_name": {"type": "string", "minLength": 1, "maxLength": 240},
+          "base_sha256": {"$ref": "#/$defs/sha256"},
+          "target_sha256": {"$ref": "#/$defs/sha256"},
+          "url": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "size": {"type": "integer", "minimum": 1},
+          "format": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+  }
+}

@@ -59,6 +59,7 @@ func newApp() *app {
 		a.doctorCmd(),
 		a.serveCmd(),
 		a.publishCmd(),
+		a.deltaCmd(),
 		a.keygenCmd(),
 		a.signCmd(),
 		a.verifyCmd(),

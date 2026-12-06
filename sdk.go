@@ -46,6 +46,10 @@ type Options struct {
 	CurrentVersion string
 	// Platform overrides the target platform for cross-platform packaging tests.
 	Platform *Platform
+	// CoalesceChecks shares overlapping Check calls with the same explicit
+	// current version on this Updater. Each caller can cancel independently.
+	// The shared operation does not inherit caller-specific context values.
+	CoalesceChecks bool
 	// Events receives progress, log and warning callbacks. It is invoked
 	// synchronously and should return quickly.
 	Events EventFunc
@@ -57,6 +61,7 @@ type Updater struct {
 	engine  *engine.Engine
 	mu      sync.RWMutex
 	current string
+	checks  *checkGroup
 }
 
 // New constructs an Updater.
@@ -99,7 +104,11 @@ func New(opts Options) (*Updater, error) {
 	if err != nil {
 		return nil, wrapError(engine.CodeOf(err), err)
 	}
-	return &Updater{engine: eng, current: opts.CurrentVersion}, nil
+	u := &Updater{engine: eng, current: opts.CurrentVersion}
+	if opts.CoalesceChecks {
+		u.checks = &checkGroup{}
+	}
+	return u, nil
 }
 
 // Close releases idle network connections. It is safe to call more than once.
@@ -144,7 +153,15 @@ func (u *Updater) Check(ctx context.Context) (*Update, error) {
 	u.mu.RLock()
 	current := u.current
 	u.mu.RUnlock()
-	chk, err := u.engine.CheckDetailed(ctx, current)
+	var chk *engine.Check
+	var err error
+	// If Check must read the installed version from disk, do not join an
+	// older state snapshot: another process may have installed an update.
+	if u.checks != nil && current != "" {
+		chk, err = u.checks.check(ctx, current, u.engine.CheckDetailed)
+	} else {
+		chk, err = u.engine.CheckDetailed(ctx, current)
+	}
 	if err != nil {
 		return nil, publicError(err)
 	}

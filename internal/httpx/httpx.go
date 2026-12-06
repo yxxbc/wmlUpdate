@@ -344,6 +344,14 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		return 0, fmt.Errorf("create download directory: %w", err)
 	}
 	part := opts.Dest + ".part"
+	if fi, err := os.Lstat(part); err == nil && !fi.Mode().IsRegular() {
+		return 0, errors.New("refusing non-regular partial download")
+	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return 0, fmt.Errorf("inspect partial download: %w", err)
+	}
+	if opts.ExpectedSize > 0 {
+		opts.MaxBytes = opts.ExpectedSize
+	}
 
 	if opts.ExpectedSize > 0 {
 		if info, err := os.Stat(part); err == nil && info.Size() == opts.ExpectedSize {
@@ -382,7 +390,9 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 			return downloaded, ctx.Err()
 		}
 		if errors.Is(err, ErrChecksum) || errors.Is(err, io.ErrUnexpectedEOF) {
-			_ = os.Remove(part)
+			if errors.Is(err, ErrChecksum) || opts.ExpectedSHA256 == "" {
+				_ = os.Remove(part)
+			}
 			continue
 		}
 		var se *StatusError

@@ -188,9 +188,13 @@ func TestNewestApplyUsesCheckedVersionAndDigestOnMirrorFailover(t *testing.T) {
 	wrong := newestManifest(t, "2.0.0", "stable", "wrong-asset", "linux", "amd64", "different bytes")
 	var moved atomic.Bool
 	var wrongDownloads atomic.Int32
+	var repeatedChecks atomic.Int32
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/primary":
+			if moved.Load() {
+				repeatedChecks.Add(1)
+			}
 			if moved.Load() {
 				_, _ = w.Write(published)
 			} else {
@@ -199,8 +203,14 @@ func TestNewestApplyUsesCheckedVersionAndDigestOnMirrorFailover(t *testing.T) {
 		case "/primary-asset":
 			http.NotFound(w, r)
 		case "/wrong":
+			if moved.Load() {
+				repeatedChecks.Add(1)
+			}
 			_, _ = w.Write(wrong)
 		case "/mirror":
+			if moved.Load() {
+				repeatedChecks.Add(1)
+			}
 			_, _ = w.Write(good)
 		case "/wrong-asset":
 			wrongDownloads.Add(1)
@@ -222,6 +232,9 @@ func TestNewestApplyUsesCheckedVersionAndDigestOnMirrorFailover(t *testing.T) {
 	res, err := u.Apply(context.Background(), upd, ApplyOptions{})
 	if err != nil || res.Status != StatusDownloaded || res.Version != "2.0.0" {
 		t.Fatalf("Apply = %+v, %v; want exact checked version", res, err)
+	}
+	if repeatedChecks.Load() != 0 {
+		t.Fatal("Apply should reuse already checked mirrors")
 	}
 	data, err := os.ReadFile(res.ArtifactPath)
 	if err != nil || string(data) != payload || wrongDownloads.Load() != 0 {
