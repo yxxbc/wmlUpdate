@@ -1371,23 +1371,24 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>       └─ internal/engine ──────── orchestration, checked snapshots, results
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>            ├─ internal/source ──┬─ github.go   Releases API + checksums
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            │                    ├─ static.go   signed manifest + mirrors
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            │                    └─ chain.go    ordered failover
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            ├─ internal/httpx ──── hardened client, retry, resumable download
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            ├─ internal/manifest  manifest model, validation, signature
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>            ├─ internal/checksum  SHA-256 and sha256sum parsing
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            ├─ internal/install ─┬─ Prepare    staging / extract / preserve
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            │                    └─ Apply      journal, backup, swap, rollback
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            ├─ internal/archive   safe zip/tar extraction and creation
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            ├─ internal/state     atomic JSON state and install journal
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            ├─ internal/lock      per-app advisory lock
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            └─ internal/sign      Ed25519 keys and detached signatures
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>cmd/wml-update
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  └─ internal/cli ──────────────── commands, release tooling, sidecar adapter
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>       ├─ internal/engine ──────── same engine as the SDK
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>       └─ internal/api ─────────── optional loopback HTTP API, jobs, SSE
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>internal/publish ───────────────── release archive/manifest/checksum tooling
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>            │                    ├─ chain.go    ordered failover
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            │                    └─ newest.go   bounded concurrent discovery
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            ├─ internal/httpx ──── hardened client, retry, resumable download
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>            ├─ internal/manifest  manifest model, validation, signature
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            ├─ internal/checksum  SHA-256 and sha256sum parsing
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            ├─ internal/install ─┬─ Prepare    staging / extract / preserve
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            │                    └─ Apply      journal, backup, swap, rollback
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            ├─ internal/archive   safe zip/tar extraction and creation
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            ├─ internal/state     atomic JSON state and install journal
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            ├─ internal/lock      per-app advisory lock
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>            └─ internal/sign      Ed25519 keys and detached signatures
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>cmd/wml-update
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  └─ internal/cli ──────────────── commands, release tooling, sidecar adapter
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>       ├─ internal/engine ──────── same engine as the SDK
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>       └─ internal/api ─────────── optional loopback HTTP API, jobs, SSE
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>internal/publish ───────────────── release archive/manifest/checksum tooling
 </code></pre></div>
 <p>The <strong>SDK is the primary product</strong>. <code>cmd/wml-update</code> is optional: it packages
 releases (<code>publish</code>, <code>keygen</code>, <code>sign</code>, <code>verify</code>) and exposes the same engine to
