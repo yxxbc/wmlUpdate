@@ -366,6 +366,7 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 
 	var lastErr error
 	var downloaded int64
+	restartedFromZero := false
 	for attempt := 0; attempt <= opts.Retries; attempt++ {
 		if attempt > 0 {
 			retryAfter := time.Duration(0)
@@ -377,6 +378,7 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 				return downloaded, err
 			}
 		}
+		partInfo, _ := os.Stat(part)
 		n, err := downloadOnce(ctx, client, opts, part)
 		downloaded = n
 		if err == nil {
@@ -389,15 +391,21 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		if ctx.Err() != nil {
 			return downloaded, ctx.Err()
 		}
+		var se *StatusError
+		badPartial := errors.Is(err, errRangeResponse) || errors.Is(err, ErrChecksum) ||
+			(errors.As(err, &se) && se.StatusCode == http.StatusRequestedRangeNotSatisfiable)
+		if !restartedFromZero && partInfo != nil && partInfo.Size() > 0 && badPartial {
+			// One bounded clean attempt repairs stale local bytes or an unusable Range
+			// response, even when the caller configured no network retries.
+			restartedFromZero = true
+			_ = os.Remove(part)
+			attempt--
+			continue
+		}
 		if errors.Is(err, ErrChecksum) || errors.Is(err, io.ErrUnexpectedEOF) {
 			if errors.Is(err, ErrChecksum) || opts.ExpectedSHA256 == "" {
 				_ = os.Remove(part)
 			}
-			continue
-		}
-		var se *StatusError
-		if errors.As(err, &se) && se.StatusCode == http.StatusRequestedRangeNotSatisfiable {
-			// downloadOnce removed the stale partial; retry from byte zero.
 			continue
 		}
 		if !retryableStatus(err) && !retryableNetworkError(err) {
@@ -414,6 +422,26 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		opts.Progress(downloaded, downloaded)
 	}
 	return downloaded, nil
+}
+
+var errRangeResponse = errors.New("invalid download range response")
+
+// contentRange validates a single byte range before any part is appended.
+func contentRange(header string, offset, contentLength, expectedSize, maxBytes int64) (int64, error) {
+	if !strings.HasPrefix(header, "bytes ") {
+		return 0, errRangeResponse
+	}
+	bounds, totalStr, hasTotal := strings.Cut(strings.TrimPrefix(header, "bytes "), "/")
+	startStr, endStr, hasBounds := strings.Cut(bounds, "-")
+	start, e1 := strconv.ParseInt(startStr, 10, 64)
+	end, e2 := strconv.ParseInt(endStr, 10, 64)
+	total, e3 := strconv.ParseInt(totalStr, 10, 64)
+	if !hasTotal || !hasBounds || e1 != nil || e2 != nil || e3 != nil ||
+		offset <= 0 || start != offset || end < start || end >= total || total > maxBytes ||
+		(expectedSize > 0 && expectedSize != total) || (contentLength >= 0 && contentLength != end-start+1) {
+		return 0, errRangeResponse
+	}
+	return total, nil
 }
 
 func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (int64, error) {
@@ -450,18 +478,16 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 	}
 	defer resp.Body.Close()
 
+	var rangeTotal int64
 	switch resp.StatusCode {
 	case http.StatusOK:
 		if offset > 0 {
 			offset = 0 // server ignored Range
 		}
 	case http.StatusPartialContent:
-		if offset == 0 {
-			return 0, errors.New("server returned partial content without a range request")
-		}
-		cr := resp.Header.Get("Content-Range")
-		if !strings.HasPrefix(cr, fmt.Sprintf("bytes %d-", offset)) {
-			return offset, fmt.Errorf("unexpected Content-Range %q", cr)
+		rangeTotal, err = contentRange(resp.Header.Get("Content-Range"), offset, resp.ContentLength, opts.ExpectedSize, opts.MaxBytes)
+		if err != nil {
+			return offset, err
 		}
 	case http.StatusRequestedRangeNotSatisfiable:
 		_ = os.Remove(part)
@@ -475,6 +501,9 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 	}
 
 	total := opts.ExpectedSize
+	if total == 0 {
+		total = rangeTotal
+	}
 	if total == 0 && resp.ContentLength >= 0 {
 		total = offset + resp.ContentLength
 	}
@@ -531,8 +560,8 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 	if copyErr != nil {
 		return written, copyErr
 	}
-	if opts.ExpectedSize > 0 && written != opts.ExpectedSize {
-		return written, fmt.Errorf("downloaded %d bytes, expected %d: %w", written, opts.ExpectedSize, io.ErrUnexpectedEOF)
+	if total > 0 && written != total {
+		return written, fmt.Errorf("downloaded %d bytes, expected %d: %w", written, total, io.ErrUnexpectedEOF)
 	}
 	return written, nil
 }
