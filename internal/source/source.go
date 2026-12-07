@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/config"
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
@@ -17,6 +18,13 @@ import (
 // ErrNoRelease means the source had no release eligible for the configured
 // channel.
 var ErrNoRelease = errors.New("no matching release found")
+
+// discoveryTimeout bounds one metadata attempt — a release listing, a manifest
+// plus its signature, or a checksum asset. It is deliberately separate from
+// Download.Timeout: a trickling or stalled metadata endpoint must not pin a
+// check for the download client's much longer timeout. Ordered source chains
+// still try the next source after one attempt hits this bound.
+const discoveryTimeout = 30 * time.Second
 
 // Provider discovers the latest eligible release.
 type Provider interface {
@@ -62,6 +70,18 @@ type base struct {
 	client  *http.Client
 	cache   *metadataCache
 	retries int
+	// discovery overrides discoveryTimeout for tests; zero uses the constant.
+	discovery time.Duration
+}
+
+// discoveryContext bounds one metadata attempt while preserving a tighter
+// caller deadline.
+func (b *base) discoveryContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	timeout := b.discovery
+	if timeout <= 0 {
+		timeout = discoveryTimeout
+	}
+	return context.WithTimeout(ctx, timeout)
 }
 
 func (b *base) fetchMetadata(ctx context.Context, rawURL string, headers map[string]string, maxBytes int64) ([]byte, error) {

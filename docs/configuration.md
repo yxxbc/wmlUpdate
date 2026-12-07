@@ -91,6 +91,15 @@ accepted and removed. Build metadata is ignored for ordering.
 Exactly one top-level source type is used. A source can itself be a chain of
 mirrors.
 
+Metadata discovery is bounded independently from downloads: one attempt — a
+GitHub release listing (including its checksum assets) or one static manifest
+plus its signature — must finish within 30 seconds. An ordered `chain` still
+tries its next source after one attempt fails or times out, and a static
+`manifest_urls` list still tries its next mirror. `newest` applies its own
+eight-second budget to the whole concurrent check. This keeps a stalled or
+trickling metadata endpoint from pinning a check for the much longer
+`download.timeout`.
+
 ### GitHub
 
 ```json

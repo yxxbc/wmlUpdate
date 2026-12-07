@@ -33,7 +33,9 @@ func (p *staticProvider) Fetch(ctx context.Context) (*release.Release, error) {
 	}
 	var failures []string
 	for _, manifestURL := range manifestURLs {
-		rel, err := p.fetchOne(ctx, manifestURL, manifestURLs)
+		attemptCtx, cancel := p.discoveryContext(ctx)
+		rel, err := p.fetchOne(attemptCtx, manifestURL, manifestURLs)
+		cancel()
 		if err == nil {
 			return rel, nil
 		}

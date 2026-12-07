@@ -46,6 +46,8 @@ type ghAsset struct {
 }
 
 func (p *githubProvider) Fetch(ctx context.Context) (*release.Release, error) {
+	ctx, cancel := p.discoveryContext(ctx)
+	defer cancel()
 	cfg := p.cfg
 	token, err := p.githubToken()
 	if err != nil {

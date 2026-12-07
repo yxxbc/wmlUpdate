@@ -436,7 +436,7 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 	asset := chk.Asset
 	res := cloneResult(chk.Result)
 
-	artifactPath, err := e.download(ctx, chk)
+	artifactPath, artifactDigest, err := e.download(ctx, chk)
 	if err != nil {
 		return nil, err
 	}
@@ -445,9 +445,7 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 	}
 	res.ArtifactPath = artifactPath
 	if res.Asset.SHA256 == "" {
-		if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
-			res.Asset.SHA256 = sha
-		}
+		res.Asset.SHA256 = artifactDigest
 	}
 	if e.cfg.Install.Type == "external" {
 		st.LastCheck = time.Now().UTC()
@@ -516,14 +514,12 @@ func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) 
 	if res.Status == StatusUpToDate {
 		return res, nil
 	}
-	artifactPath, err := e.download(ctx, chk)
+	artifactPath, artifactDigest, err := e.download(ctx, chk)
 	if err != nil {
 		return nil, err
 	}
 	if res.Asset.SHA256 == "" {
-		if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
-			res.Asset.SHA256 = sha
-		}
+		res.Asset.SHA256 = artifactDigest
 	}
 	if opts.Output != "" {
 		absOutput, err := filepath.Abs(opts.Output)
@@ -682,14 +678,14 @@ func sameArtifact(a, b release.Asset) bool {
 		(a.Size == 0 || b.Size == 0 || a.Size == b.Size)
 }
 
-func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
+func (e *Engine) download(ctx context.Context, chk *Check) (string, string, error) {
 	rel, asset := chk.Release, chk.Asset
 	if asset.SHA256 != "" && !validSHA256(asset.SHA256) {
-		return "", fail("integrity", "invalid SHA-256 for %s", asset.Name)
+		return "", "", fail("integrity", "invalid SHA-256 for %s", asset.Name)
 	}
 	downloads, err := e.store.Subdir("downloads")
 	if err != nil {
-		return "", wrap("state", err)
+		return "", "", wrap("state", err)
 	}
 	base := sanitizeFilename(path.Base(asset.Name))
 	if base == "" {
@@ -705,7 +701,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 		if _, err := os.Stat(dest); err == nil {
 			if digest, _, err := checksum.File(dest); err == nil && strings.EqualFold(digest, asset.SHA256) {
 				e.emitLog("download", "using cached verified artifact")
-				return dest, nil
+				return dest, strings.ToLower(asset.SHA256), nil
 			}
 			_ = os.Remove(dest)
 		}
@@ -718,10 +714,10 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 	verified := asset.SHA256 != ""
 	if e.cfg.Download.EnableDelta && verified && rel.DeltaIndexURL != "" && asset.Size > 0 && asset.Size <= e.cfg.Download.MaxBytes {
 		if err := e.tryDelta(ctx, chk, downloads, dest); err == nil {
-			return dest, nil
+			return dest, strings.ToLower(asset.SHA256), nil
 		}
 		if err := ctx.Err(); err != nil {
-			return "", wrap("cancelled", err)
+			return "", "", wrap("cancelled", err)
 		}
 		e.emitLog("download", "delta unavailable; using the full artifact")
 	}
@@ -788,19 +784,26 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 		return false
 	}
 
+	finish := func() (string, string, error) {
+		path, digest, err := e.finishDownload(dest, downloaded, verified)
+		if digest == "" {
+			digest = strings.ToLower(asset.SHA256)
+		}
+		return path, digest, err
+	}
 	if tryAsset(asset) {
-		return e.finishDownload(dest, downloaded, verified)
+		return finish()
 	}
 	for _, mirror := range chk.Mirrors {
 		if ctx.Err() != nil {
 			break
 		}
 		if tryAsset(mirror) {
-			return e.finishDownload(dest, downloaded, verified)
+			return finish()
 		}
 	}
 	if err := ctx.Err(); err != nil {
-		return "", wrap("cancelled", err)
+		return "", "", wrap("cancelled", err)
 	}
 
 	// A source chain can provide the same version from another mirror after
@@ -815,7 +818,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 				continue
 			}
 			if tryAsset(fallbackAsset) {
-				return e.finishDownload(dest, downloaded, verified)
+				return finish()
 			}
 		}
 		if fallbackErr != nil && lastErr == nil {
@@ -833,24 +836,26 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 	case errors.As(lastErr, &se):
 		code = "network"
 	}
-	return "", wrap(code, lastErr)
+	return "", "", wrap(code, lastErr)
 }
 
-func (e *Engine) finishDownload(dest string, n int64, verified bool) (string, error) {
+// finishDownload finalizes a downloaded artifact. For unverified artifacts it
+// returns the computed digest so callers do not have to hash the file again.
+func (e *Engine) finishDownload(dest string, n int64, verified bool) (string, string, error) {
 	if !verified {
 		digest, size, err := checksum.File(dest)
 		if err != nil {
-			return "", wrap("integrity", err)
+			return "", "", wrap("integrity", err)
 		}
 		e.sink.Emit(event.Event{
 			Type:    event.TypeWarning,
 			Phase:   "verify",
 			Message: fmt.Sprintf("unverified artifact downloaded: sha256=%s size=%d", digest, size),
 		})
-	} else {
-		e.emitLog("verify", "SHA-256 verified (%d bytes)", n)
+		return dest, digest, nil
 	}
-	return dest, nil
+	e.emitLog("verify", "SHA-256 verified (%d bytes)", n)
+	return dest, "", nil
 }
 
 func hostOfURL(raw string) string {

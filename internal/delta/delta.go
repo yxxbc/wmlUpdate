@@ -22,7 +22,7 @@ const (
 	opCopy      = 1
 	opLiteral   = 2
 	maxOps      = 1 << 20
-	scratchSize = 32 << 10
+	scratchSize = 256 << 10
 )
 
 // Apply reconstructs an artifact into caller-owned scratch storage. The caller
