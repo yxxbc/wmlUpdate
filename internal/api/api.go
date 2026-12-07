@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yxxbc/wmlUpdate/internal/checkflight"
 	"github.com/yxxbc/wmlUpdate/internal/config"
 	"github.com/yxxbc/wmlUpdate/internal/engine"
 	"github.com/yxxbc/wmlUpdate/internal/event"
@@ -40,6 +41,7 @@ type Server struct {
 	token    string
 	logger   *slog.Logger
 	jobs     *jobManager
+	checks   *checkflight.Group[*engine.Result]
 	http     *http.Server
 }
 
@@ -60,6 +62,7 @@ func New(cfg *config.Config, p platform.Platform, opts Options) (*Server, error)
 		token:    opts.Token,
 		logger:   opts.Logger,
 		jobs:     newJobManager(),
+		checks:   &checkflight.Group[*engine.Result]{},
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/health", s.handleHealth)
@@ -158,13 +161,24 @@ func (s *Server) handleCheck(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", err.Error())
 		return
 	}
-	eng, err := engine.New(s.cfg, s.platform, event.NopSink{})
-	if err != nil {
-		writeEngineError(w, err)
-		return
+	run := func(ctx context.Context) (*engine.Result, error) {
+		eng, err := engine.New(s.cfg, s.platform, event.NopSink{})
+		if err != nil {
+			return nil, err
+		}
+		defer eng.Close()
+		return eng.Check(ctx, req.CurrentVersion)
 	}
-	defer eng.Close()
-	res, err := eng.Check(r.Context(), req.CurrentVersion)
+	var res *engine.Result
+	var err error
+	if req.CurrentVersion != "" {
+		// Concurrent checks of the same explicit version share one discovery.
+		// A check that must read the installed version from disk starts fresh:
+		// another process may have installed an update since an older flight.
+		res, err = s.checks.Do(r.Context(), req.CurrentVersion, run)
+	} else {
+		res, err = run(r.Context())
+	}
 	if err != nil {
 		writeEngineError(w, err)
 		return

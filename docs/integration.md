@@ -255,6 +255,12 @@ Returns the same result object used by the CLI (`status`, versions, notes,
 asset). HTTP status reflects whether the check itself succeeded; `up_to_date` is
 a 200, not an error.
 
+Overlapping checks that pass the same explicit `current_version` share one
+discovery request, so a burst from several windows does not multiply source
+traffic or GitHub rate-limit usage. A completed check is not cached: the next
+call performs a fresh discovery. Omitting `current_version` always starts a
+fresh check because the installed version is read from state.
+
 ### Update job
 
 ```http

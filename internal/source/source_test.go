@@ -15,6 +15,7 @@ import (
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
 	"github.com/yxxbc/wmlUpdate/internal/manifest"
 	"github.com/yxxbc/wmlUpdate/internal/platform"
+	"github.com/yxxbc/wmlUpdate/internal/release"
 	"github.com/yxxbc/wmlUpdate/internal/sign"
 )
 
@@ -379,5 +380,84 @@ func TestGitHubDiscoveryBounded(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 3*time.Second {
 		t.Fatalf("stalled listing held discovery for %s", elapsed)
+	}
+}
+
+func TestStaticSignedManifestFetchesSignatureConcurrently(t *testing.T) {
+	priv, pub, _ := sign.Generate()
+	pubPEM, _ := sign.EncodePublicPEM(pub)
+	dir := t.TempDir()
+	pubPath := filepath.Join(dir, "key.pub")
+	if err := os.WriteFile(pubPath, pubPEM, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := &manifest.Manifest{
+		SchemaVersion: 1, AppID: "com.example.source", Channel: "stable", Version: "2.1.0",
+		Assets: []manifest.Asset{{Name: "app.zip", URL: "app.zip", SHA256: strings.Repeat("d", 64)}},
+	}
+	raw, err := manifest.Marshal(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sig := sign.Sign(priv, raw)
+
+	reached := make(chan string, 2)
+	gate := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case reached <- r.URL.Path:
+		case <-r.Context().Done():
+			return
+		}
+		select {
+		case <-gate:
+		case <-r.Context().Done():
+			return
+		}
+		switch r.URL.Path {
+		case "/manifest.json":
+			_, _ = w.Write(raw)
+		case "/manifest.json.sig":
+			_, _ = w.Write([]byte(sig))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	cfg := writeCfg(t, dir,
+		`{"type":"static","manifest_url":"`+server.URL+`/manifest.json"}`,
+		`, "security": {"public_key_file": "`+filepath.ToSlash(pubPath)+`"}`)
+	p, err := New(cfg, httpx.NewClient(10*time.Second, httpx.Policy{AllowInsecure: true}), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	type fetched struct {
+		rel *release.Release
+		err error
+	}
+	done := make(chan fetched, 1)
+	go func() {
+		rel, err := p.Fetch(context.Background())
+		done <- fetched{rel, err}
+	}()
+
+	seen := map[string]bool{}
+	for len(seen) < 2 {
+		select {
+		case path := <-reached:
+			seen[path] = true
+		case <-time.After(5 * time.Second):
+			t.Fatalf("only %v were requested before the gate; manifest and signature are sequential", seen)
+		}
+	}
+	close(gate)
+	result := <-done
+	if result.err != nil {
+		t.Fatal(result.err)
+	}
+	if result.rel.Version.String() != "2.1.0" {
+		t.Fatalf("version = %s", result.rel.Version)
 	}
 }

@@ -220,7 +220,10 @@ protocol: `config`, `source`, `source_incomplete`, `network`, `no_release`, `no_
 
 - `New` opens the state directory and configures an HTTP client.
 - `Close` releases idle HTTP connections. It does not cancel in-flight calls.
-- `Check` is read-only and safe to call concurrently.
+- `Check` is read-only and safe to call concurrently. With
+  `Options.CoalesceChecks`, overlapping checks with the same explicit current
+  version share one discovery; each caller still receives its own `Update`
+  value, and a caller's cancellation does not abort the others.
 - `Apply` takes a per-application file lock; mutating calls are serialized.
 - An `Update` is an opaque checked snapshot. Call `Check` and `Apply` in the same
   process; do not serialize it or construct it manually.

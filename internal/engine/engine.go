@@ -13,9 +13,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/buildinfo"
 	"github.com/yxxbc/wmlUpdate/internal/checksum"
 	"github.com/yxxbc/wmlUpdate/internal/config"
@@ -721,6 +723,9 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 		}
 		e.emitLog("download", "delta unavailable; using the full artifact")
 	}
+	// Bound the artifact cache only when a new download is about to start; a
+	// cache hit returned above and must not be pruned.
+	pruneDownloads(downloads)
 	if !verified {
 		e.sink.Emit(event.Event{
 			Type:    event.TypeWarning,
@@ -866,6 +871,54 @@ func hostOfURL(raw string) string {
 	return u.Host
 }
 
+const (
+	// Keep recent artifacts as delta bases and to make a repeated fetch cheap,
+	// but stop the download cache from growing without bound.
+	keepDownloadArtifacts = 4
+	downloadGrace         = 24 * time.Hour
+	partialRetention      = 7 * 24 * time.Hour
+)
+
+// pruneDownloads bounds the artifact cache. The newest few artifacts are kept
+// for delta bases; older ones and stale partial downloads are removed. A fresh
+// .part file is preserved so an interrupted download can still resume.
+func pruneDownloads(dir string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	type artifact struct {
+		path string
+		mod  time.Time
+	}
+	var artifacts []artifact
+	now := time.Now()
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		info, err := entry.Info()
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		path := filepath.Join(dir, entry.Name())
+		if strings.HasSuffix(entry.Name(), ".part") {
+			if now.Sub(info.ModTime()) > partialRetention {
+				_ = os.Remove(path)
+			}
+			continue
+		}
+		artifacts = append(artifacts, artifact{path: path, mod: info.ModTime()})
+	}
+	sort.Slice(artifacts, func(i, j int) bool { return artifacts[i].mod.After(artifacts[j].mod) })
+	for i, artifact := range artifacts {
+		if i < keepDownloadArtifacts || now.Sub(artifact.mod) <= downloadGrace {
+			continue
+		}
+		_ = os.Remove(artifact.path)
+	}
+}
+
 func (e *Engine) recordCheck(st *state.State) {
 	st.LastCheck = time.Now().UTC()
 	st.Channel = e.cfg.Channel
@@ -969,7 +1022,7 @@ func copyOutput(src, dst string) error {
 	}
 	tmpName := tmp.Name()
 	defer os.Remove(tmpName)
-	if _, err := io.Copy(tmp, in); err != nil {
+	if _, err := bufcopy.Copy(tmp, in); err != nil {
 		_ = tmp.Close()
 		return err
 	}

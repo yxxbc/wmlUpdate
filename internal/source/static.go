@@ -50,28 +50,47 @@ func (p *staticProvider) Fetch(ctx context.Context) (*release.Release, error) {
 func (p *staticProvider) fetchOne(ctx context.Context, manifestURL string, allManifestURLs []string) (*release.Release, error) {
 	cfg := p.cfg
 	headers := cfg.Source.Headers
-	body, err := p.fetchMetadata(ctx, manifestURL, headers, 4<<20)
-	if err != nil {
-		return nil, fmt.Errorf("download manifest: %w", err)
-	}
-
 	pub, err := cfg.PublicKey()
 	if err != nil {
 		return nil, err
 	}
+
+	// The manifest and its detached signature are independent immutable
+	// documents for one check; fetch the signature alongside the manifest so a
+	// signed feed costs one round trip instead of two. The channel is buffered:
+	// if the manifest fails first, the signature request is canceled via ctx and
+	// its goroutine can still deliver without blocking.
+	type sigFetch struct {
+		body   []byte
+		status int
+		err    error
+	}
+	var sigCh chan sigFetch
 	if len(pub) > 0 {
 		sigURL, err := manifest.SignatureURL(manifestURL)
 		if err != nil {
 			return nil, fmt.Errorf("build manifest signature URL: %w", err)
 		}
-		sigBody, _, status, err := httpx.GetBytes(ctx, p.client, sigURL, headers, 1<<20, p.retries)
-		if err != nil {
-			return nil, fmt.Errorf("download manifest signature: %w", err)
+		sigCh = make(chan sigFetch, 1)
+		go func() {
+			sigBody, _, status, err := httpx.GetBytes(ctx, p.client, sigURL, headers, 1<<20, p.retries)
+			sigCh <- sigFetch{body: sigBody, status: status, err: err}
+		}()
+	}
+
+	body, err := p.fetchMetadata(ctx, manifestURL, headers, 4<<20)
+	if err != nil {
+		return nil, fmt.Errorf("download manifest: %w", err)
+	}
+	if sigCh != nil {
+		sig := <-sigCh
+		if sig.err != nil {
+			return nil, fmt.Errorf("download manifest signature: %w", sig.err)
 		}
-		if status != http.StatusOK {
-			return nil, fmt.Errorf("download manifest signature: unexpected HTTP %d", status)
+		if sig.status != http.StatusOK {
+			return nil, fmt.Errorf("download manifest signature: unexpected HTTP %d", sig.status)
 		}
-		if err := manifest.Verify(body, string(sigBody), ed25519.PublicKey(pub)); err != nil {
+		if err := manifest.Verify(body, string(sig.body), ed25519.PublicKey(pub)); err != nil {
 			return nil, err
 		}
 	}
