@@ -88,13 +88,11 @@ func (c *metadataCache) get(key, rawURL string, maxBytes int64) (cachedResponse,
 	if c == nil || c.dir == "" {
 		return cachedResponse{}, false
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for _, v := range c.warm {
-		if v.key == key && int64(len(v.response.Body)) <= maxBytes {
-			return v.response, true
-		}
+	if entry, ok := c.warmGet(key, maxBytes); ok {
+		return entry, true
 	}
+	// Read and decode outside the mutex: concurrent "newest" discovery shares
+	// one cache, and disk I/O must not serialize independent sources.
 	f, err := os.Open(c.path(key))
 	if err != nil {
 		return cachedResponse{}, false
@@ -114,28 +112,48 @@ func (c *metadataCache) get(key, rawURL string, maxBytes int64) (cachedResponse,
 	if err := json.Unmarshal(data, &entry); err != nil || entry.URL != rawURL || len(entry.Body) == 0 || int64(len(entry.Body)) > maxBytes {
 		return cachedResponse{}, false
 	}
+	c.mu.Lock()
 	c.remember(key, entry)
+	c.mu.Unlock()
 	return entry, true
+}
+
+func (c *metadataCache) warmGet(key string, maxBytes int64) (cachedResponse, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, v := range c.warm {
+		if v.key == key && int64(len(v.response.Body)) <= maxBytes {
+			return v.response, true
+		}
+	}
+	return cachedResponse{}, false
+}
+
+func (c *metadataCache) forget(key string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for i := range c.warm {
+		if c.warm[i].key == key {
+			c.warm[i] = memoryEntry{}
+		}
+	}
 }
 
 func (c *metadataCache) put(key string, entry cachedResponse) error {
 	if c == nil || c.dir == "" {
 		return nil
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	if entry.ETag == "" && entry.LastModified == "" {
 		// The latest representation is not cacheable. Do not send historic
 		// validators on a later request.
-		for i := range c.warm {
-			if c.warm[i].key == key {
-				c.warm[i] = memoryEntry{}
-			}
-		}
+		c.forget(key)
 		_ = os.Remove(c.path(key))
 		return nil
 	}
+	c.mu.Lock()
 	c.remember(key, entry)
+	c.mu.Unlock()
+	// Persist outside the mutex; rename keeps readers from seeing a torn file.
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
 		return err
 	}

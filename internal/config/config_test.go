@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/platform"
 )
@@ -54,6 +55,9 @@ func TestLoadAndDefaults(t *testing.T) {
 	}
 	if cfg.Download.MaxBytes != 2<<30 || cfg.Download.Retries != 3 {
 		t.Errorf("download defaults not applied: %+v", cfg.Download)
+	}
+	if cfg.Download.Concurrency != 4 || cfg.Download.StallTimeout.Value() != time.Minute {
+		t.Errorf("download throughput defaults not applied: %+v", cfg.Download)
 	}
 	if cfg.Security.ChecksumsAsset != "checksums.txt" {
 		t.Errorf("checksums default = %q", cfg.Security.ChecksumsAsset)

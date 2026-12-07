@@ -525,6 +525,8 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.
   "max_bytes": 2147483648,
   "timeout": "30m",
   "retries": 3,
+  "concurrency": 4,
+  "stall_timeout": "60s",
   "proxy": "http://127.0.0.1:7890"
 }
 ```
@@ -534,11 +536,20 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.
 | `max_bytes` | 2 GiB | Maximum artifact size and extraction-expansion budget |
 | `timeout` | `30m` | Overall HTTP client timeout |
 | `retries` | `3` | Retries for transient source/download failures (0–10) |
+| `concurrency` | `4` | Parallel Range requests for artifacts of 4 MiB or more. `0` selects the default; `-1` forces sequential downloads (-1–16) |
+| `stall_timeout` | `60s` | Abort a transfer that receives no bytes for this long. A negative value disables the watchdog |
 | `proxy` | env | Explicit HTTP, HTTPS, SOCKS5 or SOCKS5H proxy. Overrides `HTTP_PROXY`/`HTTPS_PROXY`. Supports `${ENV_VAR}` |
 
 Retries honor `Retry-After` for 429/503 responses. Downloads resume from a
 `.part` file using HTTP Range requests. A final file only appears after size and
 SHA-256 verification.
+
+Large artifacts are fetched with a bounded number of parallel Range requests
+after a one-byte capability probe. A server that ignores Range requests, changes
+its size mid-transfer or corrupts a chunk falls back to the sequential resumable
+path, and the whole file is still verified against the expected SHA-256. The
+stall watchdog turns a hung connection into a retryable error instead of waiting
+for the overall `timeout`.
 
 A configured proxy applies to metadata, signatures, artifacts and redirects.
 Proxy credentials are not logged. An explicit proxy is trusted configuration;
