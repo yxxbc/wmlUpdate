@@ -16,7 +16,7 @@
         <link rel="prev" href="../self-hosting/">
       
       
-        <link rel="next" href="../security/">
+        <link rel="next" href="../delta/">
       
       
         
@@ -703,12 +703,56 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What this borrows from fast updaters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#avoid-duplicate-sdk-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Avoid duplicate SDK checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional delta updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -814,10 +858,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
         
           
-          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="">
             
   
   
@@ -835,8 +879,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_15">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1211,6 +1255,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What this borrows from fast updaters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#avoid-duplicate-sdk-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Avoid duplicate SDK checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1403,6 +1464,18 @@ the user is ready; the deferred helper handles the eventual exit.</p>
 </ul>
 <p>It deliberately leaves scheduling, UI prompts and restart policy to the
 embedding application.</p>
+<h3 id="avoid-duplicate-sdk-checks">Avoid duplicate SDK checks<a class="headerlink" href="#avoid-duplicate-sdk-checks" title="Permanent link">&para;</a></h3>
+<p>Set <code>Options.CoalesceChecks: true</code> when several UI or scheduling paths can call
+<code>Check</code> at the same time and the Updater is given an explicit current version.
+Those calls share only the in-flight metadata work; a subsequent check still
+revalidates each source. A caller's cancellation only cancels its own wait;
+when no callers remain, the SDK cancels the shared work. Per-caller context
+values are not passed to the shared request. Reuse the Updater instead of
+creating one for each check to also reuse HTTP connections and the small
+in-memory metadata cache.</p>
+<p>To compare the hot HTTP 304 path with disk-only cache revalidation, run
+<code>go test ./internal/source -run '^$' -bench '^BenchmarkMetadata304$' -benchmem</code>.
+The benchmark uses a loopback origin and is not a WAN latency or RSS measure.</p>
 
 
 
@@ -1455,13 +1528,13 @@ embedding application.</p>
         
         
           
-          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: Security">
+          <a href="../delta/" class="md-footer__link md-footer__link--next" aria-label="Next: Optional delta updates">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Security
+                Optional delta updates
               </div>
             </div>
             <div class="md-footer__button md-icon">
