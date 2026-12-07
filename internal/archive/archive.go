@@ -15,6 +15,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 )
 
 const (
@@ -277,7 +279,7 @@ func (s *extractState) addFile(target string, mode os.FileMode, size int64, r io
 		return fmt.Errorf("create file: %w", err)
 	}
 	remaining := s.opts.MaxBytes - s.bytes
-	written, copyErr := io.Copy(f, io.LimitReader(r, remaining+1))
+	written, copyErr := bufcopy.Copy(f, io.LimitReader(r, remaining+1))
 	if copyErr == nil && written > remaining {
 		copyErr = fmt.Errorf("archive expands beyond %d bytes", s.opts.MaxBytes)
 	}
@@ -590,7 +592,7 @@ func writeZipDir(zw *zip.Writer, root string) error {
 		if err != nil {
 			return err
 		}
-		_, copyErr := io.Copy(w, file)
+		_, copyErr := bufcopy.Copy(w, file)
 		closeErr := file.Close()
 		if copyErr != nil {
 			return copyErr
@@ -647,7 +649,7 @@ func writeTarDir(tw *tar.Writer, root string) error {
 		if err != nil {
 			return err
 		}
-		_, copyErr := io.Copy(tw, file)
+		_, copyErr := bufcopy.Copy(tw, file)
 		closeErr := file.Close()
 		if copyErr != nil {
 			return copyErr

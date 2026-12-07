@@ -310,3 +310,74 @@ func TestStaticManifestURLsFallback(t *testing.T) {
 		t.Fatalf("no asset mirror URLs: %+v", rel.Assets[0])
 	}
 }
+
+// stalledBody writes a partial JSON body and then waits for the client to
+// cancel, modelling a mirror that trickles bytes instead of failing cleanly.
+func stalledBody(t *testing.T) http.HandlerFunc {
+	t.Helper()
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"schema_version":`))
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		<-r.Context().Done()
+	}
+}
+
+func TestStaticStalledMirrorFallsThrough(t *testing.T) {
+	m := &manifest.Manifest{
+		SchemaVersion: 1, AppID: "com.example.source", Channel: "stable", Version: "5.0.0",
+		Assets: []manifest.Asset{{Name: "app.zip", URL: "app.zip", SHA256: strings.Repeat("c", 64)}},
+	}
+	raw, _ := manifest.Marshal(m)
+	stalled := httptest.NewServer(stalledBody(t))
+	defer stalled.Close()
+	good := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write(raw)
+	}))
+	defer good.Close()
+
+	dir := t.TempDir()
+	cfg := writeCfg(t, dir,
+		`{"type":"static","manifest_urls":["`+stalled.URL+`/manifest.json","`+good.URL+`/manifest.json"]}`,
+		"")
+	p, err := New(cfg, httpx.NewClient(30*time.Second, httpx.Policy{AllowInsecure: true}), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.(*staticProvider).discovery = 150 * time.Millisecond
+	start := time.Now()
+	rel, err := p.Fetch(context.Background())
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if rel.Version.String() != "5.0.0" {
+		t.Fatalf("version = %s", rel.Version)
+	}
+	if elapsed := time.Since(start); elapsed > 3*time.Second {
+		t.Fatalf("stalled mirror held discovery for %s", elapsed)
+	}
+}
+
+func TestGitHubDiscoveryBounded(t *testing.T) {
+	stalled := httptest.NewServer(stalledBody(t))
+	defer stalled.Close()
+	dir := t.TempDir()
+	cfg := writeCfg(t, dir,
+		`{"type":"github","owner":"acme","repo":"app","api_base":"`+stalled.URL+`"}`,
+		"")
+	p, err := New(cfg, httpx.NewClient(30*time.Second, httpx.Policy{AllowInsecure: true}), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.(*githubProvider).discovery = 150 * time.Millisecond
+	start := time.Now()
+	if _, err := p.Fetch(context.Background()); err == nil {
+		t.Fatal("stalled GitHub listing was accepted")
+	}
+	if elapsed := time.Since(start); elapsed > 3*time.Second {
+		t.Fatalf("stalled listing held discovery for %s", elapsed)
+	}
+}

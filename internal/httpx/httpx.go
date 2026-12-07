@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 )
 
 // Policy constrains outbound requests.
@@ -669,7 +671,7 @@ func verifyFile(path, expectedSHA256 string, expectedSize int64, allowUnverified
 	}
 	defer f.Close()
 	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
+	if _, err := bufcopy.Copy(h, f); err != nil {
 		return fmt.Errorf("hash download: %w", err)
 	}
 	got := hex.EncodeToString(h.Sum(nil))

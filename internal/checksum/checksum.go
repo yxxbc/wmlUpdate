@@ -6,10 +6,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"io"
 	"os"
 	"path"
 	"strings"
+
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 )
 
 // File computes the SHA-256 and size of path.
@@ -20,7 +21,7 @@ func File(path string) (digest string, size int64, err error) {
 	}
 	defer f.Close()
 	h := sha256.New()
-	n, err := io.Copy(h, f)
+	n, err := bufcopy.Copy(h, f)
 	if err != nil {
 		return "", 0, err
 	}
