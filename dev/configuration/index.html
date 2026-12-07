@@ -1751,6 +1751,14 @@ accepted and removed. Build metadata is ignored for ordering.</p>
 <h2 id="source"><code>source</code><a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <p>Exactly one top-level source type is used. A source can itself be a chain of
 mirrors.</p>
+<p>Metadata discovery is bounded independently from downloads: one attempt — a
+GitHub release listing (including its checksum assets) or one static manifest
+plus its signature — must finish within 30 seconds. An ordered <code>chain</code> still
+tries its next source after one attempt fails or times out, and a static
+<code>manifest_urls</code> list still tries its next mirror. <code>newest</code> applies its own
+eight-second budget to the whole concurrent check. This keeps a stalled or
+trickling metadata endpoint from pinning a check for the much longer
+<code>download.timeout</code>.</p>
 <h3 id="github">GitHub<a class="headerlink" href="#github" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"github"</span><span class="p">,</span>
