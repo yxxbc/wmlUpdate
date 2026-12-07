@@ -10,21 +10,17 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yxxbc/wmlUpdate/internal/checkflight"
 	"github.com/yxxbc/wmlUpdate/internal/engine"
 )
 
-func waitCheckWaiters(t *testing.T, g *checkGroup, want int) {
+func waitCheckWaiters(t *testing.T, g *checkflight.Group[*engine.Check], want int) {
 	t.Helper()
 	timeout := time.After(5 * time.Second)
 	tick := time.NewTicker(time.Millisecond)
 	defer tick.Stop()
 	for {
-		g.mu.Lock()
-		got := 0
-		if g.active != nil {
-			got = g.active.waiters
-		}
-		g.mu.Unlock()
+		got := g.Waiters()
 		if got == want {
 			return
 		}
@@ -104,39 +100,5 @@ func TestSDKCoalescesCheckWithoutSharingCallerCancellation(t *testing.T) {
 	}
 	if _, err := u.Check(ctx); err != nil || requests.Load() != 2 {
 		t.Fatalf("completed flight must not cache the check, requests = %d, err = %v", requests.Load(), err)
-	}
-}
-
-func TestCheckFlightCancelsWhenAllWaitersLeave(t *testing.T) {
-	g := &checkGroup{}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	results := make(chan error, 1)
-	stopped := make(chan struct{})
-	go func() {
-		_, err := g.check(ctx, "1.0.0", func(worker context.Context, _ string) (*engine.Check, error) {
-			<-worker.Done()
-			close(stopped)
-			return nil, worker.Err()
-		})
-		results <- err
-	}()
-	waitCheckWaiters(t, g, 1)
-	cancel()
-	if err := <-results; !errors.Is(err, context.Canceled) {
-		t.Fatalf("result = %v", err)
-	}
-	select {
-	case <-stopped:
-	case <-time.After(5 * time.Second):
-		t.Fatal("shared work survived every caller cancellation")
-	}
-	calls := 0
-	_, err := g.check(context.Background(), "1.0.0", func(_ context.Context, _ string) (*engine.Check, error) {
-		calls++
-		return &engine.Check{}, nil
-	})
-	if err != nil || calls != 1 {
-		t.Fatalf("new caller joined abandoned work: calls = %d, err = %v", calls, err)
 	}
 }

@@ -132,6 +132,11 @@ type SecurityConfig struct {
 	AllowUnverifiedAssets   bool     `json:"allow_unverified_assets,omitempty"`
 }
 
+// maxDownloadConcurrency is the configured ceiling for parallel Range
+// requests. It matches the downloader's worker cap so an accepted value is
+// never silently reduced.
+const maxDownloadConcurrency = 8
+
 // DownloadConfig bounds downloads and retries.
 type DownloadConfig struct {
 	// EnableDelta opts into signed binary deltas when the exact base is available.
@@ -602,8 +607,8 @@ func (c *Config) finalizeDownload() error {
 	if c.Download.Concurrency == 0 {
 		c.Download.Concurrency = 4
 	}
-	if c.Download.Concurrency < -1 || c.Download.Concurrency > 16 {
-		return errors.New("download.concurrency must be between -1 and 16")
+	if c.Download.Concurrency < -1 || c.Download.Concurrency > maxDownloadConcurrency {
+		return fmt.Errorf("download.concurrency must be between -1 and %d", maxDownloadConcurrency)
 	}
 	if c.Download.StallTimeout == 0 {
 		c.Download.StallTimeout = Duration(60 * time.Second)

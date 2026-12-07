@@ -21,6 +21,7 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 
 	"github.com/yxxbc/wmlUpdate/internal/archive"
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/config"
 	"github.com/yxxbc/wmlUpdate/internal/event"
 	"github.com/yxxbc/wmlUpdate/internal/platform"
@@ -438,7 +439,7 @@ func copyFile(src, dst string, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
-	_, copyErr := io.Copy(out, in)
+	_, copyErr := bufcopy.Copy(out, in)
 	if copyErr == nil {
 		copyErr = out.Sync()
 	}

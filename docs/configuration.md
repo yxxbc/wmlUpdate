@@ -545,7 +545,7 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.
 | `max_bytes` | 2 GiB | Maximum artifact size and extraction-expansion budget |
 | `timeout` | `30m` | Overall HTTP client timeout |
 | `retries` | `3` | Retries for transient source/download failures (0–10) |
-| `concurrency` | `4` | Parallel Range requests for artifacts of 4 MiB or more. `0` selects the default; `-1` forces sequential downloads (-1–16) |
+| `concurrency` | `4` | Parallel Range requests for artifacts of 4 MiB or more. `0` selects the default; `-1` forces sequential downloads (-1–8) |
 | `stall_timeout` | `60s` | Abort a transfer that receives no bytes for this long. A negative value disables the watchdog |
 | `proxy` | env | Explicit HTTP, HTTPS, SOCKS5 or SOCKS5H proxy. Overrides `HTTP_PROXY`/`HTTPS_PROXY`. Supports `${ENV_VAR}` |
 
@@ -595,3 +595,10 @@ path resolution. This is useful for testing cross-platform packages.
 The state directory contains `state.json`, the update lock, source metadata
 cache, partial/final downloads, helper plans and backups (backups themselves are
 siblings of the install target). It is created with owner-only permissions.
+
+Both caches are bounded automatically: the metadata cache keeps at most 256
+responses (64 MiB total), and the download cache keeps the newest four artifacts
+plus anything downloaded in the last 24 hours. Partial downloads survive for
+seven days so an interrupted transfer can resume. Pruning is best-effort; a
+read-only or full state directory does not fail an update. Delta bases are
+opportunistic: a pruned base just means the next update uses a full artifact.

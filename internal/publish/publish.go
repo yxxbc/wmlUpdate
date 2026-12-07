@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/archive"
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/checksum"
 	"github.com/yxxbc/wmlUpdate/internal/manifest"
 	"github.com/yxxbc/wmlUpdate/internal/platform"
@@ -408,7 +409,7 @@ func copyFileAtomic(src, dst string) error {
 	}
 	tmpName := tmp.Name()
 	defer os.Remove(tmpName)
-	if _, err := io.Copy(tmp, in); err != nil {
+	if _, err := bufcopy.Copy(tmp, in); err != nil {
 		_ = tmp.Close()
 		return err
 	}

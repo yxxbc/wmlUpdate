@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/delta"
 	"github.com/yxxbc/wmlUpdate/internal/deltaindex"
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
@@ -96,7 +97,7 @@ func (e *Engine) reconstructDelta(ctx context.Context, basePath, dest, rawURL st
 	}
 	defer base.Close()
 	h := sha256.New()
-	if _, err := io.Copy(h, &cancelReader{ctx, base}); err != nil || !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), p.BaseSHA256) {
+	if _, err := bufcopy.Copy(h, &cancelReader{ctx, base}); err != nil || !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), p.BaseSHA256) {
 		return errors.New("cached delta base hash mismatch")
 	}
 	work, err := os.MkdirTemp(filepath.Dir(dest), ".delta-")

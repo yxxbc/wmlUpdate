@@ -48,6 +48,7 @@ internal/httpx                                  hardened HTTP, proxy, download, 
 internal/manifest                               manifest model and Ed25519 signature
 internal/checksum                               SHA-256 and checksum files
 internal/bufcopy                                pooled buffered file copying
+internal/checkflight                            coalesced overlapping read-only checks
 internal/install                                staging, transactions, rollback, helper
 internal/archive                                safe archive extraction and creation
 internal/state / internal/lock                  durable state and app lock

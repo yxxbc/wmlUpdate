@@ -25,6 +25,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yxxbc/wmlUpdate/internal/checkflight"
 	"github.com/yxxbc/wmlUpdate/internal/config"
 	"github.com/yxxbc/wmlUpdate/internal/engine"
 	"github.com/yxxbc/wmlUpdate/internal/event"
@@ -61,7 +62,7 @@ type Updater struct {
 	engine  *engine.Engine
 	mu      sync.RWMutex
 	current string
-	checks  *checkGroup
+	checks  *checkflight.Group[*engine.Check]
 }
 
 // New constructs an Updater.
@@ -106,7 +107,7 @@ func New(opts Options) (*Updater, error) {
 	}
 	u := &Updater{engine: eng, current: opts.CurrentVersion}
 	if opts.CoalesceChecks {
-		u.checks = &checkGroup{}
+		u.checks = &checkflight.Group[*engine.Check]{}
 	}
 	return u, nil
 }
@@ -158,7 +159,9 @@ func (u *Updater) Check(ctx context.Context) (*Update, error) {
 	// If Check must read the installed version from disk, do not join an
 	// older state snapshot: another process may have installed an update.
 	if u.checks != nil && current != "" {
-		chk, err = u.checks.check(ctx, current, u.engine.CheckDetailed)
+		chk, err = u.checks.Do(ctx, current, func(ctx context.Context) (*engine.Check, error) {
+			return u.engine.CheckDetailed(ctx, current)
+		})
 	} else {
 		chk, err = u.engine.CheckDetailed(ctx, current)
 	}

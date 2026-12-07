@@ -388,6 +388,9 @@ func probeRangeSupport(ctx context.Context, client *http.Client, opts DownloadOp
 		if total != opts.ExpectedSize {
 			return fmt.Errorf("remote size %d disagrees with expected %d", total, opts.ExpectedSize)
 		}
+		// Drain the single probe byte so the transport can reuse the connection
+		// for the first chunk instead of opening another one.
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1))
 		return nil
 	case http.StatusOK:
 		return errRangeUnsupported

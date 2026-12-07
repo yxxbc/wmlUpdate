@@ -10,7 +10,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
+	"strings"
 	"sync"
+	"time"
 )
 
 type cachedResponse struct {
@@ -24,6 +27,16 @@ const (
 	// Keep common small feeds warm without retaining large asset listings.
 	memoryCacheSlots    = 4
 	memoryCacheMaxEntry = 16 << 10
+
+	// Bound the on-disk conditional-request cache. Metadata responses can be
+	// large (a GitHub release listing is up to 32 MiB), so both entry count and
+	// total size are capped. Pruning runs at most hourly or every 32 writes,
+	// keeping the hot path free of directory scans.
+	cacheMaxFiles   = 256
+	cacheMaxBytes   = 64 << 20
+	cachePruneEvery = 32
+	cachePruneAge   = time.Hour
+	cacheTempAge    = time.Hour
 )
 
 type memoryEntry struct {
@@ -36,6 +49,9 @@ type metadataCache struct {
 	mu   sync.Mutex
 	warm []memoryEntry
 	next int
+
+	puts      int
+	lastPrune time.Time
 }
 
 func newMetadataCache(dir string) *metadataCache {
@@ -179,5 +195,68 @@ func (c *metadataCache) put(key string, entry cachedResponse) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmpName, path)
+	if err := os.Rename(tmpName, path); err != nil {
+		return err
+	}
+	c.maybePrune()
+	return nil
+}
+
+// maybePrune bounds the disk cache without paying for a directory scan on
+// every metadata write.
+func (c *metadataCache) maybePrune() {
+	c.mu.Lock()
+	c.puts++
+	now := time.Now()
+	due := c.puts%cachePruneEvery == 0 || now.Sub(c.lastPrune) >= cachePruneAge
+	if due {
+		c.lastPrune = now
+	}
+	c.mu.Unlock()
+	if due {
+		_ = c.prune(cacheMaxFiles, cacheMaxBytes, now)
+	}
+}
+
+// prune keeps the newest entries within both the file and byte budget and
+// removes stale temp files left by a crash. Oldest entries are removed first.
+func (c *metadataCache) prune(maxFiles int, maxBytes int64, now time.Time) error {
+	entries, err := os.ReadDir(c.dir)
+	if err != nil {
+		return err
+	}
+	type cacheFile struct {
+		path string
+		size int64
+		mod  time.Time
+	}
+	var files []cacheFile
+	for _, entry := range entries {
+		name := entry.Name()
+		path := filepath.Join(c.dir, name)
+		info, err := entry.Info()
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		if strings.HasPrefix(name, ".http-") && strings.HasSuffix(name, ".tmp") {
+			if now.Sub(info.ModTime()) >= cacheTempAge {
+				_ = os.Remove(path)
+			}
+			continue
+		}
+		if !strings.HasPrefix(name, "http-") || !strings.HasSuffix(name, ".json") {
+			continue
+		}
+		files = append(files, cacheFile{path: path, size: info.Size(), mod: info.ModTime()})
+	}
+	sort.Slice(files, func(i, j int) bool { return files[i].mod.After(files[j].mod) })
+	var total int64
+	for i, file := range files {
+		total += file.size
+		if i < maxFiles && total <= maxBytes {
+			continue
+		}
+		_ = os.Remove(file.path)
+	}
+	return nil
 }

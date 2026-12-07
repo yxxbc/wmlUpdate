@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -141,5 +142,23 @@ func TestLoadRejectsInvalidChain(t *testing.T) {
 	}`)
 	if _, err := Load(path); err == nil {
 		t.Fatal("nested chain was accepted")
+	}
+}
+
+func TestDownloadConcurrencyBounds(t *testing.T) {
+	dir := t.TempDir()
+	base := `{"app_id":"x","source":{"type":"static","manifest_url":"https://x.test/m.json"},"install":{"type":"external"},"download":{"concurrency":%d}}`
+	if _, err := Load(writeConfig(t, dir, fmt.Sprintf(base, -2))); err == nil {
+		t.Fatal("negative concurrency below -1 was accepted")
+	}
+	if _, err := Load(writeConfig(t, dir, fmt.Sprintf(base, 9))); err == nil {
+		t.Fatal("concurrency above 8 was accepted")
+	}
+	cfg, err := Load(writeConfig(t, dir, fmt.Sprintf(base, 8)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Download.Concurrency != 8 {
+		t.Fatalf("concurrency = %d", cfg.Download.Concurrency)
 	}
 }

@@ -17,13 +17,23 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Overlapping local API checks with the same explicit `current_version` share
+  one discovery flight (the SDK already allows this with
+  `Options.CoalesceChecks`). A burst no longer multiplies source traffic or
+  GitHub rate-limit usage; completed checks are not cached.
+- Signed static feeds fetch the manifest and its detached signature in
+  parallel, saving one round trip per check.
+- The metadata cache (256 responses, 64 MiB) and download cache (newest four
+  artifacts plus the last 24 hours, partial files for seven days) are now
+  bounded on disk. Pruning is best-effort and never fails an update.
 - Metadata discovery is bounded to 30 seconds per GitHub fetch or static
   manifest attempt. A stalled or trickling endpoint can no longer pin a check
   for the download client's much longer timeout; ordered `chain` and
   `manifest_urls` fallback still try the next source or mirror.
-- Archive extraction, checksum verification and archive creation use a shared
-  pooled 512 KiB copy buffer, cutting allocations and syscalls for archives
-  with many entries and for multi-gigabyte artifacts.
+- Archive extraction, archive creation, checksum verification, `fetch` output
+  copies, publish copies, preserved-file copies and delta base hashing use a
+  shared pooled 512 KiB copy buffer, cutting allocations and syscalls for
+  archives with many entries and for multi-gigabyte artifacts.
 - Unverified downloads reuse the digest computed after download instead of
   hashing the whole artifact a second time.
 - Large artifacts download through a bounded number of parallel Range requests

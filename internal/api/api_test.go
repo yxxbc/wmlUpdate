@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -154,5 +155,93 @@ func TestAPIUpdateJob(t *testing.T) {
 			t.Fatal("job did not finish")
 		}
 		time.Sleep(25 * time.Millisecond)
+	}
+}
+
+func TestAPIChecksCoalesce(t *testing.T) {
+	dir := t.TempDir()
+	var requests atomic.Int32
+	release := make(chan struct{})
+	payload := []byte("binary payload")
+	sum := sha256.Sum256(payload)
+	src := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/manifest.json" {
+			_, _ = w.Write(payload)
+			return
+		}
+		requests.Add(1)
+		select {
+		case <-release:
+		case <-r.Context().Done():
+			return
+		}
+		m := &manifest.Manifest{
+			SchemaVersion: 1, AppID: "com.example.api", Channel: "stable", Version: "2.0.0",
+			Assets: []manifest.Asset{{
+				Name: "app.bin", OS: platform.Current().OS, Arch: platform.Current().Arch,
+				URL: "app.bin", SHA256: hex.EncodeToString(sum[:]), Size: int64(len(payload)), Format: "raw",
+			}},
+		}
+		raw, _ := manifest.Marshal(m)
+		_, _ = w.Write(raw)
+	}))
+	defer src.Close()
+
+	cfgPath := filepath.Join(dir, "updater.json")
+	body := `{
+	  "app_id": "com.example.api",
+	  "channel": "stable",
+	  "current_version": "1.0.0",
+	  "source": {"type": "static", "manifest_url": "` + src.URL + `/manifest.json"},
+	  "install": {"type": "external"},
+	  "state_dir": "` + filepath.ToSlash(filepath.Join(dir, "state")) + `"
+	}`
+	if err := os.WriteFile(cfgPath, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(cfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv, err := New(cfg, platform.Current(), Options{Token: "0123456789abcdef"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	client := ts.Client()
+
+	const callers = 3
+	statuses := make(chan int, callers)
+	for range callers {
+		go func() {
+			resp := request(t, client, "POST", ts.URL+"/v1/check", "0123456789abcdef",
+				map[string]string{"current_version": "1.0.0"})
+			statuses <- resp.StatusCode
+			resp.Body.Close()
+		}()
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for srv.checks.Waiters() != callers {
+		if time.Now().After(deadline) {
+			t.Fatalf("waiters = %d, want %d", srv.checks.Waiters(), callers)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	close(release)
+	for range callers {
+		if code := <-statuses; code != http.StatusOK {
+			t.Fatalf("check status = %d", code)
+		}
+	}
+	if got := requests.Load(); got != 1 {
+		t.Fatalf("overlapping checks made %d discovery requests, want 1", got)
+	}
+
+	resp := request(t, client, "POST", ts.URL+"/v1/check", "0123456789abcdef",
+		map[string]string{"current_version": "1.0.0"})
+	resp.Body.Close()
+	if got := requests.Load(); got != 2 {
+		t.Fatalf("completed flight must not be cached: requests = %d", got)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -199,5 +200,57 @@ func BenchmarkMetadata304(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func TestMetadataCachePrune(t *testing.T) {
+	dir := t.TempDir()
+	cache := newMetadataCache(dir)
+	now := time.Now()
+	write := func(name string, size int, mod time.Time) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, bytes.Repeat([]byte("x"), size), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, mod, mod); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	var files []string
+	for i := 0; i < 4; i++ {
+		files = append(files, write(fmt.Sprintf("http-%c.json", 'a'+i), 10, now.Add(-time.Duration(4-i)*time.Hour)))
+	}
+	staleTmp := write(".http-stale.tmp", 8, now.Add(-2*time.Hour))
+	freshTmp := write(".http-fresh.tmp", 8, now)
+
+	if err := cache.prune(2, 1<<20, now); err != nil {
+		t.Fatal(err)
+	}
+	for i, path := range files {
+		_, err := os.Stat(path)
+		if i < 2 && err == nil {
+			t.Errorf("oldest entry %d was kept, want removed", i)
+		}
+		if i >= 2 && err != nil {
+			t.Errorf("newest entry %d was removed: %v", i, err)
+		}
+	}
+	if _, err := os.Stat(staleTmp); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("stale temp file was kept: %v", err)
+	}
+	if _, err := os.Stat(freshTmp); err != nil {
+		t.Errorf("fresh temp file was removed: %v", err)
+	}
+
+	// The byte budget also evicts the oldest entries.
+	write("http-b.json", 10, now.Add(-time.Minute))
+	write("http-c.json", 10, now)
+	if err := cache.prune(100, 15, now); err != nil {
+		t.Fatal(err)
+	}
+	kept, _ := filepath.Glob(filepath.Join(dir, "http-*.json"))
+	if len(kept) != 1 {
+		t.Fatalf("kept %d files under a 15-byte budget, want 1: %v", len(kept), kept)
 	}
 }
