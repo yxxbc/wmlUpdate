@@ -101,6 +101,14 @@ func (p *staticProvider) fetchOne(ctx context.Context, manifestURL string, allMa
 		Channel:    m.Channel,
 		Source:     "static",
 	}
+	if cfg.Download.EnableDelta && len(pub) > 0 {
+		index := *baseURL
+		index.Path += ".deltas.json"
+		index.RawPath = ""
+		rel.DeltaIndexURL = index.String()
+		rel.DeltaHeaders = headers
+	}
+
 	if m.PublishedAt != "" {
 		rel.PublishedAt, _ = time.Parse(time.RFC3339, m.PublishedAt)
 	}

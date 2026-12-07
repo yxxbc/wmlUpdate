@@ -4,8 +4,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 )
 
@@ -16,43 +20,122 @@ type cachedResponse struct {
 	Body         []byte `json:"body"`
 }
 
+const (
+	// Keep common small feeds warm without retaining large asset listings.
+	memoryCacheSlots    = 4
+	memoryCacheMaxEntry = 16 << 10
+)
+
+type memoryEntry struct {
+	key      string
+	response cachedResponse
+}
+
 type metadataCache struct {
-	dir string
-	mu  sync.Mutex
+	dir  string
+	mu   sync.Mutex
+	warm []memoryEntry
+	next int
 }
 
 func newMetadataCache(dir string) *metadataCache {
 	return &metadataCache{dir: dir}
 }
 
-func (c *metadataCache) path(rawURL string) string {
-	sum := sha256.Sum256([]byte(rawURL))
+// metadataKey partitions conditional representations by configured headers.
+// Header values (including credentials) are never written into cache data.
+func metadataKey(rawURL string, headers map[string]string) string {
+	if len(headers) == 0 {
+		return rawURL
+	}
+	h := sha256.New()
+	for _, key := range slices.Sorted(maps.Keys(headers)) {
+		value := headers[key]
+		_, _ = fmt.Fprintf(h, "%d:%s%d:%s", len(key), key, len(value), value)
+	}
+	return rawURL + "\x00" + hex.EncodeToString(h.Sum(nil))
+}
+
+func (c *metadataCache) path(key string) string {
+	sum := sha256.Sum256([]byte(key))
 	return filepath.Join(c.dir, "http-"+hex.EncodeToString(sum[:8])+".json")
 }
 
-func (c *metadataCache) get(rawURL string) (cachedResponse, bool) {
+func (c *metadataCache) remember(key string, response cachedResponse) {
+	for i := range c.warm {
+		if c.warm[i].key == key {
+			if len(response.Body) <= memoryCacheMaxEntry {
+				c.warm[i].response = response
+			} else {
+				c.warm[i] = memoryEntry{}
+			}
+			return
+		}
+	}
+	if len(response.Body) > memoryCacheMaxEntry {
+		return
+	}
+	v := memoryEntry{key: key, response: response}
+	if len(c.warm) < memoryCacheSlots {
+		c.warm = append(c.warm, v)
+		return
+	}
+	c.warm[c.next] = v
+	c.next = (c.next + 1) % memoryCacheSlots
+}
+
+func (c *metadataCache) get(key, rawURL string, maxBytes int64) (cachedResponse, bool) {
 	if c == nil || c.dir == "" {
 		return cachedResponse{}, false
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	data, err := os.ReadFile(c.path(rawURL))
+	for _, v := range c.warm {
+		if v.key == key && int64(len(v.response.Body)) <= maxBytes {
+			return v.response, true
+		}
+	}
+	f, err := os.Open(c.path(key))
 	if err != nil {
 		return cachedResponse{}, false
 	}
-	var entry cachedResponse
-	if err := json.Unmarshal(data, &entry); err != nil || entry.URL != rawURL || len(entry.Body) == 0 {
+	defer f.Close()
+	// The JSON stores base64-encoded bytes and HTTP validator strings. Bound
+	// reads even when a saved cache file is corrupt.
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > maxBytes*2+(64<<10) {
 		return cachedResponse{}, false
 	}
+	data := make([]byte, int(info.Size()))
+	if _, err := io.ReadFull(f, data); err != nil {
+		return cachedResponse{}, false
+	}
+	var entry cachedResponse
+	if err := json.Unmarshal(data, &entry); err != nil || entry.URL != rawURL || len(entry.Body) == 0 || int64(len(entry.Body)) > maxBytes {
+		return cachedResponse{}, false
+	}
+	c.remember(key, entry)
 	return entry, true
 }
 
-func (c *metadataCache) put(entry cachedResponse) error {
-	if c == nil || c.dir == "" || (entry.ETag == "" && entry.LastModified == "") {
+func (c *metadataCache) put(key string, entry cachedResponse) error {
+	if c == nil || c.dir == "" {
 		return nil
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if entry.ETag == "" && entry.LastModified == "" {
+		// The latest representation is not cacheable. Do not send historic
+		// validators on a later request.
+		for i := range c.warm {
+			if c.warm[i].key == key {
+				c.warm[i] = memoryEntry{}
+			}
+		}
+		_ = os.Remove(c.path(key))
+		return nil
+	}
+	c.remember(key, entry)
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
 		return err
 	}
@@ -60,7 +143,7 @@ func (c *metadataCache) put(entry cachedResponse) error {
 	if err != nil {
 		return err
 	}
-	path := c.path(entry.URL)
+	path := c.path(key)
 	tmp, err := os.CreateTemp(c.dir, ".http-*.tmp")
 	if err != nil {
 		return err

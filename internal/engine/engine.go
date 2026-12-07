@@ -171,6 +171,7 @@ type Check struct {
 	Current version.Version
 	Release *release.Release
 	Asset   release.Asset
+	Mirrors []release.Asset
 }
 
 // Check reports whether a newer release exists without downloading it.
@@ -200,9 +201,10 @@ func (e *Engine) checkWith(ctx context.Context, current version.Version) (*Check
 	e.emitLog("source", "querying %s source", e.provider.Name())
 	var rel *release.Release
 	var asset release.Asset
+	var mirrors []release.Asset
 	if provider, ok := e.provider.(source.CandidateProvider); ok {
 		var err error
-		rel, asset, err = e.pickNewest(ctx, current, provider)
+		rel, asset, mirrors, err = e.pickNewest(ctx, current, provider)
 		if err != nil {
 			return nil, err
 		}
@@ -247,19 +249,24 @@ func (e *Engine) checkWith(ctx context.Context, current version.Version) (*Check
 	} else {
 		res.Status = StatusUpToDate
 	}
-	return &Check{Result: res, Current: current, Release: rel, Asset: asset}, nil
+	return &Check{Result: res, Current: current, Release: rel, Asset: asset, Mirrors: mirrors}, nil
 }
 
 // pickNewest ranks only eligible candidates and never interprets partial
 // discovery as proof that no update exists.
-func (e *Engine) pickNewest(ctx context.Context, current version.Version, provider source.CandidateProvider) (*release.Release, release.Asset, error) {
+func (e *Engine) pickNewest(ctx context.Context, current version.Version, provider source.CandidateProvider) (*release.Release, release.Asset, []release.Asset, error) {
 	candidates, err := provider.FetchCandidates(ctx)
 	if err != nil {
-		return nil, release.Asset{}, wrap("cancelled", err)
+		return nil, release.Asset{}, nil, wrap("cancelled", err)
 	}
 	var best *release.Release
 	var asset release.Asset
 	var failures []error
+	type eligible struct {
+		release *release.Release
+		asset   release.Asset
+	}
+	var checked []eligible
 	for i, candidate := range candidates {
 		if candidate.Err != nil {
 			if !errors.Is(candidate.Err, source.ErrNoRelease) {
@@ -280,17 +287,24 @@ func (e *Engine) pickNewest(ctx context.Context, current version.Version, provid
 			failures = append(failures, fmt.Errorf("source %d: %w", i+1, err))
 			continue
 		}
+		checked = append(checked, eligible{rel, selected})
 		if best == nil || rel.Version.Compare(best.Version) > 0 {
 			best, asset = rel, selected
 		}
 	}
 	if len(failures) > 0 && (best == nil || best.Version.Compare(current) <= 0) {
-		return nil, release.Asset{}, wrap("source_incomplete", fmt.Errorf("could not determine whether a newer release exists: %w", errors.Join(failures...)))
+		return nil, release.Asset{}, nil, wrap("source_incomplete", fmt.Errorf("could not determine whether a newer release exists: %w", errors.Join(failures...)))
 	}
 	if best == nil {
-		return nil, release.Asset{}, wrap("no_release", source.ErrNoRelease)
+		return nil, release.Asset{}, nil, wrap("no_release", source.ErrNoRelease)
 	}
-	return best, asset, nil
+	var mirrors []release.Asset
+	for _, c := range checked {
+		if c.release != best && c.release.Version.String() == best.Version.String() && sameArtifact(asset, c.asset) {
+			mirrors = append(mirrors, c.asset)
+		}
+	}
+	return best, asset, mirrors, nil
 }
 
 // checkedNewestAsset excludes explicitly incompatible metadata before any
@@ -422,7 +436,7 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 	asset := chk.Asset
 	res := cloneResult(chk.Result)
 
-	artifactPath, err := e.download(ctx, st, rel, asset)
+	artifactPath, err := e.download(ctx, chk)
 	if err != nil {
 		return nil, err
 	}
@@ -430,8 +444,10 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 		return nil, wrap("cancelled", err)
 	}
 	res.ArtifactPath = artifactPath
-	if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
-		res.Asset.SHA256 = sha
+	if res.Asset.SHA256 == "" {
+		if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
+			res.Asset.SHA256 = sha
+		}
 	}
 	if e.cfg.Install.Type == "external" {
 		st.LastCheck = time.Now().UTC()
@@ -500,12 +516,14 @@ func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) 
 	if res.Status == StatusUpToDate {
 		return res, nil
 	}
-	artifactPath, err := e.download(ctx, st, chk.Release, chk.Asset)
+	artifactPath, err := e.download(ctx, chk)
 	if err != nil {
 		return nil, err
 	}
-	if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
-		res.Asset.SHA256 = sha
+	if res.Asset.SHA256 == "" {
+		if sha, _, hashErr := checksum.File(artifactPath); hashErr == nil {
+			res.Asset.SHA256 = sha
+		}
 	}
 	if opts.Output != "" {
 		absOutput, err := filepath.Abs(opts.Output)
@@ -659,7 +677,13 @@ func (e *Engine) resolveCurrent(explicit string, st *state.State) (version.Versi
 	return v, nil
 }
 
-func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Release, asset release.Asset) (string, error) {
+func sameArtifact(a, b release.Asset) bool {
+	return validSHA256(a.SHA256) && strings.EqualFold(a.SHA256, b.SHA256) &&
+		(a.Size == 0 || b.Size == 0 || a.Size == b.Size)
+}
+
+func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
+	rel, asset := chk.Release, chk.Asset
 	if asset.SHA256 != "" && !validSHA256(asset.SHA256) {
 		return "", fail("integrity", "invalid SHA-256 for %s", asset.Name)
 	}
@@ -692,6 +716,15 @@ func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Rel
 	}
 
 	verified := asset.SHA256 != ""
+	if e.cfg.Download.EnableDelta && verified && rel.DeltaIndexURL != "" && asset.Size > 0 && asset.Size <= e.cfg.Download.MaxBytes {
+		if err := e.tryDelta(ctx, chk, downloads, dest); err == nil {
+			return dest, nil
+		}
+		if err := ctx.Err(); err != nil {
+			return "", wrap("cancelled", err)
+		}
+		e.emitLog("download", "delta unavailable; using the full artifact")
+	}
 	if !verified {
 		e.sink.Emit(event.Event{
 			Type:    event.TypeWarning,
@@ -717,7 +750,9 @@ func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Rel
 				// Never forward a source token to a mirror on another host.
 				headers = nil
 			}
-			_ = os.Remove(dest + ".part")
+			if !verified {
+				_ = os.Remove(dest + ".part")
+			}
 			n, err := httpx.Download(ctx, e.client, httpx.DownloadOptions{
 				URL:             rawURL,
 				Headers:         headers,
@@ -736,7 +771,9 @@ func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Rel
 				return true
 			}
 			lastErr = err
-			_ = os.Remove(dest + ".part")
+			if !verified {
+				_ = os.Remove(dest + ".part")
+			}
 			if ctx.Err() != nil {
 				return false
 			}
@@ -752,6 +789,14 @@ func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Rel
 	if tryAsset(asset) {
 		return e.finishDownload(dest, downloaded, verified)
 	}
+	for _, mirror := range chk.Mirrors {
+		if ctx.Err() != nil {
+			break
+		}
+		if tryAsset(mirror) {
+			return e.finishDownload(dest, downloaded, verified)
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		return "", wrap("cancelled", err)
 	}
@@ -764,7 +809,7 @@ func (e *Engine) download(ctx context.Context, st *state.State, rel *release.Rel
 		fallbacks, fallbackErr := fp.FallbackReleases(ctx, rel.Version)
 		for _, fallbackRelease := range fallbacks {
 			fallbackAsset, err := selectAsset(fallbackRelease, e.cfg, e.platform)
-			if err != nil || !strings.EqualFold(fallbackAsset.SHA256, asset.SHA256) {
+			if err != nil || fallbackRelease.Version.String() != rel.Version.String() || !sameArtifact(asset, fallbackAsset) {
 				continue
 			}
 			if tryAsset(fallbackAsset) {

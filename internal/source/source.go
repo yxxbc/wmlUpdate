@@ -69,7 +69,8 @@ func (b *base) fetchMetadata(ctx context.Context, rawURL string, headers map[str
 	for k, v := range headers {
 		reqHeaders[k] = v
 	}
-	cached, hasCache := b.cache.get(rawURL)
+	key := metadataKey(rawURL, headers)
+	cached, hasCache := b.cache.get(key, rawURL, maxBytes)
 	if hasCache {
 		if cached.ETag != "" {
 			reqHeaders["If-None-Match"] = cached.ETag
@@ -97,10 +98,10 @@ func (b *base) fetchMetadata(ctx context.Context, rawURL string, headers map[str
 		LastModified: respHeaders.Get("Last-Modified"),
 		Body:         body,
 	}
-	if err := b.cache.put(entry); err != nil {
+	if hasCache || entry.ETag != "" || entry.LastModified != "" {
 		// Caching is an optimization; a read-only state directory must not make
 		// checking for updates fail.
-		_ = err
+		_ = b.cache.put(key, entry)
 	}
 	return body, nil
 }

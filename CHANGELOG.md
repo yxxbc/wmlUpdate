@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows
   highest platform-eligible version without reporting an incomplete check as
   up to date. Existing ordered `chain` behavior is unchanged.
 
+- Optional signed artifact deltas for static feeds, with a build command and
+  full-download fallback when the exact base is missing or the delta cannot be used.
+
+### Changed
+
+- Reuse same-version, same-hash mirror snapshots before discovering mirrors again.
+  Verified downloads retain safe-to-resume partial bytes across mirror failures
+  and SDK restarts. Unusable range responses or stale partials trigger one clean
+  retry before the artifact is verified and published.
+- Add optional SDK coalescing for concurrent checks and bound the hot metadata cache.
+
 ## [1.1.0] - 2026-10-28
 
 ### Added

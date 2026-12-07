@@ -196,3 +196,18 @@ The design adopts the operational lessons of high-frequency desktop updaters:
 
 It deliberately leaves scheduling, UI prompts and restart policy to the
 embedding application.
+
+### Avoid duplicate SDK checks
+
+Set `Options.CoalesceChecks: true` when several UI or scheduling paths can call
+`Check` at the same time and the Updater is given an explicit current version.
+Those calls share only the in-flight metadata work; a subsequent check still
+revalidates each source. A caller's cancellation only cancels its own wait;
+when no callers remain, the SDK cancels the shared work. Per-caller context
+values are not passed to the shared request. Reuse the Updater instead of
+creating one for each check to also reuse HTTP connections and the small
+in-memory metadata cache.
+
+To compare the hot HTTP 304 path with disk-only cache revalidation, run
+`go test ./internal/source -run '^$' -bench '^BenchmarkMetadata304$' -benchmem`.
+The benchmark uses a loopback origin and is not a WAN latency or RSS measure.

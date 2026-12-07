@@ -289,3 +289,64 @@ func TestMacOSSignerContinuity(t *testing.T) {
 		t.Fatalf("unsigned installed app should skip continuity: %v", err)
 	}
 }
+
+func TestRecoverInterruptedSwapKeepsUsableInstallation(t *testing.T) {
+	for _, renamed := range []bool{false, true} {
+		name := "before new artifact is renamed"
+		if renamed {
+			name = "after new artifact is renamed"
+		}
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			target := filepath.Join(dir, "current")
+			backup := filepath.Join(dir, "backup")
+			stage := filepath.Join(dir, "stage")
+			put := func(path, s string) {
+				t.Helper()
+				if err := os.WriteFile(path, []byte(s), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			put(backup, "old")
+			if renamed {
+				put(target, "new")
+			} else {
+				put(stage, "new")
+			}
+			store, err := state.Open(filepath.Join(dir, "state"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			st := &state.State{AppID: "test", InstalledVersion: "1.0.0",
+				Pending: &state.Pending{ID: "pending", Strategy: "file", Target: target, Stage: stage, Backup: backup,
+					Phase: "backed_up", Version: "1.2.0", Previous: "1.0.0"}}
+			if err := store.Save(st); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 2; i++ {
+				loaded, err := store.Load("test")
+				if err != nil {
+					t.Fatal(err)
+				}
+				m := Manager{Store: store, Data: loaded}
+				if _, err := m.Recover(); err != nil {
+					t.Fatal(err)
+				}
+				if loaded.Pending != nil {
+					t.Fatal("recovery did not clear the pending transaction")
+				}
+				want, version := "old", "1.0.0"
+				if renamed {
+					want, version = "new", "1.2.0"
+					if len(loaded.Backups) != 1 {
+						t.Fatal("previous installation not retained")
+					}
+				}
+				got, err := os.ReadFile(target)
+				if err != nil || string(got) != want || loaded.InstalledVersion != version {
+					t.Fatalf("recovery result: %q, %q, %v", got, loaded.InstalledVersion, err)
+				}
+			}
+		})
+	}
+}

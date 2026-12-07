@@ -10,17 +10,19 @@ import (
 
 // Release is a normalized update release.
 type Release struct {
-	Version     version.Version
-	Tag         string
-	Notes       string
-	PublishedAt time.Time
-	Prerelease  bool
-	Mandatory   bool
-	Channel     string
-	Source      string
-	Owner       string
-	Repo        string
-	Assets      []Asset
+	Version       version.Version
+	Tag           string
+	Notes         string
+	PublishedAt   time.Time
+	Prerelease    bool
+	Mandatory     bool
+	Channel       string
+	Source        string
+	Owner         string
+	Repo          string
+	Assets        []Asset
+	DeltaIndexURL string
+	DeltaHeaders  map[string]string
 }
 
 // Asset is a downloadable release artifact. SHA256 is always populated.

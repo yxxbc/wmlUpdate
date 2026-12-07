@@ -258,6 +258,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "enable_delta": {"type": "boolean", "default": false},
         "max_bytes": {
           "type": "integer",
           "minimum": 1,

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -164,5 +165,91 @@ func TestExplicitProxy(t *testing.T) {
 	}
 	if seenHost != "upstream.invalid" {
 		t.Fatalf("proxy saw host %q", seenHost)
+	}
+}
+
+func TestVerifiedPartialCanResumeOnNextMirror(t *testing.T) {
+	payload := strings.Repeat("resumable package\n", 1024)
+	sum := sha256.Sum256([]byte(payload))
+	var gotRange atomic.Value
+	mux := http.NewServeMux()
+	mux.HandleFunc("/disconnect", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", fmt.Sprint(len(payload)))
+		_, _ = fmt.Fprint(w, payload[:4096])
+	})
+	mux.HandleFunc("/mirror", func(w http.ResponseWriter, r *http.Request) {
+		gotRange.Store(r.Header.Get("Range"))
+		http.ServeContent(w, r, "package", time.Time{}, strings.NewReader(payload))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	client := NewClient(time.Second, Policy{})
+	opts := DownloadOptions{Dest: filepath.Join(t.TempDir(), "package"), ExpectedSize: int64(len(payload)), ExpectedSHA256: hex.EncodeToString(sum[:]), URL: srv.URL + "/disconnect"}
+	if _, err := Download(t.Context(), client, opts); err == nil {
+		t.Fatal("a disconnected response must not publish a partial download")
+	}
+	if _, err := os.Stat(opts.Dest); !os.IsNotExist(err) {
+		t.Fatalf("expected no visible destination; got %v", err)
+	}
+	opts.URL = srv.URL + "/mirror"
+	if _, err := Download(t.Context(), client, opts); err != nil {
+		t.Fatal(err)
+	}
+	if gotRange.Load() != "bytes=4096-" {
+		t.Fatalf("mirror got %q, want a range for the remaining bytes", gotRange.Load())
+	}
+	if out, err := os.ReadFile(opts.Dest); err != nil || string(out) != payload {
+		t.Fatalf("result was not the verified full artifact: %v", err)
+	}
+}
+
+func TestResumeRestartsOnceWhenPartialCannotBeUsed(t *testing.T) {
+	const payload = "the verified complete package"
+	sum := sha256.Sum256([]byte(payload))
+	for _, tc := range []struct {
+		name, part string
+		status     int
+		malformed  bool
+	}{
+		{"server rejects range", payload[:4], http.StatusRequestedRangeNotSatisfiable, false},
+		{"unusable content-range", payload[:4], http.StatusPartialContent, true},
+		{"local partial no longer matches", "junk", http.StatusPartialContent, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var rangeCount, fullCount atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Header.Get("Range") == "" {
+					fullCount.Add(1)
+					_, _ = fmt.Fprint(w, payload)
+					return
+				}
+				rangeCount.Add(1)
+				if tc.status != http.StatusPartialContent {
+					w.WriteHeader(tc.status)
+					return
+				}
+				if tc.malformed {
+					w.Header().Set("Content-Range", "bytes 4-8/9")
+					w.WriteHeader(http.StatusPartialContent)
+					_, _ = fmt.Fprint(w, payload[4:9])
+					return
+				}
+				http.ServeContent(w, r, "package", time.Time{}, strings.NewReader(payload))
+			}))
+			defer server.Close()
+			dest := filepath.Join(t.TempDir(), "package")
+			if err := os.WriteFile(dest+".part", []byte(tc.part), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := Download(t.Context(), NewClient(time.Second, Policy{}), DownloadOptions{
+				URL: server.URL, Dest: dest, ExpectedSize: int64(len(payload)), ExpectedSHA256: hex.EncodeToString(sum[:]), Retries: 0,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(dest)
+			if err != nil || string(got) != payload || rangeCount.Load() != 1 || fullCount.Load() != 1 {
+				t.Fatalf("artifact=%q err=%v, attempts range=%d full=%d", got, err, rangeCount.Load(), fullCount.Load())
+			}
+		})
 	}
 }

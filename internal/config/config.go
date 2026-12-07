@@ -134,9 +134,11 @@ type SecurityConfig struct {
 
 // DownloadConfig bounds downloads and retries.
 type DownloadConfig struct {
-	MaxBytes int64    `json:"max_bytes,omitempty"`
-	Timeout  Duration `json:"timeout,omitempty"`
-	Retries  int      `json:"retries,omitempty"`
+	// EnableDelta opts into signed binary deltas when the exact base is available.
+	EnableDelta bool     `json:"enable_delta,omitempty"`
+	MaxBytes    int64    `json:"max_bytes,omitempty"`
+	Timeout     Duration `json:"timeout,omitempty"`
+	Retries     int      `json:"retries,omitempty"`
 	// Proxy overrides the standard environment proxy. Supports http, https,
 	// socks5 and socks5h URLs.
 	Proxy string `json:"proxy,omitempty"`

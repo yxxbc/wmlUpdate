@@ -124,10 +124,12 @@ type SecurityConfig struct {
 
 // DownloadConfig bounds downloads and retries.
 type DownloadConfig struct {
-	MaxBytes int64         `json:"max_bytes,omitempty"`
-	Timeout  time.Duration `json:"timeout,omitempty"`
-	Retries  int           `json:"retries,omitempty"`
-	Proxy    string        `json:"proxy,omitempty"`
+	// EnableDelta opts into signed binary deltas when the exact base is available.
+	EnableDelta bool          `json:"enable_delta,omitempty"`
+	MaxBytes    int64         `json:"max_bytes,omitempty"`
+	Timeout     time.Duration `json:"timeout,omitempty"`
+	Retries     int           `json:"retries,omitempty"`
+	Proxy       string        `json:"proxy,omitempty"`
 }
 
 // Platform overrides the target platform. The zero value means the host
@@ -195,10 +197,11 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 			AllowUnverifiedAssets:   c.Security.AllowUnverifiedAssets,
 		},
 		Download: config.DownloadConfig{
-			MaxBytes: c.Download.MaxBytes,
-			Timeout:  config.Duration(c.Download.Timeout),
-			Retries:  c.Download.Retries,
-			Proxy:    c.Download.Proxy,
+			EnableDelta: c.Download.EnableDelta,
+			MaxBytes:    c.Download.MaxBytes,
+			Timeout:     config.Duration(c.Download.Timeout),
+			Retries:     c.Download.Retries,
+			Proxy:       c.Download.Proxy,
 		},
 	}
 	for _, r := range c.AssetRules {
