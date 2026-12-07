@@ -4,8 +4,9 @@ WML Update follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## Current status
 
-- **`v1.1.0`** is the current stable release. `v1.0.0` remains available as a
-  historical release; both freeze the public Go API and package import path.
+- **`v1.2.0`** is the current stable release. `v1.1.0` and `v1.0.0` remain
+  available as historical releases; they freeze the public Go API and package
+  import path.
 - `v0.1.0` was the initial public preview. It remains permanently available for
   reproducibility and must not be retagged or moved.
 - `main` may contain changes that are not in the latest release. The documentation
@@ -33,7 +34,7 @@ Rules for frequent builds:
 
 - Every build that clients can install gets a **unique SemVer**. Prefer a
   monotonic patch counter (`v1.0.1341`) for stable builds or a pre-release
-  (`v1.1.0-nightly.20261028.3`) for nightly builds.
+  (`v1.3.0-nightly.20261028.3`) for nightly builds.
 - Never reuse a version for different bytes.
 - Never use `+build` metadata as the only difference: SemVer ordering ignores it,
   so the updater would treat the builds as equal.
@@ -85,8 +86,8 @@ cached it. If a release must be withdrawn, publish a new version and use the
 Go `retract` directive if appropriate; never rewrite history behind an existing
 tag.
 
-Pre-releases use SemVer identifiers, for example `v1.1.0-rc.1` or
-`v1.2.0-nightly.20261028.42.1`. They are not selected by default and should be
+Pre-releases use SemVer identifiers, for example `v1.2.0-rc.1` or
+`v1.3.0-nightly.20261028.42.1`. They are not selected by default and should be
 treated as unstable. Nightly tags are immutable too; do not reuse a nightly
 version or delete it to "clean up" after clients may have cached it.
 

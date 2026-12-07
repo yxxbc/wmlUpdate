@@ -15,7 +15,7 @@ The repository includes `.github/workflows/nightly.yml`. On its daily schedule
 
 1. runs the test suite;
 2. derives the next minor from the newest reachable stable tag, e.g. stable
-   `v1.1.0` becomes base `v1.2.0`;
+   `v1.2.0` becomes base `v1.3.0`;
 3. tags the current `main` as
    `vX.Y.0-nightly.YYYYMMDD.<run-number>.<attempt>`;
 4. builds and publishes a GitHub prerelease with the normal archives, packages,

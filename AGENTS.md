@@ -25,8 +25,8 @@ singleton, application base class or mandatory directory convention.
 
 ## Current compatibility line
 
-- `v1.1.0` is the current stable release; `v1.0.0` remains a supported historical
-  release.
+- `v1.2.0` is the current stable release; `v1.1.0` and `v1.0.0` remain supported
+  historical releases.
 - `main` may contain unreleased work; release notes and `CHANGELOG.md` decide what
   ships next.
 - Never move, delete or reuse a published tag. Go module proxies and downstream
@@ -182,7 +182,7 @@ maintainer before publishing when all gates below pass.
   the default branch.
 - CI is green on Ubuntu, macOS and Windows.
 - Locally: `go vet`, `go test ./...`, `go test -race ./...`,
-  `GOTOOLCHAIN=go1.24.0 go test ./...`, `go run ./examples/playground`,
+  `GOTOOLCHAIN=go1.26.0 go test ./...`, `go run ./examples/playground`,
   `mkdocs build --strict`, `actionlint` and `goreleaser check` pass.
 - The public API and configuration changes are additive or are correctly covered
   by a major-version migration guide.
