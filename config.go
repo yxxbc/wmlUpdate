@@ -129,7 +129,13 @@ type DownloadConfig struct {
 	MaxBytes    int64         `json:"max_bytes,omitempty"`
 	Timeout     time.Duration `json:"timeout,omitempty"`
 	Retries     int           `json:"retries,omitempty"`
-	Proxy       string        `json:"proxy,omitempty"`
+	// Concurrency is the number of parallel Range requests for large
+	// artifacts. Zero selects the default; -1 forces sequential downloads.
+	Concurrency int `json:"concurrency,omitempty"`
+	// StallTimeout aborts a transfer that receives no bytes for this long.
+	// Zero selects the default; a negative value disables the watchdog.
+	StallTimeout time.Duration `json:"stall_timeout,omitempty"`
+	Proxy        string        `json:"proxy,omitempty"`
 }
 
 // Platform overrides the target platform. The zero value means the host
@@ -197,11 +203,13 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 			AllowUnverifiedAssets:   c.Security.AllowUnverifiedAssets,
 		},
 		Download: config.DownloadConfig{
-			EnableDelta: c.Download.EnableDelta,
-			MaxBytes:    c.Download.MaxBytes,
-			Timeout:     config.Duration(c.Download.Timeout),
-			Retries:     c.Download.Retries,
-			Proxy:       c.Download.Proxy,
+			EnableDelta:  c.Download.EnableDelta,
+			MaxBytes:     c.Download.MaxBytes,
+			Timeout:      config.Duration(c.Download.Timeout),
+			Retries:      c.Download.Retries,
+			Concurrency:  c.Download.Concurrency,
+			StallTimeout: config.Duration(c.Download.StallTimeout),
+			Proxy:        c.Download.Proxy,
 		},
 	}
 	for _, r := range c.AssetRules {

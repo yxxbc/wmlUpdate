@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/checksum"
@@ -186,21 +187,40 @@ func (p *githubProvider) applyChecksums(ctx context.Context, rel *release.Releas
 	}
 
 	sumsURL, sumsHeaders := p.assetTarget(*checksumsAsset, token)
-	sumsBody, err := p.downloadSmall(ctx, sumsURL, sumsHeaders)
-	if err != nil {
-		return fmt.Errorf("download %s: %w", cfg.Security.ChecksumsAsset, err)
-	}
+	var sumsBody []byte
 	if len(pub) > 0 {
 		if signatureAsset == nil {
 			return fmt.Errorf("security.public_key is configured but release has no %s asset", cfg.Security.ChecksumsSignatureAsset)
 		}
 		sigURL, sigHeaders := p.assetTarget(*signatureAsset, token)
-		sigBody, err := p.downloadSmall(ctx, sigURL, sigHeaders)
-		if err != nil {
-			return fmt.Errorf("download %s: %w", cfg.Security.ChecksumsSignatureAsset, err)
+		// The two immutable assets are independent; fetch them together so a
+		// signed check costs one round trip instead of two.
+		var sigBody []byte
+		var sumsErr, sigErr error
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			sumsBody, sumsErr = p.downloadSmall(ctx, sumsURL, sumsHeaders)
+		}()
+		go func() {
+			defer wg.Done()
+			sigBody, sigErr = p.downloadSmall(ctx, sigURL, sigHeaders)
+		}()
+		wg.Wait()
+		if sumsErr != nil {
+			return fmt.Errorf("download %s: %w", cfg.Security.ChecksumsAsset, sumsErr)
+		}
+		if sigErr != nil {
+			return fmt.Errorf("download %s: %w", cfg.Security.ChecksumsSignatureAsset, sigErr)
 		}
 		if err := sign.Verify(ed25519.PublicKey(pub), sumsBody, string(sigBody)); err != nil {
 			return fmt.Errorf("verify %s: %w", cfg.Security.ChecksumsAsset, err)
+		}
+	} else {
+		sumsBody, err = p.downloadSmall(ctx, sumsURL, sumsHeaders)
+		if err != nil {
+			return fmt.Errorf("download %s: %w", cfg.Security.ChecksumsAsset, err)
 		}
 	}
 	sums, err := checksum.Parse(sumsBody)

@@ -275,6 +275,19 @@
           "maximum": 10,
           "default": 3
         },
+        "concurrency": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 16,
+          "default": 4,
+          "description": "Parallel Range requests for large artifacts. 0 selects the default; -1 forces sequential downloads."
+        },
+        "stall_timeout": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(ns|us|µs|ms|s|m|h)$",
+          "default": "60s",
+          "description": "Abort an attempt that receives no bytes for this long. A negative duration disables the watchdog."
+        },
         "proxy": {
           "type": "string",
           "description": "Explicit HTTP(S)/SOCKS proxy URL. Overrides HTTP(S)_PROXY. Supports ${ENV_VAR}."

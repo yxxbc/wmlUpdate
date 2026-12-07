@@ -139,6 +139,12 @@ type DownloadConfig struct {
 	MaxBytes    int64    `json:"max_bytes,omitempty"`
 	Timeout     Duration `json:"timeout,omitempty"`
 	Retries     int      `json:"retries,omitempty"`
+	// Concurrency is the number of parallel Range requests used for large
+	// artifacts. Zero selects the default; -1 forces the sequential path.
+	Concurrency int `json:"concurrency,omitempty"`
+	// StallTimeout aborts an attempt that receives no bytes for this long.
+	// Zero selects the default; -1 disables the watchdog.
+	StallTimeout Duration `json:"stall_timeout,omitempty"`
 	// Proxy overrides the standard environment proxy. Supports http, https,
 	// socks5 and socks5h URLs.
 	Proxy string `json:"proxy,omitempty"`
@@ -592,6 +598,15 @@ func (c *Config) finalizeDownload() error {
 	}
 	if c.Download.Retries < 0 || c.Download.Retries > 10 {
 		return errors.New("download.retries must be between 0 and 10")
+	}
+	if c.Download.Concurrency == 0 {
+		c.Download.Concurrency = 4
+	}
+	if c.Download.Concurrency < -1 || c.Download.Concurrency > 16 {
+		return errors.New("download.concurrency must be between -1 and 16")
+	}
+	if c.Download.StallTimeout == 0 {
+		c.Download.StallTimeout = Duration(60 * time.Second)
 	}
 	if c.Download.Proxy != "" {
 		expanded, err := expandEnv(c.Download.Proxy)

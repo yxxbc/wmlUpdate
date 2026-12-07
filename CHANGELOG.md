@@ -17,6 +17,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Large artifacts download through a bounded number of parallel Range requests
+  (default 4, 4 MiB threshold) after a capability probe; unsupported servers,
+  size changes and corrupt chunks fall back to the sequential resumable path.
+- A per-attempt stall watchdog turns hung metadata or artifact connections into
+  retryable errors instead of waiting for the overall client timeout.
+- Metadata cache reads and writes no longer hold the cache mutex during disk
+  I/O, so concurrent `newest` discovery of independent sources does not
+  serialize on the filesystem.
+- Metadata GETs retry an interrupted response body instead of failing the
+  source immediately.
 - Reuse same-version, same-hash mirror snapshots before discovering mirrors again.
   Verified downloads retain safe-to-resume partial bytes across mirror failures
   and SDK restarts. Unusable range responses or stale partials trigger one clean

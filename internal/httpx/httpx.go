@@ -37,8 +37,8 @@ func NewClient(timeout time.Duration, policy Policy) *http.Client {
 		policy.MaxRedirects = 10
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.MaxIdleConns = 16
-	transport.MaxIdleConnsPerHost = 4
+	transport.MaxIdleConns = 32
+	transport.MaxIdleConnsPerHost = maxParallelChunks
 	transport.IdleConnTimeout = 90 * time.Second
 	transport.TLSHandshakeTimeout = 15 * time.Second
 	transport.ResponseHeaderTimeout = 30 * time.Second
@@ -166,62 +166,92 @@ func GetBytes(ctx context.Context, client *http.Client, rawURL string, headers m
 				return nil, nil, 0, err
 			}
 		}
-		u, err := url.Parse(rawURL)
-		if err != nil {
-			return nil, nil, 0, fmt.Errorf("parse URL: %w", err)
-		}
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-		if err != nil {
-			return nil, nil, 0, fmt.Errorf("create request: %w", err)
-		}
-		for k, v := range headers {
-			req.Header.Set(k, v)
-		}
-		resp, err := client.Do(req)
+		body, respHeaders, status, err := getBytesAttempt(ctx, client, rawURL, headers, maxBytes)
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, nil, 0, ctx.Err()
 			}
 			lastErr = err
-			if !retryableNetworkError(err) {
-				return nil, nil, 0, err
+			var se *StatusError
+			if errors.As(err, &se) {
+				if !retryableStatus(se) {
+					return nil, respHeaders, status, se
+				}
+				continue
 			}
-			continue
-		}
-
-		var body []byte
-		var readErr error
-		if resp.StatusCode != http.StatusNotModified {
-			body, readErr = readLimited(resp.Body, maxBytes)
-		}
-		_ = resp.Body.Close()
-
-		if resp.StatusCode == http.StatusNotModified {
-			return nil, resp.Header, resp.StatusCode, nil
-		}
-		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			if readErr != nil {
-				lastErr = readErr
-				return nil, resp.Header, resp.StatusCode, readErr
+			if errors.Is(err, ErrStalled) || errors.Is(err, io.ErrUnexpectedEOF) || retryableNetworkError(err) {
+				continue
 			}
-			return body, resp.Header, resp.StatusCode, nil
+			return nil, respHeaders, status, err
 		}
-		se := &StatusError{
-			StatusCode: resp.StatusCode,
-			Status:     resp.Status,
-			RetryAfter: parseRetryAfter(resp.Header.Get("Retry-After")),
-			Body:       strings.TrimSpace(string(body)),
-			URL:        redactURL(resp.Request.URL),
+		if status == http.StatusNotModified {
+			return nil, respHeaders, status, nil
 		}
-		if len(se.Body) > 4096 {
-			se.Body = se.Body[:4096]
-		}
-		lastErr = se
-		if !retryableStatus(se) {
-			return nil, resp.Header, resp.StatusCode, se
-		}
+		return body, respHeaders, status, nil
 	}
 	return nil, nil, 0, lastErr
+}
+
+// getBytesAttempt performs one GET with a no-progress watchdog. The caller
+// decides whether an error is retryable.
+func getBytesAttempt(ctx context.Context, client *http.Client, rawURL string, headers map[string]string, maxBytes int64) (body []byte, respHeaders http.Header, status int, err error) {
+	ctx, watch := watchStall(ctx, 0)
+	defer func() {
+		if watch.finish() && err != nil {
+			err = fmt.Errorf("%w: metadata request made no progress for %s", ErrStalled, defaultStallTimeout)
+		}
+	}()
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return nil, nil, 0, fmt.Errorf("parse URL: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return nil, nil, 0, fmt.Errorf("create request: %w", err)
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotModified {
+		return nil, resp.Header, resp.StatusCode, nil
+	}
+	body, readErr := readLimited(&kickReader{r: resp.Body, w: watch}, maxBytes)
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		if readErr != nil {
+			return nil, resp.Header, resp.StatusCode, readErr
+		}
+		return body, resp.Header, resp.StatusCode, nil
+	}
+	se := &StatusError{
+		StatusCode: resp.StatusCode,
+		Status:     resp.Status,
+		RetryAfter: parseRetryAfter(resp.Header.Get("Retry-After")),
+		Body:       strings.TrimSpace(string(body)),
+		URL:        redactURL(resp.Request.URL),
+	}
+	if len(se.Body) > 4096 {
+		se.Body = se.Body[:4096]
+	}
+	return nil, resp.Header, resp.StatusCode, se
+}
+
+type kickReader struct {
+	r io.Reader
+	w *stallWatch
+}
+
+func (k *kickReader) Read(p []byte) (int, error) {
+	n, err := k.r.Read(p)
+	if n > 0 {
+		k.w.kick()
+	}
+	return n, err
 }
 
 func readLimited(r io.Reader, limit int64) ([]byte, error) {
@@ -250,6 +280,9 @@ func retryableStatus(err error) bool {
 }
 
 func retryableNetworkError(err error) bool {
+	if errors.Is(err, ErrStalled) {
+		return true
+	}
 	var ne net.Error
 	if errors.As(err, &ne) && ne.Timeout() {
 		return true
@@ -308,7 +341,13 @@ type DownloadOptions struct {
 	ExpectedSize   int64
 	MaxBytes       int64
 	Retries        int
-	Progress       func(current, total int64)
+	// Concurrency enables bounded parallel Range requests for large artifacts.
+	// Values below two keep the sequential resumable path.
+	Concurrency int
+	// StallTimeout aborts an attempt when no response bytes arrive for this
+	// long. Zero selects defaultStallTimeout; a negative value disables it.
+	StallTimeout time.Duration
+	Progress     func(current, total int64)
 	// AllowUnverified permits a download without a digest. This exists only
 	// for the explicitly opt-in security.allow_unverified_assets mode.
 	AllowUnverified bool
@@ -316,6 +355,18 @@ type DownloadOptions struct {
 
 // ErrChecksum identifies an artifact that does not match its expected digest.
 var ErrChecksum = errors.New("checksum mismatch")
+
+// ErrStalled reports a transfer that stopped making progress.
+var ErrStalled = errors.New("download stalled")
+
+const (
+	defaultStallTimeout = 60 * time.Second
+	// Parallel transfers only pay off above this size; smaller artifacts stay
+	// on the sequential path to avoid extra requests and connections.
+	parallelMinSize   = 4 << 20
+	maxParallelChunks = 8
+	maxParallelRanges = 16
+)
 
 // Download fetches URL to Dest, resuming a .part file when possible. The final
 // file is only visible after size and SHA-256 verification succeed.
@@ -364,6 +415,17 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		}
 	}
 
+	// Parallel ranges only start from a clean slate: an existing partial file
+	// belongs to the sequential resume path, whose byte layout is authoritative.
+	useParallel := opts.Concurrency > 1 && opts.ExpectedSize >= parallelMinSize
+	if useParallel {
+		if info, err := os.Stat(part); err == nil && info.Size() > 0 {
+			useParallel = false
+		} else if err != nil && !errors.Is(err, os.ErrNotExist) {
+			useParallel = false
+		}
+	}
+
 	var lastErr error
 	var downloaded int64
 	restartedFromZero := false
@@ -379,7 +441,21 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 			}
 		}
 		partInfo, _ := os.Stat(part)
-		n, err := downloadOnce(ctx, client, opts, part)
+		var n int64
+		var err error
+		if useParallel {
+			n, err = downloadParallel(ctx, client, opts, part)
+			if err != nil {
+				// A failed parallel attempt leaves a sparse file with unknown
+				// holes; drop it and finish this attempt on the restart-safe
+				// sequential path.
+				useParallel = false
+				_ = os.Remove(part)
+				n, err = downloadOnce(ctx, client, opts, part)
+			}
+		} else {
+			n, err = downloadOnce(ctx, client, opts, part)
+		}
 		downloaded = n
 		if err == nil {
 			if err = verifyFile(part, opts.ExpectedSHA256, opts.ExpectedSize, opts.AllowUnverified); err == nil {
@@ -444,7 +520,13 @@ func contentRange(header string, offset, contentLength, expectedSize, maxBytes i
 	return total, nil
 }
 
-func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (int64, error) {
+func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (_ int64, err error) {
+	ctx, watch := watchStall(ctx, opts.StallTimeout)
+	defer func() {
+		if watch.finish() && err != nil {
+			err = fmt.Errorf("%w: no response data for %s", ErrStalled, opts.StallTimeout)
+		}
+	}()
 	var offset int64
 	if info, err := os.Stat(part); err == nil {
 		offset = info.Size()
@@ -529,6 +611,7 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 	for {
 		n, readErr := resp.Body.Read(buf)
 		if n > 0 {
+			watch.kick()
 			written += int64(n)
 			if written > opts.MaxBytes {
 				copyErr = fmt.Errorf("download exceeds max_bytes %d", opts.MaxBytes)

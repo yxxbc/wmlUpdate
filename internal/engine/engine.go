@@ -761,6 +761,8 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, error) {
 				ExpectedSize:    a.Size,
 				MaxBytes:        e.cfg.Download.MaxBytes,
 				Retries:         e.cfg.Download.Retries,
+				Concurrency:     e.cfg.Download.Concurrency,
+				StallTimeout:    e.cfg.Download.StallTimeout.Value(),
 				AllowUnverified: !verified,
 				Progress: func(current, total int64) {
 					e.emitProgress("download", current, total)

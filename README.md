@@ -74,7 +74,8 @@ The same engine is exposed as:
   rollback data.
 - **Safe archive extraction**: traversal, symlink escape, hardlink, special-file,
   entry-count and expansion-size defenses.
-- **Resumable downloads** with bounded retries, explicit proxy support and
+- **Resumable downloads** with bounded retries, parallel Range transfers for
+  large artifacts, stalled-transfer detection, explicit proxy support and
   `.part` files.
 - **Deferred apply** for Windows when the application is still running, plus
   optional macOS signer continuity, quarantine removal and ad-hoc signing.

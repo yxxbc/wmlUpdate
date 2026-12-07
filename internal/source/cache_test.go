@@ -14,9 +14,32 @@ import (
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
 	"github.com/yxxbc/wmlUpdate/internal/manifest"
 	"github.com/yxxbc/wmlUpdate/internal/sign"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
+
+func TestMetadataCacheConcurrentAccess(t *testing.T) {
+	dir := t.TempDir()
+	cache := newMetadataCache(dir)
+	const rawURL = "https://example.com/metadata.json"
+	body := []byte(`{"version":"1.0.0"}`)
+	if err := cache.put("key", cachedResponse{URL: rawURL, ETag: `"v1"`, Body: body}); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if got, ok := cache.get("key", rawURL, 1<<10); !ok || !bytes.Equal(got.Body, body) {
+				t.Errorf("concurrent get = %q, %v", got.Body, ok)
+			}
+			_ = cache.put("key", cachedResponse{URL: rawURL, ETag: `"v1"`, Body: body})
+		}()
+	}
+	wg.Wait()
+}
 
 func TestMetadata304KeepsNetworkFreshnessAndPartitionsHeaders(t *testing.T) {
 	var requests atomic.Int32
