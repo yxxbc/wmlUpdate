@@ -1759,6 +1759,11 @@ returns HTTP 409 with code <code>job_conflict</code>.</p>
 <p>Returns the same result object used by the CLI (<code>status</code>, versions, notes,
 asset). HTTP status reflects whether the check itself succeeded; <code>up_to_date</code> is
 a 200, not an error.</p>
+<p>Overlapping checks that pass the same explicit <code>current_version</code> share one
+discovery request, so a burst from several windows does not multiply source
+traffic or GitHub rate-limit usage. A completed check is not cached: the next
+call performs a fresh discovery. Omitting <code>current_version</code> always starts a
+fresh check because the installed version is read from state.</p>
 <h3 id="update-job">Update job<a class="headerlink" href="#update-job" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="err">POST /v1/update</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="err">Authorization: Bearer ...</span>

@@ -1602,7 +1602,10 @@ protocol: <code>config</code>, <code>source</code>, <code>source_incomplete</cod
 <ul>
 <li><code>New</code> opens the state directory and configures an HTTP client.</li>
 <li><code>Close</code> releases idle HTTP connections. It does not cancel in-flight calls.</li>
-<li><code>Check</code> is read-only and safe to call concurrently.</li>
+<li><code>Check</code> is read-only and safe to call concurrently. With
+  <code>Options.CoalesceChecks</code>, overlapping checks with the same explicit current
+  version share one discovery; each caller still receives its own <code>Update</code>
+  value, and a caller's cancellation does not abort the others.</li>
 <li><code>Apply</code> takes a per-application file lock; mutating calls are serialized.</li>
 <li>An <code>Update</code> is an opaque checked snapshot. Call <code>Check</code> and <code>Apply</code> in the same
   process; do not serialize it or construct it manually.</li>
