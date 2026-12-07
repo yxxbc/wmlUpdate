@@ -2310,8 +2310,10 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.</p
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">"max_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2147483648</span><span class="p">,</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"30m"</span><span class="p">,</span>
 <a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="nt">"retries"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="nt">"proxy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:7890"</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="p">}</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="nt">"concurrency"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span><span class="nt">"stall_timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"60s"</span><span class="p">,</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">  </span><span class="nt">"proxy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:7890"</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="p">}</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2338,6 +2340,16 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.</p
 <td>Retries for transient source/download failures (0–10)</td>
 </tr>
 <tr>
+<td><code>concurrency</code></td>
+<td><code>4</code></td>
+<td>Parallel Range requests for artifacts of 4 MiB or more. <code>0</code> selects the default; <code>-1</code> forces sequential downloads (-1–16)</td>
+</tr>
+<tr>
+<td><code>stall_timeout</code></td>
+<td><code>60s</code></td>
+<td>Abort a transfer that receives no bytes for this long. A negative value disables the watchdog</td>
+</tr>
+<tr>
 <td><code>proxy</code></td>
 <td>env</td>
 <td>Explicit HTTP, HTTPS, SOCKS5 or SOCKS5H proxy. Overrides <code>HTTP_PROXY</code>/<code>HTTPS_PROXY</code>. Supports <code>${ENV_VAR}</code></td>
@@ -2347,6 +2359,12 @@ records the computed SHA-256, but it cannot authenticate what was downloaded.</p
 <p>Retries honor <code>Retry-After</code> for 429/503 responses. Downloads resume from a
 <code>.part</code> file using HTTP Range requests. A final file only appears after size and
 SHA-256 verification.</p>
+<p>Large artifacts are fetched with a bounded number of parallel Range requests
+after a one-byte capability probe. A server that ignores Range requests, changes
+its size mid-transfer or corrupts a chunk falls back to the sequential resumable
+path, and the whole file is still verified against the expected SHA-256. The
+stall watchdog turns a hung connection into a retryable error instead of waiting
+for the overall <code>timeout</code>.</p>
 <p>A configured proxy applies to metadata, signatures, artifacts and redirects.
 Proxy credentials are not logged. An explicit proxy is trusted configuration;
 the proxy can observe destination hosts and URLs.</p>
