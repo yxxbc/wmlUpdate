@@ -80,7 +80,10 @@ accepted and removed. Build metadata is ignored for ordering.
 
 ### Channels
 
+- Channel names in configuration are trimmed and lowercased; an empty name defaults to `stable`.
 - Self-hosted: the manifest's `channel` must match the configured channel.
+  A `stable` manifest containing a prerelease is rejected, even in a chain.
+  Use a separate feed such as `preview` to distribute prereleases.
 - GitHub: `stable` ignores releases flagged prerelease and versions with a
   SemVer prerelease suffix. Any other channel includes prereleases. Setting
   `source.include_prerelease` to `true` also includes them.

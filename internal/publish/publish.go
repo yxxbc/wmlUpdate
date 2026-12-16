@@ -94,6 +94,9 @@ func Publish(specPath string, opts Options) (*Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("version: %w", err)
 	}
+	if err := manifest.CheckChannel(spec.Channel, v); err != nil {
+		return nil, err
+	}
 	spec.Version = v.String()
 	if spec.PublishedAt != "" {
 		if _, err := time.Parse(time.RFC3339, spec.PublishedAt); err != nil {
@@ -249,6 +252,7 @@ func applySpecDefaults(spec *Spec, specDir string, opts Options) error {
 	if spec.AppID == "" {
 		return errors.New("app_id is required")
 	}
+	spec.Channel = strings.TrimSpace(spec.Channel)
 	if spec.Channel == "" {
 		spec.Channel = "stable"
 	}

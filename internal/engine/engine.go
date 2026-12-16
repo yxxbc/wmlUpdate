@@ -277,13 +277,6 @@ func (e *Engine) pickNewest(ctx context.Context, current version.Version, provid
 			continue
 		}
 		rel := candidate.Release
-		// Static feeds must match the channel and cannot opt in to
-		// prereleases on stable. The GitHub provider already applies its
-		// configured prerelease policy before returning a release.
-		if rel.Source == "static" && e.cfg.Channel == "stable" && rel.Prerelease {
-			failures = append(failures, fmt.Errorf("source %d: prerelease %s on the stable channel", i+1, rel.Tag))
-			continue
-		}
 		selected, err := e.checkedNewestAsset(rel)
 		if err != nil {
 			failures = append(failures, fmt.Errorf("source %d: %w", i+1, err))

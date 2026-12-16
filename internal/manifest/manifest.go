@@ -22,6 +22,14 @@ import (
 
 const SchemaVersion = 1
 
+// CheckChannel applies static feed policy at publication and discovery.
+func CheckChannel(channel string, v version.Version) error {
+	if strings.EqualFold(channel, "stable") && v.IsPrerelease() {
+		return fmt.Errorf("prerelease %s cannot be published or selected on the stable channel", v)
+	}
+	return nil
+}
+
 // Manifest describes one published release. It is served as manifest.json and
 // signed by writing the Ed25519 signature of the exact file bytes to
 // manifest.json.sig.

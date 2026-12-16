@@ -49,7 +49,7 @@ JSON Schema: [`schema/manifest.schema.json`](https://github.com/yxxbc/wmlUpdate/
 | --- | --- | --- |
 | `schema_version` | yes | Must be `1` |
 | `app_id` | yes | Must equal the updater configuration's `app_id` |
-| `channel` | yes | Must equal the configured channel (case-insensitive) |
+| `channel` | yes | Must equal the configured channel (case-insensitive). Both `publish` and clients reject prerelease versions on `stable` |
 | `version` | yes | Strict SemVer 2.0.0, with optional leading `v` |
 | `published_at` | no | RFC 3339 timestamp |
 | `notes` | no | Release notes, at most 1 MiB |

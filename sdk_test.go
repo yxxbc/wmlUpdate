@@ -213,3 +213,76 @@ func BenchmarkSDK(b *testing.B) {
 		}
 	})
 }
+
+func TestSDKReleaseChannels(t *testing.T) {
+	_, _, _, raw := sdkFixture(t)
+	template, err := manifest.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, channel, current, feed, latest, mode, wantCode string
+		available, pre                                       bool
+	}{
+		{"default rejects preview", "", "1.0.0", "stable", "2.0.0-preview.1", "", "source", false, false},
+		{"stable rejects nightly", " STABLE ", "1.0.0", "stable", "2.0.0-nightly.20261216.1.1", "", "source", false, false},
+		{"stable rejects rc", "stable", "1.0.0", "stable", "2.0.0-rc.1", SourceNewest, "source_incomplete", false, false},
+		{"wrong channel", "preview", "1.0.0", "beta", "2.0.0-beta.1", "", "source", false, false},
+		{"chain skips beta", "stable", "1.0.0", "stable", "3.0.0-beta.1", SourceChain, "", true, false},
+		{"newest skips beta", "stable", "1.0.0", "stable", "3.0.0-beta.1", SourceNewest, "", true, false},
+		{"preview sequence", "preview", "v2.0.0-preview.9", "Preview", "2.0.0-preview.10", "", "", true, true},
+		{"preview to stable", "stable", "2.0.0-preview.10", "stable", "2.0.0", "", "", true, false},
+		{"rc to final", "preview", "2.0.0-rc.3", "preview", "2.0.0", "", "", true, false},
+		{"no downgrade", "preview", "2.0.0", "preview", "2.0.0-rc.4", "", "", false, true},
+		{"next major", "beta", "1.99.99", "beta", "2.0.0-alpha.1", "", "", true, true},
+		{"build only", "stable", "V2.0.0+abc", "stable", "2.0.0+def", "", "", false, false},
+		{"nightly retry", "nightly", "2.0.0-nightly.20261216.1.9", "nightly", "2.0.0-nightly.20261216.1.10", "", "", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := *template
+			m.Channel, m.Version = tc.feed, tc.latest
+			body, err := manifest.Marshal(&m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/fallback" {
+					_, _ = w.Write(raw)
+					return
+				}
+				_, _ = w.Write(body)
+			}))
+			defer server.Close()
+			src := SourceConfig{Type: SourceStatic, ManifestURL: server.URL + "/primary"}
+			want := tc.latest
+			if tc.mode != "" {
+				sources := []SourceConfig{src}
+				if tc.available {
+					sources = append(sources, SourceConfig{Type: SourceStatic, ManifestURL: server.URL + "/fallback"})
+					want = template.Version
+				}
+				src = SourceConfig{Type: tc.mode, Sources: sources}
+			}
+			root := t.TempDir()
+			cfg := &Config{AppID: template.AppID, Channel: tc.channel, Source: src, StateDir: filepath.Join(root, "state"), Install: InstallConfig{Type: InstallDirectory, Path: filepath.Join(root, "app")}}
+			u, err := New(Options{Config: cfg, BaseDir: root, CurrentVersion: tc.current})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer u.Close()
+			got, err := u.Check(t.Context())
+			if tc.wantCode != "" {
+				if Code(err) != tc.wantCode {
+					t.Fatalf("want %s, got %+v, %v", tc.wantCode, got, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Version != want || got.Available != tc.available || got.Prerelease != tc.pre {
+				t.Fatalf("unexpected update: %+v", got)
+			}
+		})
+	}
+}

@@ -58,3 +58,31 @@ func TestString(t *testing.T) {
 		t.Fatalf("String() = %q, want %q", got, want)
 	}
 }
+
+func FuzzVersionOrdering(f *testing.F) {
+	f.Add("v1.0.0-preview.9", "1.0.0-preview.10", "1.0.0")
+	f.Add("V0.0.0+001", "0.0.0+002", "0.0.1-nightly.20261216.3.1")
+	f.Add("1.0.0-0", "1.0.0-18446744073709551616", "1.0.0-alpha")
+	f.Fuzz(func(t *testing.T, x, y, z string) {
+		a, err := Parse(x)
+		if err != nil {
+			return
+		}
+		canonical := a.String()
+		round, err := Parse(canonical)
+		if err != nil || a.Compare(round) != 0 || round.String() != canonical {
+			t.Fatalf("round trip failed: %q -> %q", x, canonical)
+		}
+		b, err := Parse(y)
+		if err != nil {
+			return
+		}
+		if a.Compare(b) != -b.Compare(a) {
+			t.Fatalf("asymmetric: %q %q", x, y)
+		}
+		c, err := Parse(z)
+		if err == nil && a.Compare(b) <= 0 && b.Compare(c) <= 0 && a.Compare(c) > 0 {
+			t.Fatalf("non-transitive: %q %q %q", x, y, z)
+		}
+	})
+}

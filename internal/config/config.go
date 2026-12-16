@@ -250,6 +250,7 @@ func (c *Config) finalize() error {
 	if !appIDPattern.MatchString(c.AppID) {
 		return errors.New("app_id must match [A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 	}
+	c.Channel = strings.TrimSpace(c.Channel)
 	if c.Channel == "" {
 		c.Channel = "stable"
 	}

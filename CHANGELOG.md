@@ -23,6 +23,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Static feeds and `publish` now reject prerelease versions on `stable`,
+  including direct checks and ordered chains. Move preview builds to a
+  separate channel before upgrading. Configuration and publish specs trim
+  channel whitespace so padded stable names cannot enable prereleases.
+
 - File and directory recovery no longer records the new version when a second
   interruption occurs after restoring the old installation and cleaning up the
   stage but before clearing the journal.

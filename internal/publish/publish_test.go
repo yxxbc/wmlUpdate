@@ -3,6 +3,7 @@ package publish
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/yxxbc/wmlUpdate/internal/checksum"
@@ -84,6 +85,36 @@ func TestPublishSignedManifest(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(out, filepath.Base(m.Assets[0].URL))); err != nil {
 		t.Fatal(err)
 	}
+	preview := strings.Replace(spec, "1.2.3", "1.2.4-preview.1", 1)
+	for _, channel := range []string{" STABLE ", "preview"} {
+		body := strings.Replace(preview, "stable", channel, 1)
+		if err := os.WriteFile(specPath, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+		dest := filepath.Join(dir, "feed-"+strings.TrimSpace(channel))
+		result, err := Publish(specPath, Options{OutDir: dest, SigningKey: keyPath})
+		if channel != "preview" {
+			if err == nil || !strings.Contains(err.Error(), "prerelease") {
+				t.Fatalf("expected stable rejection, got %v", err)
+			}
+			if _, err := os.Stat(dest); !os.IsNotExist(err) {
+				t.Fatalf("unexpected output: %v", err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(result.ManifestPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		feed, err := manifest.Parse(data)
+		if err != nil || feed.Channel != "preview" || feed.Version != "1.2.4-preview.1" {
+			t.Fatalf("preview: %+v, %v", feed, err)
+		}
+	}
+
 }
 
 func TestSpecRejectsEscapingURL(t *testing.T) {

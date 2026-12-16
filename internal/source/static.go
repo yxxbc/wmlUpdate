@@ -109,6 +109,9 @@ func (p *staticProvider) fetchOne(ctx context.Context, manifestURL string, allMa
 	if err != nil {
 		return nil, fmt.Errorf("manifest version: %w", err)
 	}
+	if err := manifest.CheckChannel(m.Channel, v); err != nil {
+		return nil, err
+	}
 	baseURL, err := url.Parse(manifestURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse manifest URL: %w", err)
