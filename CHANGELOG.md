@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Optional GitHub `source.prerelease_filter` (Go: `SourceConfig.PrereleaseFilter`)
+  selects exact prerelease identifiers, optionally excluding final releases.
+  Omit it to keep existing GitHub behavior.
 - Integration cookbook and host-focused examples: a Go host lifecycle pattern
   with scheduling, consent, event bridging and deferred apply, plus a Python
   loopback HTTP/SSE client and an examples index.

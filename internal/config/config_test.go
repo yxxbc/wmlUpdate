@@ -162,3 +162,34 @@ func TestDownloadConcurrencyBounds(t *testing.T) {
 		t.Fatalf("concurrency = %d", cfg.Download.Concurrency)
 	}
 }
+
+func TestPrereleaseFilterConfig(t *testing.T) {
+	for _, tc := range []struct {
+		name, kind, filter string
+		valid              bool
+	}{
+		{"allow", "github", `{"identifiers":["beta","rc","custom-1","0"],"only":true}`, true},
+		{"missing", "github", `{}`, false},
+		{"empty", "github", `{"identifiers":[]}`, false},
+		{"duplicate", "github", `{"identifiers":["beta","beta"]}`, false},
+		{"leading zero", "github", `{"identifiers":["01"]}`, false},
+		{"multiple parts", "github", `{"identifiers":["beta.1"]}`, false},
+		{"static", "static", `{"identifiers":["rc"]}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := `"type":"github","owner":"acme","repo":"app"`
+			if tc.kind == "static" {
+				src = `"type":"static","manifest_url":"https://example.org/app.json"`
+			}
+			body := `{"app_id":"com.example.app","install":{"type":"external"},"source":{` + src + `,"prerelease_filter":` + tc.filter + `}}`
+			cfg, err := Load(writeConfig(t, t.TempDir(), body))
+			if tc.valid {
+				if err != nil || !cfg.Source.PrereleaseFilter.Only {
+					t.Fatalf("config: %+v, %v", cfg, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "prerelease_filter") {
+				t.Fatalf("expected filter error, got %v", err)
+			}
+		})
+	}
+}

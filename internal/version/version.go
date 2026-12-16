@@ -55,7 +55,7 @@ func Parse(s string) (Version, error) {
 		}
 		pre = strings.Split(prePart, ".")
 		for _, p := range pre {
-			if err := validatePreIdentifier(p); err != nil {
+			if err := ValidatePreIdentifier(p); err != nil {
 				return Version{}, fmt.Errorf("%w: %q: %v", ErrInvalid, original, err)
 			}
 		}
@@ -103,7 +103,8 @@ func MustParse(s string) Version {
 	return v
 }
 
-func validatePreIdentifier(s string) error {
+// ValidatePreIdentifier checks one SemVer prerelease component.
+func ValidatePreIdentifier(s string) error {
 	if s == "" {
 		return errors.New("empty prerelease identifier")
 	}

@@ -62,6 +62,7 @@ type SourceConfig struct {
 	TokenEnv          string `json:"token_env,omitempty"`
 	IncludePrerelease bool   `json:"include_prerelease,omitempty"`
 
+	PrereleaseFilter *PrereleaseFilter `json:"prerelease_filter,omitempty"`
 	// Static self-hosted manifest
 	ManifestURL  string            `json:"manifest_url,omitempty"`
 	ManifestURLs []string          `json:"manifest_urls,omitempty"`
@@ -71,6 +72,14 @@ type SourceConfig struct {
 	// fails. Placeholders: {url}, {owner}, {repo}, {tag}, {version}, {asset},
 	// {name}, {os}, {arch}.
 	AssetMirrors []string `json:"asset_mirrors,omitempty"`
+}
+
+// PrereleaseFilter narrows GitHub results after the channel opt-in check.
+type PrereleaseFilter struct {
+	// Identifiers match the first dot-separated SemVer prerelease identifier exactly.
+	Identifiers []string `json:"identifiers"`
+	// Only restricts results to matching prereleases; final releases are excluded.
+	Only bool `json:"only,omitempty"`
 }
 
 // AssetRule selects a release asset for a platform. Rules are evaluated in
@@ -337,6 +346,21 @@ func (c *Config) finalizeSource() error {
 
 func finalizeSourceConfig(sc *SourceConfig, path string, depth int) error {
 	sc.Type = strings.ToLower(strings.TrimSpace(sc.Type))
+	if f := sc.PrereleaseFilter; f != nil {
+		if sc.Type != "github" || len(f.Identifiers) == 0 {
+			return fmt.Errorf("%s.prerelease_filter requires a GitHub source and nonempty identifiers", path)
+		}
+		seen := make(map[string]bool)
+		for i, id := range f.Identifiers {
+			if err := version.ValidatePreIdentifier(id); err != nil {
+				return fmt.Errorf("%s.prerelease_filter.identifiers[%d]: %w", path, i, err)
+			}
+			if seen[id] {
+				return fmt.Errorf("%s.prerelease_filter: duplicate identifier %q", path, id)
+			}
+			seen[id] = true
+		}
+	}
 	if depth > 1 {
 		return fmt.Errorf("%s: nested source chains are not supported", path)
 	}

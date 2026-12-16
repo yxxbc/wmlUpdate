@@ -286,3 +286,62 @@ func TestSDKReleaseChannels(t *testing.T) {
 		})
 	}
 }
+
+func TestSDKGitHubPrereleaseFilter(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var releases []map[string]any
+		for _, tag := range []string{"v8.0.0-nightly.12", "v7.0.0", "v6.0.0-beta2", "v5.0.0-Beta.1", "v4.0.0-rc.2", "v4.0.0-beta.11", "v3.0.0", "v2.0.0-preview.1"} {
+			releases = append(releases, map[string]any{"tag_name": tag, "prerelease": tag == "v7.0.0", "assets": []map[string]any{{
+				"name": "app.zip", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "browser_download_url": "https://example.org/app.zip", "size": 42,
+			}}})
+		}
+		_ = json.NewEncoder(w).Encode(releases)
+	}))
+	defer server.Close()
+	for _, tc := range []struct {
+		name, channel, group string
+		ids                  []string
+		only, optIn          bool
+		want                 string
+	}{
+		{"legacy", "beta", "", nil, false, false, "8.0.0-nightly.12"},
+		{"beta and rc", "beta", SourceChain, []string{"beta", "rc"}, false, false, "4.0.0-rc.2"},
+		{"exact beta", "beta", SourceNewest, []string{"beta"}, false, false, "4.0.0-beta.11"},
+		{"preview promotion", "preview", "", []string{"preview"}, false, false, "3.0.0"},
+		{"preview only", "preview", "", []string{"preview"}, true, false, "2.0.0-preview.1"},
+		{"nightly", "nightly", "", []string{"nightly"}, true, false, "8.0.0-nightly.12"},
+		{"stable gate", "stable", "", []string{"beta"}, false, false, "3.0.0"},
+		{"explicit opt in", "stable", "", []string{"beta"}, false, true, "4.0.0-beta.11"},
+		{"no match", "insider", "", []string{"insider"}, true, false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			src := SourceConfig{Type: "github", Owner: "acme", Repo: "app", APIBase: server.URL, IncludePrerelease: tc.optIn}
+			if tc.ids != nil {
+				src.PrereleaseFilter = &PrereleaseFilter{Identifiers: tc.ids, Only: tc.only}
+			}
+			if tc.group != "" {
+				src = SourceConfig{Type: tc.group, Sources: []SourceConfig{src}}
+			}
+			cfg := &Config{AppID: "com.example.app", Channel: tc.channel, Source: src, AssetRules: []AssetRule{{Match: "app.zip", Format: "zip"}}, Install: InstallConfig{Type: InstallDirectory, Path: filepath.Join(root, "app")}, StateDir: filepath.Join(root, "state")}
+			u, err := New(Options{Config: cfg, BaseDir: root, CurrentVersion: "1.0.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer u.Close()
+			if tc.ids != nil {
+				tc.ids[0] = "other"
+			}
+			got, err := u.Check(t.Context())
+			if tc.want == "" {
+				if Code(err) != "no_release" {
+					t.Fatalf("expected no_release, got %+v, %v", got, err)
+				}
+				return
+			}
+			if err != nil || got.Version != tc.want {
+				t.Fatalf("want %s, got %+v, %v", tc.want, got, err)
+			}
+		})
+	}
+}

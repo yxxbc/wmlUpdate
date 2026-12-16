@@ -100,6 +100,53 @@ self-hosted manifests.
 
 Tags that are not valid SemVer are skipped, not coerced.
 
+### Filter prereleases by identifier (unreleased)
+
+By default a channel name like `beta` **does not** exclude nightly builds.
+To keep final releases plus beta and release candidates, set:
+
+```json
+{
+  "channel": "beta",
+  "source": {
+    "type": "github", "owner": "acme", "repo": "app",
+    "prerelease_filter": {"identifiers": ["beta", "rc"]}
+  }
+}
+```
+
+This is a configuration fragment. In Go, set the same source field:
+
+```go
+cfg.Source.PrereleaseFilter = &wmlupdate.PrereleaseFilter{
+    Identifiers: []string{"beta", "rc"},
+}
+```
+
+| Desired candidates | Channel | Filter |
+| --- | --- | --- |
+| Finals only | `stable` | Omit; leave prerelease opt-in off |
+| Beta, RC and finals | `beta` | `{"identifiers":["beta","rc"]}` |
+| Preview only | `preview` | `{"identifiers":["preview"],"only":true}` |
+| Nightly only | `nightly` | `{"identifiers":["nightly"],"only":true}` |
+| Custom track and finals | `insider` | `{"identifiers":["insider"]}` |
+
+The existing channel and opt-in check runs first. A filter never enables
+prereleases by itself. With `stable`, no opt-in and `only:true`, nothing
+qualifies. GitHub releases flagged as prereleases without a SemVer suffix
+cannot match a filter. Drafts are never selected.
+
+Identifiers are unique, nonempty, case-sensitive SemVer components.
+`beta` matches `-beta` and `-beta.10`, not `-Beta.10` or `-beta2`.
+List order does not imply priority. Among eligible candidates the highest
+SemVer wins; switching tracks does not downgrade an installation.
+A standalone GitHub source with no match reports `no_release`.
+
+Configure each GitHub child separately in `chain` or `newest`. A filter is
+not inherited by sibling sources. For a nightly-only client, do not add an
+unrestricted sibling. Older clients reject unknown fields: upgrade the
+SDK or sidecar before distributing the new configuration.
+
 ## Private repositories
 
 Create a fine-grained or classic token with read access to releases for that

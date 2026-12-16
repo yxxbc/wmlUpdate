@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/yxxbc/wmlUpdate/main/schema/config.schema.json",
+  "schema_version": 1,
+  "app_id": "com.example.myapp",
+  "channel": "beta",
+  "current_version": "1.4.2",
+  "source": {
+    "type": "github",
+    "owner": "acme",
+    "repo": "myapp",
+    "prerelease_filter": {"identifiers": ["beta", "rc"]}
+  },
+  "install": {"type": "external"}
+}

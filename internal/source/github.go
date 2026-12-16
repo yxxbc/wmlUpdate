@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -97,8 +98,18 @@ func (p *githubProvider) Fetch(ctx context.Context) (*release.Release, error) {
 		if err != nil {
 			continue
 		}
-		if (rel.Prerelease || v.IsPrerelease()) && !includePre {
+		pre := rel.Prerelease || v.IsPrerelease()
+		if pre && !includePre {
 			continue
+		}
+		if f := cfg.Source.PrereleaseFilter; f != nil {
+			// A GitHub flag alone supplies no identifier to match.
+			if pre && (!v.IsPrerelease() || !slices.Contains(f.Identifiers, v.Pre[0])) {
+				continue
+			}
+			if !pre && f.Only {
+				continue
+			}
 		}
 		if selected == nil || v.Compare(selectedVersion) > 0 {
 			selected = rel

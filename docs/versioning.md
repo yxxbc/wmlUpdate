@@ -51,6 +51,34 @@ channels and provenance/build metadata, not a second competing version number.
 
 See [frequent releases](frequent-releases.md) for the feed/staging model.
 
+## Choosing a release channel
+
+The channel filters candidates before version comparison. A change of channel
+does not force a downgrade. For example, switching from `2.0.0-preview.3` to a
+stable feed serving `1.9.9` leaves the installed version alone until a newer
+eligible release appears.
+
+| Installed | Eligible candidate | Update? |
+| --- | --- | --- |
+| `1.9.9` | `2.0.0-alpha.1` | Yes, if prereleases are enabled |
+| `2.0.0-preview.9` | `2.0.0-preview.10` | Yes |
+| `2.0.0-preview.10` | `2.0.0-rc.1` | Yes |
+| `2.0.0-rc.1` | `2.0.0` | Yes |
+| `2.0.0` | `2.0.0-rc.2` | No |
+| `2.0.0+001` | `2.0.0+002` | No |
+
+Use dot-separated counters: `preview.10` follows `preview.9`, but `preview10`
+sorts before `preview9`. Text identifiers are case-sensitive and ordered by
+ASCII, not by a custom maturity scale. Use `2.0.0`, not `2.0.0-final` or
+`2.0.0-stable`, for a final release.
+
+For **static feeds**, publish a separate manifest per channel. A preview feed
+can offer the final release too, provided its manifest channel remains
+`preview`. For **GitHub**, a non-stable channel admits all prereleases by default.
+The optional [GitHub filter](github-releases.md#filter-prereleases-by-identifier-unreleased)
+narrows that set without changing ordering or existing configurations. This
+additive SDK and configuration change targets a minor release.
+
 ## Compatibility promise from v1.0.0
 
 The stable public surface is:

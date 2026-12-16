@@ -49,6 +49,7 @@ type SourceConfig struct {
 	TokenEnv          string `json:"token_env,omitempty"`
 	IncludePrerelease bool   `json:"include_prerelease,omitempty"`
 
+	PrereleaseFilter *PrereleaseFilter `json:"prerelease_filter,omitempty"`
 	// Self-hosted static manifest.
 	ManifestURL  string            `json:"manifest_url,omitempty"`
 	ManifestURLs []string          `json:"manifest_urls,omitempty"`
@@ -56,6 +57,14 @@ type SourceConfig struct {
 
 	// AssetMirrors are URL templates for download failover.
 	AssetMirrors []string `json:"asset_mirrors,omitempty"`
+}
+
+// PrereleaseFilter narrows GitHub results after the channel opt-in check.
+type PrereleaseFilter struct {
+	// Identifiers match the first dot-separated SemVer prerelease identifier exactly.
+	Identifiers []string `json:"identifiers"`
+	// Only restricts results to matching prereleases; final releases are excluded.
+	Only bool `json:"only,omitempty"`
 }
 
 // AssetRule selects a release asset for a platform. Rules are evaluated in
@@ -167,6 +176,7 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 			TagPrefix:         c.Source.TagPrefix,
 			TokenEnv:          c.Source.TokenEnv,
 			IncludePrerelease: c.Source.IncludePrerelease,
+			PrereleaseFilter:  cloneFilter(c.Source.PrereleaseFilter),
 			ManifestURL:       c.Source.ManifestURL,
 			ManifestURLs:      cloneSlice(c.Source.ManifestURLs),
 			Headers:           cloneMap(c.Source.Headers),
@@ -234,6 +244,13 @@ func cloneMap(m map[string]string) map[string]string {
 	return out
 }
 
+func cloneFilter(f *PrereleaseFilter) *config.PrereleaseFilter {
+	if f == nil {
+		return nil
+	}
+	return &config.PrereleaseFilter{Identifiers: cloneSlice(f.Identifiers), Only: f.Only}
+}
+
 func cloneSources(s []SourceConfig) []config.SourceConfig {
 	if s == nil {
 		return nil
@@ -249,6 +266,7 @@ func cloneSources(s []SourceConfig) []config.SourceConfig {
 			TagPrefix:         s[i].TagPrefix,
 			TokenEnv:          s[i].TokenEnv,
 			IncludePrerelease: s[i].IncludePrerelease,
+			PrereleaseFilter:  cloneFilter(s[i].PrereleaseFilter),
 			ManifestURL:       s[i].ManifestURL,
 			ManifestURLs:      cloneSlice(s[i].ManifestURLs),
 			Headers:           cloneMap(s[i].Headers),

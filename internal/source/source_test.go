@@ -461,3 +461,48 @@ func TestStaticSignedManifestFetchesSignatureConcurrently(t *testing.T) {
 		t.Fatalf("version = %s", result.rel.Version)
 	}
 }
+
+func TestGitHubReleaseChannels(t *testing.T) {
+	releases := []ghRelease{
+		{TagName: "v99.0.0", Draft: true},
+		{TagName: "v90.0.0-rc.01"},
+		{TagName: "v4.0.0-preview.10"},
+		{TagName: "v4.0.0-preview.2"},
+		{TagName: "v3.0.0", Prerelease: true},
+		{TagName: "v2.0.0+build.01"},
+		{TagName: "v2.0.0-rc.1"},
+		{TagName: "v1.9.9"},
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(releases)
+	}))
+	defer server.Close()
+	for _, tc := range []struct {
+		channel string
+		optIn   bool
+		want    string
+		pre     bool
+	}{
+		{"stable", false, "2.0.0+build.01", false},
+		{"stable", true, "4.0.0-preview.10", true},
+		{"preview", false, "4.0.0-preview.10", true},
+		{"beta", false, "4.0.0-preview.10", true},
+	} {
+		t.Run(tc.channel+"/"+tc.want, func(t *testing.T) {
+			cfg := writeCfg(t, t.TempDir(), `{"type":"github","owner":"acme","repo":"app","api_base":"`+server.URL+`"}`, "")
+			cfg.Channel = tc.channel
+			cfg.Source.IncludePrerelease = tc.optIn
+			p, err := New(cfg, server.Client(), t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			rel, err := p.Fetch(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rel.Version.String() != tc.want || rel.Prerelease != tc.pre {
+				t.Fatalf("unexpected release: %+v", rel)
+			}
+		})
+	}
+}
