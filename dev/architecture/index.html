@@ -1149,6 +1149,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1383,8 +1411,8 @@
 <li>A framework or application runtime. The SDK exposes Check and Apply; the host
   owns UI, lifecycle and restart.</li>
 <li>A required daemon or service. The CLI/HTTP adapters are optional.</li>
-<li>Delta updates. A full artifact is downloaded; content-addressed caching avoids
-  re-downloading the same bytes.</li>
+<li>Mandatory delta distribution. The full artifact remains the default and the
+  fallback; optional signed deltas for static feeds are an opt-in optimization.</li>
 <li>A system-wide scheduler. The host application decides when to check.</li>
 <li>Arbitrary package-manager integration. The <code>command</code> strategy can invoke one,
   but rollback is owned by that installer.</li>
@@ -1402,20 +1430,22 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            │                    └─ newest.go   bounded concurrent discovery
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            ├─ internal/httpx ──── hardened client, retry, resumable download
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>            ├─ internal/manifest  manifest model, validation, signature
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            ├─ internal/checksum  SHA-256 and sha256sum parsing
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            ├─ internal/install ─┬─ Prepare    staging / extract / preserve
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            │                    └─ Apply      journal, backup, swap, rollback
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            ├─ internal/archive   safe zip/tar extraction and creation
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            ├─ internal/state     atomic JSON state and install journal
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            ├─ internal/lock      per-app advisory lock
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>            └─ internal/sign      Ed25519 keys and detached signatures
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>cmd/wml-update
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  └─ internal/cli ──────────────── commands, release tooling, sidecar adapter
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>       ├─ internal/engine ──────── same engine as the SDK
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>       └─ internal/api ─────────── optional loopback HTTP API, jobs, SSE
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>internal/publish ───────────────── release archive/manifest/checksum tooling
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            ├─ internal/delta ──── delta patch application
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            ├─ internal/deltaindex signed delta index
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            ├─ internal/checksum  SHA-256 and sha256sum parsing
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            ├─ internal/install ─┬─ Prepare    staging / extract / preserve
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            │                    └─ Apply      journal, backup, swap, rollback
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            ├─ internal/archive   safe zip/tar extraction and creation
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>            ├─ internal/state     atomic JSON state and install journal
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>            ├─ internal/lock      per-app advisory lock
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>            └─ internal/sign      Ed25519 keys and detached signatures
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>cmd/wml-update
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>  └─ internal/cli ──────────────── commands, release tooling, sidecar adapter
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>       ├─ internal/engine ──────── same engine as the SDK
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>       └─ internal/api ─────────── optional loopback HTTP API, jobs, SSE
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>internal/publish ───────────────── release archive/manifest/checksum tooling
 </code></pre></div>
 <p>The <strong>SDK is the primary product</strong>. <code>cmd/wml-update</code> is optional: it packages
 releases (<code>publish</code>, <code>keygen</code>, <code>sign</code>, <code>verify</code>) and exposes the same engine to
@@ -1451,14 +1481,16 @@ the artifact silently. <code>Update</code> values are not serializable.</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>   ├─ Apply: acquire per-app lock
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>   ├─ recover interrupted transaction (if any)
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>   ├─ use the exact checked release snapshot (no metadata re-fetch)
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>   ├─ download to state/downloads with Range resume and retry
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>   ├─ verify size + SHA-256 (and authenticated hash source)
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>   ├─ install strategy:
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>   │    ├─ directory: extract → preserve → journal → swap → backup
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>   │    ├─ file:      stage → journal → backup → rename
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>   │    ├─ command:   run verified installer
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>   │    └─ external:  return artifact path
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>   └─ record state, optional relaunch, emit result
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>   ├─ download to state/downloads with Range resume and retry; when signed
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>   │  deltas are enabled and the exact cached base exists, try a verified delta
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>   │  first and fall back to the full artifact
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>   ├─ verify size + SHA-256 (and authenticated hash source)
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>   ├─ install strategy:
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>   │    ├─ directory: extract → preserve → journal → swap → backup
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>   │    ├─ file:      stage → journal → backup → rename
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>   │    ├─ command:   run verified installer
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>   │    └─ external:  return artifact path
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>   └─ record state, optional relaunch, emit result
 </code></pre></div>
 <h2 id="trust-model">Trust model<a class="headerlink" href="#trust-model" title="Permanent link">&para;</a></h2>
 <p>The source URL and configuration are trusted; everything fetched over the
@@ -1608,6 +1640,7 @@ updater itself may live inside the application directory. With <code>--defer</co
 <li><a href="../adr/0004-supply-chain-verification/">ADR 0004: supply-chain verification</a></li>
 <li><a href="../adr/0005-sdk-first-public-api/">ADR 0005: SDK-first public API</a></li>
 <li><a href="../adr/0006-source-chains/">ADR 0006: ordered source chains</a></li>
+<li><a href="../adr/0007-optional-signed-deltas/">ADR 0007: optional signed deltas</a></li>
 </ul>
 
 

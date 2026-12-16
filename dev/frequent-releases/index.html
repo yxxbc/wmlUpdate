@@ -1114,6 +1114,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1310,17 +1338,21 @@ feed, immutable version numbers, background staging, and a deliberate restart.</
 <p>The repository includes <code>.github/workflows/nightly.yml</code>. On its daily schedule
 (or a manual <code>workflow_dispatch</code>) it:</p>
 <ol>
-<li>runs the test suite;</li>
+<li>verifies formatting, <code>go vet</code>, tests, the race detector, the playground and a
+   GoReleaser snapshot build;</li>
 <li>derives the next minor from the newest reachable stable tag, e.g. stable
-   <code>v1.2.0</code> becomes base <code>v1.3.0</code>;</li>
-<li>tags the current <code>main</code> as
+   <code>v1.2.0</code> becomes base <code>v1.3.0</code>; a manual base must be at or above the latest
+   stable tag;</li>
+<li>tags the tested <code>main</code> commit as
    <code>vX.Y.0-nightly.YYYYMMDD.&lt;run-number&gt;.&lt;attempt&gt;</code>;</li>
-<li>builds and publishes a GitHub prerelease with the normal archives, packages,
-   checksums and (when configured) <code>checksums.txt.sig</code>.</li>
+<li>builds through the shared publish workflow as a GitHub prerelease draft,
+   signs <code>checksums.txt</code> (failing closed when signing is not configured),
+   verifies the published signature and assets, and only then makes the
+   prerelease public.</li>
 </ol>
 <p>Nightly tags are valid SemVer prereleases. Stable clients ignore them; a nightly
-client opts in explicitly. The docs workflow does not publish a docs version for
-nightly tags; <code>latest</code> remains the newest stable release.</p>
+client opts in explicitly. Neither the Nightly nor the Release workflow deploys
+docs for nightly tags; <code>latest</code> remains the newest stable release.</p>
 <p>The workflow does not create a new stable release or move <code>latest</code>. Stable
 releases stay deliberate, annotated tags.</p>
 <h2 id="publish-a-dedicated-feed-not-a-github-api-call-per-check">Publish a dedicated feed, not a GitHub API call per check<a class="headerlink" href="#publish-a-dedicated-feed-not-a-github-api-call-per-check" title="Permanent link">&para;</a></h2>

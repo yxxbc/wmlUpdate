@@ -1048,6 +1048,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1179,8 +1207,11 @@ application should generate its own key with <code>wml-update keygen</code>.</p>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>082733d41a311c633e30d4a5603822db65a48ef12be498e38a0a22edeb6a9b55
 </code></pre></div>
-<p>Each release includes <code>checksums.txt</code> and <code>checksums.txt.sig</code>, a detached
-signature over the exact checksum file bytes.</p>
+<p>Each stable, prerelease and nightly release includes <code>checksums.txt</code> and
+<code>checksums.txt.sig</code>, a detached signature over the exact checksum file bytes.
+The publish workflow fails closed when <code>WML_SIGNING_ENABLED</code> is not <code>true</code> or
+the signing key is empty; it verifies the signature and assets before making a
+release public.</p>
 <h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
 <p>With an existing binary:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>wml-update<span class="w"> </span>verify<span class="w"> </span><span class="se">\</span>

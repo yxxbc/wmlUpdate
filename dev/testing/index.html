@@ -1075,6 +1075,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1246,8 +1274,9 @@ SDK.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>race
 </code></pre></div>
 <p>CI runs the suite on Ubuntu, macOS and Windows, plus <code>go vet</code>, <code>govulncheck</code>,
-cross-compilation and the SDK playground. The same playground can be run on
-every platform with <code>make e2e</code>.</p>
+cross-compilation, the SDK playground, <code>mkdocs build --strict</code>, <code>actionlint</code> and
+<code>goreleaser check</code>. The same playground can be run on every platform with
+<code>make e2e</code>.</p>
 <h2 id="one-command-local-end-to-end-test">One-command local end-to-end test<a class="headerlink" href="#one-command-local-end-to-end-test" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>e2e
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># or</span>

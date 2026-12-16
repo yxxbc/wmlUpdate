@@ -1053,6 +1053,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1189,8 +1217,8 @@
 <li><code>main</code> may contain changes that are not in the latest release. The documentation
   site publishes <code>dev</code> separately from released versions.</li>
 <li>The nightly workflow publishes prerelease builds such as
-  <code>v1.2.0-nightly.20261028.42.1</code>. They are valid Go module tags but are never
-  <code>latest</code> and are not selected by a stable client.</li>
+  <code>vX.Y.0-nightly.YYYYMMDD.RUN.ATTEMPT</code>. They are valid Go module tags but are
+  never <code>latest</code> and are not selected by a stable client.</li>
 </ul>
 <h2 id="one-ordering-version-several-metadata-axes">One ordering version, several metadata axes<a class="headerlink" href="#one-ordering-version-several-metadata-axes" title="Permanent link">&para;</a></h2>
 <p>A single SemVer is still the right <strong>identity and ordering key</strong> for the Go
@@ -1279,14 +1307,19 @@ tag: Go module proxies, checksums and downstream lock files may already have
 cached it. If a release must be withdrawn, publish a new version and use the
 Go <code>retract</code> directive if appropriate; never rewrite history behind an existing
 tag.</p>
-<p>Pre-releases use SemVer identifiers, for example <code>v1.2.0-rc.1</code> or
-<code>v1.3.0-nightly.20261028.42.1</code>. They are not selected by default and should be
-treated as unstable. Nightly tags are immutable too; do not reuse a nightly
-version or delete it to "clean up" after clients may have cached it.</p>
+<p>Pre-releases use SemVer identifiers, for example
+<code>v1.3.0-rc.1</code> or <code>vX.Y.0-nightly.YYYYMMDD.RUN.ATTEMPT</code>. They are not selected by
+default and should be treated as unstable. Pushing a <code>v*</code> prerelease tag other
+than <code>-nightly.</code> runs the Release workflow, publishes a GitHub prerelease and
+deploys docs for that version without moving <code>latest</code>. Nightly tags are built
+only by the Nightly workflow and never deploy docs. Nightly tags are immutable
+too; do not reuse a nightly version or delete it to "clean up" after clients
+may have cached it.</p>
 <h2 id="documentation-versions">Documentation versions<a class="headerlink" href="#documentation-versions" title="Permanent link">&para;</a></h2>
 <p>The documentation site publishes:</p>
 <ul>
-<li>released versions, e.g. <code>1.0.0</code>;</li>
+<li>stable released versions, e.g. <code>1.0.0</code>;</li>
+<li>prerelease versions from <code>v*</code> tags, without the <code>latest</code> alias;</li>
 <li><code>latest</code>, an alias for the newest stable release;</li>
 <li><code>dev</code>, built from <code>main</code>.</li>
 </ul>
@@ -1298,10 +1331,11 @@ read the matching documentation version, not <code>dev</code>.</p>
 <li>CI passes on Ubuntu, macOS and Windows.</li>
 <li>A real consumer builds against the release candidate.</li>
 <li>Update <code>CHANGELOG.md</code> and version references.</li>
-<li>Create an annotated tag, push it, and let the release workflow build, sign
-   <code>checksums.txt</code> and publish assets.</li>
-<li>Verify the detached signature with <code>signing/release-signing-key.pub.pem</code>.</li>
-<li>Deploy the matching documentation version with <code>mike</code>.</li>
+<li>Create an annotated tag, push it, and let the Release workflow build, sign
+   <code>checksums.txt</code>, verify the published signature/assets and clean consumer,
+   then deploy docs. Publication fails closed when signing is not configured.</li>
+<li>Confirm <code>latest</code> docs now point at the stable release and note any
+   operational follow-up.</li>
 </ol>
 
 
