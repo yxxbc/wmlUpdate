@@ -103,7 +103,7 @@ gofmt -w $(git ls-files '*.go')
 go vet ./...
 go test ./... -count=1
 go test -race ./... -count=1
-GOTOOLCHAIN=go1.24.0 go test ./... -count=1   # module minimum
+GOTOOLCHAIN=go1.26.0 go test ./... -count=1   # module minimum
 go run ./examples/playground                  # real SDK update
 ```
 
@@ -168,6 +168,7 @@ Docs are built with MkDocs Material and published to GitHub Pages with `mike`:
 
 - `dev` from `main`
 - release tag versions from tags
+- prerelease tag docs without moving `latest`
 - `latest` alias for the newest stable release
 
 ## Release authority
@@ -190,13 +191,13 @@ maintainer before publishing when all gates below pass.
   examples are updated together.
 - No known critical regression, security issue, leaked secret or unreviewed
   installer/signing change remains.
-- `WML_SIGNING_KEY` and `WML_SIGNING_ENABLED=true` are configured; the tag does
-  not already exist.
+- `WML_SIGNING_KEY` and `WML_SIGNING_ENABLED=true` are configured; publication
+  fails closed when they are absent. The tag does not already exist.
 - A consumer can build the previous release with `go get`.
 
 ### Version choice
 
-- Patch (`v1.1.x`): backward-compatible fixes and security/docs corrections.
+- Patch (`v1.2.x`): backward-compatible fixes and security/docs corrections.
 - Minor (`v1.x.0`): additive API, config, source or protocol capabilities.
 - Major (`v2.0.0`): breaking public API or protocol behavior, with a migration
   guide and current stable clients considered.
@@ -208,13 +209,11 @@ maintainer before publishing when all gates below pass.
 1. Update the changelog, versioning page and all install/version examples.
 2. Run the full matrix.
 3. Create an annotated tag `vX.Y.Z` and push it.
-4. Wait for Release and Docs workflows. The release signs `checksums.txt`.
-5. Verify artifacts, `checksums.txt.sig` with
-   `signing/release-signing-key.pub.pem`, and that `latest` docs now point at the
-   release.
-6. Run `go get github.com/yxxbc/wmlUpdate@vX.Y.Z` in a clean consumer and build
-   it.
-7. Record the release in the changelog (already done) and any operational notes.
+4. Wait for the Release workflow. It validates the tag, publishes only after
+   tests, builds, signing and published-asset verification, then deploys docs.
+5. Confirm the workflow passed and `latest` docs now point at the release.
+6. The workflow also runs a clean consumer `go get` build; record the release
+   and any operational notes.
 
 ### Do not release
 

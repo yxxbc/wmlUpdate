@@ -93,6 +93,7 @@ nav:
       - 0004 Supply-chain verification: adr/0004-supply-chain-verification.md
       - 0005 SDK-first API: adr/0005-sdk-first-public-api.md
       - 0006 Source chains: adr/0006-source-chains.md
+      - 0007 Optional signed deltas: adr/0007-optional-signed-deltas.md
 
 extra:
   version:

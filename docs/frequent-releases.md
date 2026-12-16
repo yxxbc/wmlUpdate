@@ -13,17 +13,21 @@ feed, immutable version numbers, background staging, and a deliberate restart.
 The repository includes `.github/workflows/nightly.yml`. On its daily schedule
 (or a manual `workflow_dispatch`) it:
 
-1. runs the test suite;
+1. verifies formatting, `go vet`, tests, the race detector, the playground and a
+   GoReleaser snapshot build;
 2. derives the next minor from the newest reachable stable tag, e.g. stable
-   `v1.2.0` becomes base `v1.3.0`;
-3. tags the current `main` as
+   `v1.2.0` becomes base `v1.3.0`; a manual base must be at or above the latest
+   stable tag;
+3. tags the tested `main` commit as
    `vX.Y.0-nightly.YYYYMMDD.<run-number>.<attempt>`;
-4. builds and publishes a GitHub prerelease with the normal archives, packages,
-   checksums and (when configured) `checksums.txt.sig`.
+4. builds through the shared publish workflow as a GitHub prerelease draft,
+   signs `checksums.txt` (failing closed when signing is not configured),
+   verifies the published signature and assets, and only then makes the
+   prerelease public.
 
 Nightly tags are valid SemVer prereleases. Stable clients ignore them; a nightly
-client opts in explicitly. The docs workflow does not publish a docs version for
-nightly tags; `latest` remains the newest stable release.
+client opts in explicitly. Neither the Nightly nor the Release workflow deploys
+docs for nightly tags; `latest` remains the newest stable release.
 
 The workflow does not create a new stable release or move `latest`. Stable
 releases stay deliberate, annotated tags.

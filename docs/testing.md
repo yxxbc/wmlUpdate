@@ -31,8 +31,9 @@ make race
 ```
 
 CI runs the suite on Ubuntu, macOS and Windows, plus `go vet`, `govulncheck`,
-cross-compilation and the SDK playground. The same playground can be run on
-every platform with `make e2e`.
+cross-compilation, the SDK playground, `mkdocs build --strict`, `actionlint` and
+`goreleaser check`. The same playground can be run on every platform with
+`make e2e`.
 
 ## One-command local end-to-end test
 

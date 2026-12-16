@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Release and nightly workflows fail closed when signing configuration is
+  missing, publish GitHub releases
+  only after signature/asset verification and a clean consumer build, reject
+  nightly tags from the stable Release workflow, and deploy docs only after a
+  verified release. Prerelease tags publish prereleases and docs without moving
+  `latest`.
+
+### Fixed
+
+- Corrected the documented Go minimum to 1.26, matching `go.mod`, and updated
+  the architecture, testing and release-signing documentation.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
@@ -99,6 +113,7 @@ All notable changes to this project are documented here. The format follows
 - Diagnostics (`doctor`, `status`), examples and production documentation.
 - Apache-2.0 licensing, project branding and a release CLI.
 
+[1.2.0]: https://github.com/yxxbc/wmlUpdate/releases/tag/v1.2.0
 [1.1.0]: https://github.com/yxxbc/wmlUpdate/releases/tag/v1.1.0
 [1.0.0]: https://github.com/yxxbc/wmlUpdate/releases/tag/v1.0.0
 [0.1.0]: https://github.com/yxxbc/wmlUpdate/releases/tag/v0.1.0

@@ -14,7 +14,7 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development
 
-Requires Go 1.24+.
+Requires Go 1.26+.
 
 ```bash
 make test
@@ -46,18 +46,23 @@ git tag -a v0.2.0 -m "v0.2.0"
 git push origin v0.2.0
 ```
 
-The release workflow produces Windows/macOS/Linux archives, deb/rpm/apk
-packages, and `checksums.txt`.
+The Release workflow requires the tagged commit to be on `main`. Stable tags
+publish a normal GitHub release; prerelease tags such as `v1.3.0-rc.1` publish a
+GitHub prerelease and docs without moving `latest`. Nightly prereleases are
+created by the Nightly workflow, which rejects existing tags and validates the
+base version.
 
-To also publish `checksums.txt.sig`:
+The release workflow produces Windows/macOS/Linux archives, deb/rpm/apk
+packages, and `checksums.txt`. Publication fails closed when signing is missing:
 
 1. Set the repository variable `WML_SIGNING_ENABLED` to `true`.
 2. Set the repository secret `WML_SIGNING_KEY` to the PKCS#8 PEM contents of the
    release Ed25519 private key.
 3. Distribute the matching public key with client configurations.
 
-The signing job runs after the release and uploads only the detached checksum
-signature. Never put the private key in the repository or an artifact.
+The publish workflow signs `checksums.txt`, verifies the signature and all
+published assets, and runs a clean consumer `go get` build before marking the
+release public. Never put the private key in the repository or an artifact.
 
 ## Commits and pull requests
 

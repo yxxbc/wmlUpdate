@@ -2,10 +2,6 @@ version: 2
 
 project_name: wml-update
 
-before:
-  hooks:
-    - go mod tidy
-
 builds:
   - id: wml-update
     main: ./cmd/wml-update
@@ -79,6 +75,6 @@ changelog:
       - "Merge branch"
 
 release:
-  draft: false
+  draft: true
   prerelease: auto
   name_template: "WML Update {{ .Version }}"

@@ -6,54 +6,104 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
+  validate:
+    name: Validate release tag
     runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+      stable: ${{ steps.tag.outputs.stable }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Test
-        run: go test ./... -count=1
-      - name: GoReleaser
-        uses: goreleaser/goreleaser-action@v7
-        with:
-          distribution: goreleaser
-          version: "~> v2"
-          args: release --clean
+      - name: Validate tag format and history
+        id: tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  sign:
-    name: Sign checksums
-    needs: release
-    if: ${{ vars.WML_SIGNING_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    env:
-      WML_SIGNING_KEY: ${{ secrets.WML_SIGNING_KEY }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Download checksums
-        run: |
-          mkdir -p dist
-          gh release download "$GITHUB_REF_NAME" --pattern checksums.txt --dir dist
-      - name: Sign checksums
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          test -n "$WML_SIGNING_KEY"
-          umask 077
-          printf '%s' "$WML_SIGNING_KEY" > "$RUNNER_TEMP/signing-key.pem"
-          go run ./cmd/wml-update sign --key "$RUNNER_TEMP/signing-key.pem" dist/checksums.txt
-          gh release upload "$GITHUB_REF_NAME" dist/checksums.txt.sig --clobber
-          rm -f "$RUNNER_TEMP/signing-key.pem"
+          stable_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          ident='(0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)'
+          prerelease_re="^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-${ident}(\.${ident})*\$"
+          if [[ "$TAG" == *-nightly* ]]; then
+            echo "nightly tags must use the Nightly workflow, not Release" >&2
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ $stable_re || "$TAG" =~ $prerelease_re ]]; then
+            echo "tag ${TAG} is not a valid vSemVer release tag" >&2
+            exit 1
+          fi
+          git fetch --tags --force
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" != "tag" ]; then
+            echo "release tag ${TAG} must be annotated" >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          commit="$(git rev-parse "${TAG}^{commit}")"
+          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
+            echo "release tag ${TAG} must point to a commit on main" >&2
+            exit 1
+          fi
+          if [[ "$TAG" =~ $stable_re ]]; then
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    name: Publish release
+    needs: validate
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      tag: ${{ github.ref_name }}
+      prerelease: ${{ needs.validate.outputs.prerelease == 'true' }}
+    secrets: inherit
+    permissions:
+      contents: write
+
+  docs:
+    name: Deploy release docs
+    needs: [validate, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: docs
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+      - name: Install docs dependencies
+        run: pip install -r requirements-docs.txt
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Deploy release docs
+        env:
+          STABLE: ${{ needs.validate.outputs.stable }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [ "$STABLE" = "true" ]; then
+            mike deploy --push --update-aliases "$version" latest
+            mike set-default --push latest
+          else
+            mike deploy --push "$version"
+          fi
