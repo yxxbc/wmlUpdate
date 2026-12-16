@@ -17,13 +17,13 @@ Ordinary checks never fetch delta metadata.
 Build patches from the exact immutable artifacts originally published and the
 final new artifact. This patches shipped bytes, not the running process or an
 unpacked installation. Prefer two or three previous stable releases (for
-example, 1.0.0 directly to 1.2.0), not every historical pair.
+example, 1.0.0 directly to 1.3.0), not every historical pair.
 
 ```sh
 wml-update delta --base app-1.0.0-linux-amd64.tar.gz \
-  --target app-1.2.0-linux-amd64.tar.gz --from 1.0.0 \
-  --out app-1.0.0-to-1.2.0-linux-amd64.delta \
-  --url app-1.0.0-to-1.2.0-linux-amd64.delta > delta-entry.json
+  --target app-1.3.0-linux-amd64.tar.gz --from 1.0.0 \
+  --out app-1.0.0-to-1.3.0-linux-amd64.delta \
+  --url app-1.0.0-to-1.3.0-linux-amd64.delta > delta-entry.json
 ```
 
 The command outputs a JSON entry, or `null` if the patch does not save at
@@ -32,7 +32,7 @@ Collect up to 64 non-null entries across platform artifacts into the separate
 `manifest.json.deltas.json` beside the corresponding static feed:
 
 ```sh
-jq -s '{schema_version:1,app_id:"com.example.app",channel:"stable",version:"1.2.0",
+jq -s '{schema_version:1,app_id:"com.example.app",channel:"stable",version:"1.3.0",
         entries:map(select(. != null))}' delta-entry.json > manifest.json.deltas.json
 wml-update sign manifest.json.deltas.json --key /secure/updater-private.pem
 ```

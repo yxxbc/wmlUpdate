@@ -7,8 +7,8 @@ manifest.json
 manifest.json.sig        # required when a public key is configured
 checksums.txt            # generated for GitHub releases; optional for static hosts
 checksums.txt.sig        # optional signed checksums
-myapp-1.2.0-linux-amd64.tar.gz
-myapp-1.2.0-windows-amd64.zip
+myapp-1.3.0-linux-amd64.tar.gz
+myapp-1.3.0-windows-amd64.zip
 ...
 ```
 
@@ -25,16 +25,16 @@ JSON Schema: [`schema/manifest.schema.json`](https://github.com/yxxbc/wmlUpdate/
   "schema_version": 1,
   "app_id": "com.example.myapp",
   "channel": "stable",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "published_at": "2026-10-28T12:00:00Z",
   "notes": "Fixes and performance improvements.",
   "mandatory": false,
   "assets": [
     {
-      "name": "myapp-1.2.0-macos-arm64.zip",
+      "name": "myapp-1.3.0-macos-arm64.zip",
       "os": "darwin",
       "arch": "arm64",
-      "url": "myapp-1.2.0-macos-arm64.zip",
+      "url": "myapp-1.3.0-macos-arm64.zip",
       "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
       "size": 18432000,
       "format": "zip"
@@ -126,20 +126,20 @@ Spec:
 ```json
 {
   "app_id": "com.example.myapp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "channel": "stable",
   "notes_file": "CHANGELOG.md",
   "assets": [
     {
       "dir": "dist/MyApp",
-      "url": "myapp-1.2.0-linux-amd64.tar.gz",
+      "url": "myapp-1.3.0-linux-amd64.tar.gz",
       "os": "linux",
       "arch": "amd64",
       "format": "tar.gz"
     },
     {
       "path": "dist/MyApp.exe",
-      "url": "myapp-1.2.0-windows-amd64.exe",
+      "url": "myapp-1.3.0-windows-amd64.exe",
       "os": "windows",
       "arch": "amd64",
       "format": "raw"

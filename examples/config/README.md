@@ -2,7 +2,7 @@
 
 - `github.json` — GitHub Releases with signed checksums, per-platform install
   paths and OS allowlist.
-- `github-beta.json` — GitHub beta, RC and final releases only (unreleased).
+- `github-beta.json` — GitHub beta, RC and final releases only (since v1.3.0).
 - `self-hosted.json` — a signed static manifest with an optional bearer header.
 - `chain.json` — GitHub plus static mirrors with asset template failover, proxy
   placeholder and macOS metadata options.

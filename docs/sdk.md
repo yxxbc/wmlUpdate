@@ -28,7 +28,7 @@ recovery. That is internal bookkeeping, not a requirement on your application
 structure.
 
 For a one-time transition to another updater, the optional
-[`u.ExportHandoff(ctx, installedVersion)`](migration.md) (unreleased) returns a
+[`u.ExportHandoff(ctx, installedVersion)`](migration.md) (since v1.3.0) returns a
 portable inventory, not a checked update. Quiesce all writers first. It neither
 disables this updater nor authorizes another installer.
 

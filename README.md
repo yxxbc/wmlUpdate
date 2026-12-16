@@ -26,7 +26,7 @@ if update.Available {
 No daemon. No framework. No global registration. No required application
 architecture. The host app keeps control of its UI, lifecycle and restart.
 
-Switching to your own updater or a third-party library? The unreleased
+Switching to your own updater or a third-party library? The v1.3.0
 [`ExportHandoff` / `handoff` migration guide (中文)](docs/migration.md)
 shows how to transfer installation identity without sharing WML state or credentials.
 
@@ -226,12 +226,12 @@ wml-update publish --spec publish.json --out public/stable --key keys/signing-ke
 ```json
 {
   "app_id": "com.example.myapp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "channel": "stable",
   "notes": "Fixes and improvements",
   "assets": [
-    {"dir": "dist/app-linux", "url": "myapp-1.2.0-linux-amd64.tar.gz", "os": "linux", "arch": "amd64", "format": "tar.gz"},
-    {"dir": "dist/app-windows", "url": "myapp-1.2.0-windows-amd64.zip", "os": "windows", "arch": "amd64", "format": "zip"}
+    {"dir": "dist/app-linux", "url": "myapp-1.3.0-linux-amd64.tar.gz", "os": "linux", "arch": "amd64", "format": "tar.gz"},
+    {"dir": "dist/app-windows", "url": "myapp-1.3.0-windows-amd64.zip", "os": "windows", "arch": "amd64", "format": "zip"}
   ]
 }
 ```
@@ -315,7 +315,7 @@ If WML Update saves you time, you can support development on
 - [Go API reference](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [Architecture](docs/architecture.md)
 - [Configuration reference](docs/configuration.md)
-- [Engineering roadmap (中文)](docs/roadmap.md) · [GitHub prerelease filters (unreleased)](docs/github-releases.md#filter-prereleases-by-identifier-unreleased)
+- [Engineering roadmap (中文)](docs/roadmap.md) · [GitHub prerelease filters](docs/github-releases.md#filter-prereleases-by-identifier)
 - [Versioning and compatibility](docs/versioning.md)
 - [Manifest format](docs/manifest.md)
 - [Integration and sidecar protocol](docs/integration.md)

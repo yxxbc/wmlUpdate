@@ -25,7 +25,7 @@ if update.Available {
 没有守护进程、没有框架、没有全局注册、不要求应用架构。UI、生命周期和重启时机
 始终由宿主应用掌握。
 
-要换成自研更新器或其他库？开发版支持通过 `ExportHandoff` 或 `handoff`
+要换成自研更新器或其他库？从 `v1.3.0` 起可通过 `ExportHandoff` 或 `handoff`
 [交接安装信息](docs/migration.md)，接收端不需要依赖 WML 或读取私有状态。
 
 [English](README.md)
@@ -211,12 +211,12 @@ wml-update publish --spec publish.json --out public/stable --key keys/signing-ke
 ```json
 {
   "app_id": "com.example.myapp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "channel": "stable",
   "notes": "修复与改进",
   "assets": [
-    {"dir": "dist/app-linux", "url": "myapp-1.2.0-linux-amd64.tar.gz", "os": "linux", "arch": "amd64", "format": "tar.gz"},
-    {"dir": "dist/app-windows", "url": "myapp-1.2.0-windows-amd64.zip", "os": "windows", "arch": "amd64", "format": "zip"}
+    {"dir": "dist/app-linux", "url": "myapp-1.3.0-linux-amd64.tar.gz", "os": "linux", "arch": "amd64", "format": "tar.gz"},
+    {"dir": "dist/app-windows", "url": "myapp-1.3.0-windows-amd64.zip", "os": "windows", "arch": "amd64", "format": "zip"}
   ]
 }
 ```
@@ -290,7 +290,7 @@ wml-update --config updater.json serve --json
 - [Go API 参考](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [架构](docs/architecture.md)
 - [配置参考](docs/configuration.md)
-- [工程路线图](docs/roadmap.md) · [GitHub 预发布筛选（尚未发布）](docs/github-releases.md#filter-prereleases-by-identifier-unreleased)
+- [工程路线图](docs/roadmap.md) · [GitHub 预发布筛选](docs/github-releases.md#filter-prereleases-by-identifier)
 - [版本与兼容性](docs/versioning.md)
 - [清单格式](docs/manifest.md)
 - [集成与 sidecar 协议](docs/integration.md)

@@ -100,7 +100,7 @@ self-hosted manifests.
 
 Tags that are not valid SemVer are skipped, not coerced.
 
-### Filter prereleases by identifier (unreleased)
+### Filter prereleases by identifier
 
 By default a channel name like `beta` **does not** exclude nightly builds.
 To keep final releases plus beta and release candidates, set:

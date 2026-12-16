@@ -4,7 +4,7 @@ WML Update follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## Current status
 
-- **`v1.2.0`** is the current stable release. `v1.1.0` and `v1.0.0` remain
+- **`v1.3.0`** is the current stable release. `v1.2.0`, `v1.1.0` and `v1.0.0` remain
   available as historical releases; they freeze the public Go API and package
   import path.
 - `v0.1.0` was the initial public preview. It remains permanently available for
@@ -75,9 +75,9 @@ ASCII, not by a custom maturity scale. Use `2.0.0`, not `2.0.0-final` or
 For **static feeds**, publish a separate manifest per channel. A preview feed
 can offer the final release too, provided its manifest channel remains
 `preview`. For **GitHub**, a non-stable channel admits all prereleases by default.
-The optional [GitHub filter](github-releases.md#filter-prereleases-by-identifier-unreleased)
+The optional [GitHub filter](github-releases.md#filter-prereleases-by-identifier)
 narrows that set without changing ordering or existing configurations. This
-additive SDK and configuration change targets a minor release.
+additive SDK and configuration change was introduced in `v1.3.0`.
 
 ## Compatibility promise from v1.0.0
 
@@ -106,7 +106,7 @@ Go guarantees:
 - pre-built CLI archives are provided for Windows, macOS and Linux (`amd64`,
   `arm64`).
 
-## Portable handoff (unreleased)
+## Portable handoff (since v1.3.0)
 
 `Updater.ExportHandoff`, `Handoff` and the CLI `handoff` command are additive
 minor-release features. [Handoff v1](migration.md) freezes six JSON fields;

@@ -124,7 +124,7 @@ trickling metadata endpoint from pinning a check for the much longer
 | `tag_prefix` | no | Strip this before SemVer parsing, e.g. `v` or `myapp-v` |
 | `token_env` | no | Environment variable with a token. If set but unset at runtime, the updater fails rather than silently hitting anonymous rate limits |
 | `include_prerelease` | no | Allow prereleases regardless of channel, still subject to the optional filter |
-| `prerelease_filter` | no | GitHub only (unreleased). [Filter by exact identifiers](github-releases.md#filter-prereleases-by-identifier-unreleased); set `only` to exclude finals. |
+| `prerelease_filter` | no | GitHub only (since v1.3.0). [Filter by exact identifiers](github-releases.md#filter-prereleases-by-identifier); set `only` to exclude finals. |
 
 The provider reads up to 100 most recent releases, skips drafts, parses tags as
 SemVer, and selects the highest eligible version. Asset digests supplied by the
@@ -465,7 +465,7 @@ installs it itself.
 After a successful custom install, call:
 
 ```bash
-wml-update mark --version 1.2.0 --sha256 <artifact-sha256>
+wml-update mark --version 1.3.0 --sha256 <artifact-sha256>
 ```
 
 `update` with `external` returns status `downloaded`. `fetch` is the

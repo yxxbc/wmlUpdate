@@ -25,7 +25,7 @@ singleton, application base class or mandatory directory convention.
 
 ## Current compatibility line
 
-- `v1.2.0` is the current stable release; `v1.1.0` and `v1.0.0` remain supported
+- `v1.3.0` is the current stable release; `v1.2.0`, `v1.1.0` and `v1.0.0` remain supported
   historical releases.
 - `main` may contain unreleased work; release notes and `CHANGELOG.md` decide what
   ships next.

@@ -1,6 +1,6 @@
 # WML Update 工程路线图
 
-更新于 2026-12-16。当前稳定版为 `v1.2.0`。本文区分开发进度和发布状态；
+更新于 2026-12-16。当前稳定版为 `v1.3.0`。本文区分开发进度和发布状态；
 版本号表示候选范围，不是发布日期或兼容性承诺。已发布内容以对应标签和
 [版本策略](versioning.md)为准。
 
@@ -20,11 +20,11 @@
 | 状态 | 工作 | 证据与限制 |
 | --- | --- | --- |
 | 已发布 | 有序链、并发选新、增量更新、事务安装 | 参见[架构](architecture.md)与[增量更新](delta.md) |
-| 已实现，未发布 | 修复还原旧版后再次中断导致误记新版 | `TestRecoverInterruptedRestore` 覆盖文件和目录的磁盘状态重放，尚非真实断电测试 |
-| 已实现，未发布 | 静态源与发布工具统一拒绝稳定通道预发布包 | `TestSDKReleaseChannels`、`TestPublishSignedManifest` |
-| 已实现，未发布 | GitHub 按标识符筛选；允许只收预发布版 | `TestSDKGitHubPrereleaseFilter`、`TestPrereleaseFilterConfig` |
-| 已实现，未发布 | SDK 基准与 SemVer 模糊测试 | `BenchmarkSDK`、`FuzzVersionOrdering`；不代表公网或长时间压力测试 |
-| 已实现，未发布 | Go 与 CLI 导出安装身份，独立 Python 接收端 | `TestExportHandoff`、`TestHandoffCommand`、`test_adopt.py`；不是通用第三方安装器 |
+| v1.3.0 已发布 | 修复还原旧版后再次中断导致误记新版 | `TestRecoverInterruptedRestore` 覆盖文件和目录的磁盘状态重放，尚非真实断电测试 |
+| v1.3.0 已发布 | 静态源与发布工具统一拒绝稳定通道预发布包 | `TestSDKReleaseChannels`、`TestPublishSignedManifest` |
+| v1.3.0 已发布 | GitHub 按标识符筛选；允许只收预发布版 | `TestSDKGitHubPrereleaseFilter`、`TestPrereleaseFilterConfig` |
+| v1.3.0 已发布 | SDK 基准与 SemVer 模糊测试 | `BenchmarkSDK`、`FuzzVersionOrdering`；不代表公网或长时间压力测试 |
+| v1.3.0 已发布 | Go 与 CLI 导出安装身份，独立 Python 接收端 | `TestExportHandoff`、`TestHandoffCommand`、`test_adopt.py`；不是通用第三方安装器 |
 
 ## 里程碑、依赖与退出条件
 
@@ -34,7 +34,7 @@
 | 候选批次 | 主要交付 | 前置条件 | 完成标准 |
 | --- | --- | --- | --- |
 | 维护线 | 恢复与静态通道修复 | 从稳定基线分离修复，不混入新字段 | 原失败可复现、修复后通过，旧配置验证完毕 |
-| v1.3 候选 | 通道筛选、可移植交接、接入示例 | 固定 Schema 和迁移契约 | 老客户端先升级后换配置；无 WML 的目标端可接收，冲突不覆盖 |
+| v1.3.0 已发布 | 通道筛选、可移植交接、接入示例 | 固定 Schema 和迁移契约 | 老客户端先升级后换配置；无 WML 的目标端可接收，冲突不覆盖 |
 | 可靠性专项 | 故障注入、平台长测、下载一致性 | 隔离临时目录、可控子进程与网络 | 每个断点有断言和最小复现；无已知错装与不可恢复故障 |
 | 性能与工具 | 基准、离线诊断、宿主示例 | 已有可靠性基线 | 数据可复测、诊断脱敏、示例可独立构建 |
 | 信任体系候选 | 密钥生命周期、元数据新鲜度、构建来源 | 威胁模型、ADR、旧客户端过渡方案 | 正反例与应急演练通过，旧信任链可安全退役 |
@@ -46,7 +46,7 @@
 不要求第三方实现 WML API，不把内部状态格式变成永久协议。
 具体命令和异常处理见[迁移手册](migration.md)。
 
-### 第一阶段：交接契约（已实现，未发布）
+### 第一阶段：交接契约（v1.3.0 已发布）
 
 - SDK `ExportHandoff` 和 CLI `handoff` 共用预检。只传应用身份、真实版本、
   配置通道和目标平台；不传安装授权、凭据、私有状态或历史恢复日志。
@@ -90,7 +90,7 @@
 
 GitHub 没有自定义通道隔离。旧配置中的 `beta` 只表示允许预发布，
 不会自动排除更高版本的 Nightly。升级 SDK 或 sidecar 后再下发
-[可选筛选器](github-releases.md#filter-prereleases-by-identifier-unreleased)。
+[可选筛选器](github-releases.md#filter-prereleases-by-identifier)。
 旧客户端会拒绝陌生字段。回退客户端前先恢复兼容配置。
 
 | 目标 | 通道 | identifiers | only |
@@ -109,7 +109,7 @@ GitHub 没有自定义通道隔离。旧配置中的 `beta` 只表示允许预�
 
 ## P0：故障恢复与版本正确性
 
-优先处理可独立验证的修复。仅含兼容修复的提交可单独评估 `v1.2.x`；
+优先处理可独立验证的修复。仅含兼容修复的提交可单独评估 `v1.3.x`；
 包含新配置的整批变更不得作为补丁版发布。
 
 ### 1. 真实进程中断矩阵
@@ -144,7 +144,7 @@ GitHub 没有自定义通道隔离。旧配置中的 `beta` 只表示允许预�
 
 ## P1：可量化的性能与接入体验
 
-候选 `v1.3.0` 首先交付通道筛选。以下工作可独立交付，不以合并全部功能为发布条件。
+`v1.3.0` 已交付通道筛选。以下工作可独立交付，不以合并全部功能为发布条件。
 
 ### 3. 性能基准与长期运行
 

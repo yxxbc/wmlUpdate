@@ -16,7 +16,7 @@ The repository includes `.github/workflows/nightly.yml`. On its daily schedule
 1. verifies formatting, `go vet`, tests, the race detector, the playground and a
    GoReleaser snapshot build;
 2. derives the next minor from the newest reachable stable tag, e.g. stable
-   `v1.2.0` becomes base `v1.3.0`; a manual base must be at or above the latest
+   `v1.3.0` becomes base `v1.4.0`; a manual base must be at or above the latest
    stable tag;
 3. tags the tested `main` commit as
    `vX.Y.0-nightly.YYYYMMDD.<run-number>.<attempt>`;
