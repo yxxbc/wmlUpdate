@@ -811,6 +811,60 @@
   
   
     <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest/" class="md-nav__link">
         
   
@@ -1040,10 +1094,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
         
           
-          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
             
   
   
@@ -1061,8 +1115,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_17">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1797,7 +1851,10 @@ keep comparing against a stale declared version; after a manual installation use
 accepted and removed. Build metadata is ignored for ordering.</p>
 <h3 id="channels">Channels<a class="headerlink" href="#channels" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Self-hosted: the manifest's <code>channel</code> must match the configured channel.</li>
+<li>Channel names in configuration are trimmed and lowercased; an empty name defaults to <code>stable</code>.</li>
+<li>Self-hosted: the manifest's <code>channel</code> must match the configured channel.
+  A <code>stable</code> manifest containing a prerelease is rejected, even in a chain.
+  Use a separate feed such as <code>preview</code> to distribute prereleases.</li>
 <li>GitHub: <code>stable</code> ignores releases flagged prerelease and versions with a
   SemVer prerelease suffix. Any other channel includes prereleases. Setting
   <code>source.include_prerelease</code> to <code>true</code> also includes them.</li>
@@ -1857,7 +1914,12 @@ trickling metadata endpoint from pinning a check for the much longer
 <tr>
 <td><code>include_prerelease</code></td>
 <td>no</td>
-<td>Include prerelease releases regardless of channel</td>
+<td>Allow prereleases regardless of channel, still subject to the optional filter</td>
+</tr>
+<tr>
+<td><code>prerelease_filter</code></td>
+<td>no</td>
+<td>GitHub only (unreleased). <a href="../github-releases/#filter-prereleases-by-identifier-unreleased">Filter by exact identifiers</a>; set <code>only</code> to exclude finals.</td>
 </tr>
 </tbody>
 </table>

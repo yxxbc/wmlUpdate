@@ -16,7 +16,7 @@
         <link rel="prev" href="../configuration/">
       
       
-        <link rel="next" href="../manifest/">
+        <link rel="next" href="../roadmap/">
       
       
         
@@ -537,10 +537,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-a-release-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a release channel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compatibility-promise-from-v100" class="md-nav__link">
     <span class="md-ellipsis">
       
         Compatibility promise from v1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#portable-handoff-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portable handoff (unreleased)
       
     </span>
   </a>
@@ -584,6 +606,60 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -824,10 +900,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
         
           
-          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
             
   
   
@@ -845,8 +921,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_17">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1164,10 +1240,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-a-release-channel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a release channel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compatibility-promise-from-v100" class="md-nav__link">
     <span class="md-ellipsis">
       
         Compatibility promise from v1.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#portable-handoff-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portable handoff (unreleased)
       
     </span>
   </a>
@@ -1302,6 +1400,62 @@ release process needs.</p>
 ordering key. The missing pieces for frequent updates are unique version bumps,
 channels and provenance/build metadata, not a second competing version number.</p>
 <p>See <a href="../frequent-releases/">frequent releases</a> for the feed/staging model.</p>
+<h2 id="choosing-a-release-channel">Choosing a release channel<a class="headerlink" href="#choosing-a-release-channel" title="Permanent link">&para;</a></h2>
+<p>The channel filters candidates before version comparison. A change of channel
+does not force a downgrade. For example, switching from <code>2.0.0-preview.3</code> to a
+stable feed serving <code>1.9.9</code> leaves the installed version alone until a newer
+eligible release appears.</p>
+<table>
+<thead>
+<tr>
+<th>Installed</th>
+<th>Eligible candidate</th>
+<th>Update?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.9.9</code></td>
+<td><code>2.0.0-alpha.1</code></td>
+<td>Yes, if prereleases are enabled</td>
+</tr>
+<tr>
+<td><code>2.0.0-preview.9</code></td>
+<td><code>2.0.0-preview.10</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>2.0.0-preview.10</code></td>
+<td><code>2.0.0-rc.1</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>2.0.0-rc.1</code></td>
+<td><code>2.0.0</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>2.0.0</code></td>
+<td><code>2.0.0-rc.2</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>2.0.0+001</code></td>
+<td><code>2.0.0+002</code></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Use dot-separated counters: <code>preview.10</code> follows <code>preview.9</code>, but <code>preview10</code>
+sorts before <code>preview9</code>. Text identifiers are case-sensitive and ordered by
+ASCII, not by a custom maturity scale. Use <code>2.0.0</code>, not <code>2.0.0-final</code> or
+<code>2.0.0-stable</code>, for a final release.</p>
+<p>For <strong>static feeds</strong>, publish a separate manifest per channel. A preview feed
+can offer the final release too, provided its manifest channel remains
+<code>preview</code>. For <strong>GitHub</strong>, a non-stable channel admits all prereleases by default.
+The optional <a href="../github-releases/#filter-prereleases-by-identifier-unreleased">GitHub filter</a>
+narrows that set without changing ordering or existing configurations. This
+additive SDK and configuration change targets a minor release.</p>
 <h2 id="compatibility-promise-from-v100">Compatibility promise from v1.0.0<a class="headerlink" href="#compatibility-promise-from-v100" title="Permanent link">&para;</a></h2>
 <p>The stable public surface is:</p>
 <ul>
@@ -1328,6 +1482,12 @@ channels and provenance/build metadata, not a second competing version number.</
 <li>pre-built CLI archives are provided for Windows, macOS and Linux (<code>amd64</code>,
   <code>arm64</code>).</li>
 </ul>
+<h2 id="portable-handoff-unreleased">Portable handoff (unreleased)<a class="headerlink" href="#portable-handoff-unreleased" title="Permanent link">&para;</a></h2>
+<p><code>Updater.ExportHandoff</code>, <code>Handoff</code> and the CLI <code>handoff</code> command are additive
+minor-release features. <a href="../migration/">Handoff v1</a> freezes six JSON fields;
+incompatible changes require a new format with an explicit migration path.
+This format does not expose the internal state schema. A receiving updater
+must independently establish trust, channel policy and installation ownership.</p>
 <h2 id="tags-are-immutable">Tags are immutable<a class="headerlink" href="#tags-are-immutable" title="Permanent link">&para;</a></h2>
 <p>Published tags are treated as immutable. Do not move, delete or reuse a version
 tag: Go module proxies, checksums and downstream lock files may already have
@@ -1416,13 +1576,13 @@ read the matching documentation version, not <code>dev</code>.</p>
         
         
           
-          <a href="../manifest/" class="md-footer__link md-footer__link--next" aria-label="Next: Manifests">
+          <a href="../roadmap/" class="md-footer__link md-footer__link--next" aria-label="Next: Roadmap (中文)">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Manifests
+                Roadmap (中文)
               </div>
             </div>
             <div class="md-footer__button md-icon">

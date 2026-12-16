@@ -1,0 +1,2222 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight Go update library with a release CLI and a sidecar for any language.">
+      
+      
+      
+        <link rel="canonical" href="https://wml.yxxbc.bid/dev/roadmap/">
+      
+      
+        <link rel="prev" href="../versioning/">
+      
+      
+        <link rel="next" href="../migration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Roadmap (中文) - WML Update</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wml-update" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="WML Update" class="md-header__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WML Update
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Roadmap (中文)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="WML Update" class="md-nav__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    WML Update
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://pkg.go.dev/github.com/yxxbc/wmlUpdate" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap (中文)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        目标与边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        当前基线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        里程碑、依赖与退出条件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0：可替换更新器与无锁定迁移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P0：可替换更新器与无锁定迁移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一阶段：交接契约（已实现，未发布）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二阶段：宿主适配与迁移演练（待做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三阶段：发布基础设施与旧客户端退役（待做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        通道策略与迁移
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p0_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0：故障恢复与版本正确性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P0：故障恢复与版本正确性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 真实进程中断矩阵
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 下载、并发与来源一致性
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P1：可量化的性能与接入体验
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P1：可量化的性能与接入体验">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 性能基准与长期运行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 诊断与示例
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P2：信任体系与生产验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P2：信任体系与生产验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#5-v14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 签名生命周期（候选 v1.4 或以后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 真实宿主试点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        横向验收：平台、分发与兼容性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="横向验收：平台、分发与兼容性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        故障分级和维护方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        暂不纳入核心库
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交付检查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../github-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frequent-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequent releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional delta updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-signing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release signing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0001-go-static-binary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001 Go static binary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0002-subprocess-json-and-http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002 Subprocess and HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0003-transactional-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 Transactional install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0004-supply-chain-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004 Supply-chain verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0005-sdk-first-public-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005 SDK-first API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0006-source-chains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006 Source chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        目标与边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        当前基线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        里程碑、依赖与退出条件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0：可替换更新器与无锁定迁移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P0：可替换更新器与无锁定迁移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一阶段：交接契约（已实现，未发布）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二阶段：宿主适配与迁移演练（待做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三阶段：发布基础设施与旧客户端退役（待做）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        通道策略与迁移
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p0_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P0：故障恢复与版本正确性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P0：故障恢复与版本正确性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 真实进程中断矩阵
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 下载、并发与来源一致性
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P1：可量化的性能与接入体验
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P1：可量化的性能与接入体验">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 性能基准与长期运行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 诊断与示例
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P2：信任体系与生产验证
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="P2：信任体系与生产验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#5-v14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 签名生命周期（候选 v1.4 或以后）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 真实宿主试点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        横向验收：平台、分发与兼容性
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="横向验收：平台、分发与兼容性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        故障分级和维护方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        暂不纳入核心库
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交付检查表
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/yxxbc/wmlUpdate/edit/main/docs/roadmap.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="wml-update">WML Update 工程路线图<a class="headerlink" href="#wml-update" title="Permanent link">&para;</a></h1>
+<p>更新于 2026-12-16。当前稳定版为 <code>v1.2.0</code>。本文区分开发进度和发布状态；
+版本号表示候选范围，不是发布日期或兼容性承诺。已发布内容以对应标签和
+<a href="../versioning/">版本策略</a>为准。</p>
+<h2 id="_1">目标与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>让宿主能判断“是否值得升级”，并在网络、磁盘或进程故障后保留一份
+可用、版本记录准确的安装。先保证不会选错包、装错包、丢失回滚路径，
+再考虑速度和接入便利性。</p>
+<ul>
+<li>保持 Go SDK 优先。宿主负责调度、授权、UI、退出和重启；不引入常驻服务。</li>
+<li><code>Check</code> 只读，<code>Apply</code> 使用检查时的快照。镜像不得替换版本或哈希。</li>
+<li>不为了性能绕过签名、哈希、解包边界、安装日志或应用锁。</li>
+<li>CLI、SDK 共用版本号。扩展配置走次版本；不为路线图预先创建标签。</li>
+</ul>
+<h2 id="_2">当前基线<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>工作</th>
+<th>证据与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已发布</td>
+<td>有序链、并发选新、增量更新、事务安装</td>
+<td>参见<a href="../architecture/">架构</a>与<a href="../delta/">增量更新</a></td>
+</tr>
+<tr>
+<td>已实现，未发布</td>
+<td>修复还原旧版后再次中断导致误记新版</td>
+<td><code>TestRecoverInterruptedRestore</code> 覆盖文件和目录的磁盘状态重放，尚非真实断电测试</td>
+</tr>
+<tr>
+<td>已实现，未发布</td>
+<td>静态源与发布工具统一拒绝稳定通道预发布包</td>
+<td><code>TestSDKReleaseChannels</code>、<code>TestPublishSignedManifest</code></td>
+</tr>
+<tr>
+<td>已实现，未发布</td>
+<td>GitHub 按标识符筛选；允许只收预发布版</td>
+<td><code>TestSDKGitHubPrereleaseFilter</code>、<code>TestPrereleaseFilterConfig</code></td>
+</tr>
+<tr>
+<td>已实现，未发布</td>
+<td>SDK 基准与 SemVer 模糊测试</td>
+<td><code>BenchmarkSDK</code>、<code>FuzzVersionOrdering</code>；不代表公网或长时间压力测试</td>
+</tr>
+<tr>
+<td>已实现，未发布</td>
+<td>Go 与 CLI 导出安装身份，独立 Python 接收端</td>
+<td><code>TestExportHandoff</code>、<code>TestHandoffCommand</code>、<code>test_adopt.py</code>；不是通用第三方安装器</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">里程碑、依赖与退出条件<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>按风险和依赖推进，不按时间强行发版。每行都要有可回放的验证记录；
+未明确标记已完成的内容均为计划，版本范围可拆分。</p>
+<table>
+<thead>
+<tr>
+<th>候选批次</th>
+<th>主要交付</th>
+<th>前置条件</th>
+<th>完成标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>维护线</td>
+<td>恢复与静态通道修复</td>
+<td>从稳定基线分离修复，不混入新字段</td>
+<td>原失败可复现、修复后通过，旧配置验证完毕</td>
+</tr>
+<tr>
+<td>v1.3 候选</td>
+<td>通道筛选、可移植交接、接入示例</td>
+<td>固定 Schema 和迁移契约</td>
+<td>老客户端先升级后换配置；无 WML 的目标端可接收，冲突不覆盖</td>
+</tr>
+<tr>
+<td>可靠性专项</td>
+<td>故障注入、平台长测、下载一致性</td>
+<td>隔离临时目录、可控子进程与网络</td>
+<td>每个断点有断言和最小复现；无已知错装与不可恢复故障</td>
+</tr>
+<tr>
+<td>性能与工具</td>
+<td>基准、离线诊断、宿主示例</td>
+<td>已有可靠性基线</td>
+<td>数据可复测、诊断脱敏、示例可独立构建</td>
+</tr>
+<tr>
+<td>信任体系候选</td>
+<td>密钥生命周期、元数据新鲜度、构建来源</td>
+<td>威胁模型、ADR、旧客户端过渡方案</td>
+<td>正反例与应急演练通过，旧信任链可安全退役</td>
+</tr>
+<tr>
+<td>生产维护</td>
+<td>宿主试点、升级支持窗口、退役</td>
+<td>明确维护人、观测范围和停止条件</td>
+<td>有样本报告、回退演练和旧入口保留决策</td>
+</tr>
+</tbody>
+</table>
+<h2 id="p0">P0：可替换更新器与无锁定迁移<a class="headerlink" href="#p0" title="Permanent link">&para;</a></h2>
+<p>目标是让使用者可从 WML 切换到自研代码、第三方库或平台安装器，也可以迁回。
+不要求第三方实现 WML API，不把内部状态格式变成永久协议。
+具体命令和异常处理见<a href="../migration/">迁移手册</a>。</p>
+<h3 id="_4">第一阶段：交接契约（已实现，未发布）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>SDK <code>ExportHandoff</code> 和 CLI <code>handoff</code> 共用预检。只传应用身份、真实版本、
+  配置通道和目标平台；不传安装授权、凭据、私有状态或历史恢复日志。</li>
+<li>目标端自行验证并决定是否接管。示例验证重复接收、冲突、未知格式和通道。</li>
+<li>现有能力可分步替换：先换 UI，再用 external 替换安装器，最后完全换掉后端。
+  不需要中间步骤的宿主可直接交接。</li>
+</ul>
+<h3 id="_5">第二阶段：宿主适配与迁移演练（待做）<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p>在独立示例中演示宿主自定义接口，不给 SDK 引入全局后端注册表。宿主记录
+当前写入者、迁移阶段和本次安装身份；身份变化后废弃旧准备结果。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>必须验证的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>老版 WML → 过渡版 → 自研更新器</td>
+<td>原入口可升级，下一版不带 WML 也能独立验签安装</td>
+</tr>
+<tr>
+<td>WML → 第三方库</td>
+<td>只用公开接口，无需读取 WML 私有状态；拒绝无法安全映射的版本</td>
+</tr>
+<tr>
+<td>其他库 → WML 或切回</td>
+<td>从真实已安装版本开始，不重装当前版本，不复用过期备份</td>
+</tr>
+<tr>
+<td>同机多用户、多安装副本、便携目录</td>
+<td>独立的实例标识和状态路径，绝不覆盖另一份安装</td>
+</tr>
+<tr>
+<td>Windows 延迟任务、macOS 签名、Linux 包管理器</td>
+<td>等待旧任务结束、维持签名连续性、尊重文件所属管理器</td>
+</tr>
+<tr>
+<td>准备、持久化、切换、首次更新各阶段崩溃</td>
+<td>重启后最多一个写入者，状态不明时不写；重试不污染目标</td>
+</tr>
+<tr>
+<td>用户跳过多个版本或长期离线</td>
+<td>仍能到达兼容过渡版，旧源不会把必经步骤跳过</td>
+</tr>
+</tbody>
+</table>
+<p>验收记录至少包含：旧版与目标版、平台、可用回退点、实际启动版本、
+用户数据校验、后端归属以及迁移后去掉 WML 依赖的构建结果。
+第三方示例以真实需求选型，先确认许可证和维护状态；不得以模拟库替代实际兼容性声明。</p>
+<h3 id="_6">第三阶段：发布基础设施与旧客户端退役（待做）<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<ol>
+<li>定义同一产物的双格式元数据构建与独立验证流程，失败时不更新任一公开指针。</li>
+<li>用内部、预览和稳定三组逐步放量；每组先演练停止投放，再演练恢复。</li>
+<li>新后端至少成功完成一次独立升级和一次恢复演练，再评估移除旧组件。</li>
+<li>记录支持窗口、离线用户补救入口和维护责任。没有可核实的退役依据时保留旧入口。</li>
+<li>决定是否需要新增交接格式前，先验证至少两个真实接收方的共同需求。
+   不把任意脚本、认证头或可变下载链接加入安装身份对象。</li>
+</ol>
+<h2 id="_7">通道策略与迁移<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>静态源按清单通道匹配。发布预览包时，应先建独立的清单 URL，设置
+<code>channel: preview</code>，再让预览用户切换。不要把预发布包发到 <code>stable</code>。
+预览清单也可以发布无后缀的正式版本，供预览用户平滑升级。</p>
+<p>GitHub 没有自定义通道隔离。旧配置中的 <code>beta</code> 只表示允许预发布，
+不会自动排除更高版本的 Nightly。升级 SDK 或 sidecar 后再下发
+<a href="../github-releases/#filter-prereleases-by-identifier-unreleased">可选筛选器</a>。
+旧客户端会拒绝陌生字段。回退客户端前先恢复兼容配置。</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>通道</th>
+<th>identifiers</th>
+<th>only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅正式</td>
+<td>stable</td>
+<td>不配置筛选器，关闭预发布选项</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Beta、RC 和正式</td>
+<td>beta</td>
+<td>beta、rc</td>
+<td>false</td>
+</tr>
+<tr>
+<td>仅预览</td>
+<td>preview</td>
+<td>preview</td>
+<td>true</td>
+</tr>
+<tr>
+<td>仅夜间</td>
+<td>nightly</td>
+<td>nightly</td>
+<td>true</td>
+</tr>
+<tr>
+<td>内测和正式</td>
+<td>insider</td>
+<td>insider</td>
+<td>false</td>
+</tr>
+</tbody>
+</table>
+<p>按首段精确匹配，区分大小写，不按列表顺序排名。先过滤再按 SemVer 比较。
+<code>2.0.0-beta.10</code> 高于 <code>2.0.0-beta.9</code>；<code>+sha</code> 不影响先后；<code>-final</code>
+仍是预发布。切回稳定通道时，若正式版较低则等待，不自动降级。
+每个 GitHub 子源单独配置，静态镜像使用同一目标人群的清单。
+筛选器不是签名验证或访问控制的替代品。</p>
+<h2 id="p0_1">P0：故障恢复与版本正确性<a class="headerlink" href="#p0_1" title="Permanent link">&para;</a></h2>
+<p>优先处理可独立验证的修复。仅含兼容修复的提交可单独评估 <code>v1.2.x</code>；
+包含新配置的整批变更不得作为补丁版发布。</p>
+<h3 id="1">1. 真实进程中断矩阵<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>在临时目录运行子进程，用测试专用同步点通知父进程终止，禁止依赖睡眠猜测时序。
+新进程重新打开状态并获取应用锁，恢复两次，再做下一次升级。覆盖文件、目录、
+首次安装和已有安装；命令安装由外部安装器负责，不承诺事务回滚。</p>
+<table>
+<thead>
+<tr>
+<th>注入点</th>
+<th>断言</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写入 prepared 前后、旧目标移走后</td>
+<td>旧版可用或可恢复；首次安装不得伪报成功</td>
+</tr>
+<tr>
+<td>写入 backed_up 后、新目标激活前后</td>
+<td>目标完整，版本与内容一致，备份不重复</td>
+</tr>
+<tr>
+<td>写入 committed 后、清理日志前后</td>
+<td>重放不重复提交，回滚可用</td>
+</tr>
+<tr>
+<td>恢复旧目标后、删除暂存后再次中断</td>
+<td>不能将已还原旧版登记为新版</td>
+</tr>
+<tr>
+<td>状态写失败、目录只读、磁盘不足</td>
+<td>保留恢复依据，不删除唯一可用副本</td>
+</tr>
+<tr>
+<td>Windows 文件占用、等待 PID、重启失败</td>
+<td>有界重试，可取消；安装结果与启动结果可区分</td>
+</tr>
+</tbody>
+</table>
+<p>验收：每个适用断点在三平台重复运行，记录目标内容摘要、版本、日志、备份和退出码。
+失败用例保留最小复现，不保存真实用户文件。进程终止不等于断电；文件系统持久性
+另做受控虚拟机测试。</p>
+<h3 id="2">2. 下载、并发与来源一致性<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>组合断流、错误 Range、ETag 改变、取消、限流、镜像离线与哈希不符。
+  验收：续传后仍验证完整哈希；不可验证时不触碰安装目标。</li>
+<li>并发检查时取消部分调用方；多个进程同时申请安装锁。
+  验收：取消不拖死其他调用方，只有一个写入者，无泄漏或竞态。</li>
+<li>检查后替换源版本，测试相同版本不同字节、同优先级不同构建元数据、
+  多源部分失败和跨通道回退。验收：只安装原快照；发现不完整不能误报最新。</li>
+<li>验证 GitHub 返回列表中没有匹配项时的行为。评估有界分页对请求数、
+  限流和取消的影响，再决定是否增加分页；当前筛选只针对已获取的候选。</li>
+</ul>
+<h2 id="p1">P1：可量化的性能与接入体验<a class="headerlink" href="#p1" title="Permanent link">&para;</a></h2>
+<p>候选 <code>v1.3.0</code> 首先交付通道筛选。以下工作可独立交付，不以合并全部功能为发布条件。</p>
+<h3 id="3">3. 性能基准与长期运行<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>按<a href="../testing/">测试指南</a>先记录基线。固定操作系统、CPU、Go 工具链、数据集和缓存状态，
+每组至少五次，比较中位数及离散程度；共享 CI 上的单次波动不作为失败依据。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>数据集</th>
+<th>记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化、无更新检查</td>
+<td>冷启动、复用实例、HTTP 200/304、签名清单</td>
+<td>耗时、分配、请求数、传输字节</td>
+</tr>
+<tr>
+<td>下载和增量</td>
+<td>100 MiB、1 GiB；10 GiB 仅专用环境</td>
+<td>吞吐、峰值内存、磁盘峰值、节省比例、回退成本</td>
+</tr>
+<tr>
+<td>目录替换</td>
+<td>一万、十万个文件，含保留路径</td>
+<td>暂存、交换、恢复、清理分别计时</td>
+</tr>
+<tr>
+<td>长期稳定性</td>
+<td>万次检查、百轮升级与回滚</td>
+<td>文件句柄、协程、缓存与备份增长、失败原因</td>
+</tr>
+<tr>
+<td>接入成本</td>
+<td>同一最小宿主接入前后</td>
+<td>可执行文件体积、依赖变化、构建时间</td>
+</tr>
+</tbody>
+</table>
+<p>验收：提交可重跑命令、环境和前后数据；性能优化必须通过相同的安全与故障测试。
+大样本任务独立运行，预检可用磁盘并限制临时目录，不拖慢普通单元测试。</p>
+<h3 id="4">4. 诊断与示例<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
+<p>现有 <code>doctor</code> 会做目录写入和网络检查。计划新增显式只读离线模式，
+检查配置、平台规则、路径重叠和公钥可读性；不静默改变旧命令语义。输出稳定错误码和修复建议，不打印令牌、请求头、带签名的 URL
+或私钥。验收：离线模式零网络请求、零安装变更，JSON 输出可解析且通过脱敏测试。</p>
+<p>优先验证一个原生 Go 宿主和一个非 Go sidecar 宿主，再按实际需求增加 Wails、
+Fyne、Tauri 或 Electron 示例。示例独立维护，不引入 SDK 运行依赖。
+验收：从干净目录完成检查、授权、取消、延迟安装、重启后确认和失败恢复。</p>
+<h2 id="p2">P2：信任体系与生产验证<a class="headerlink" href="#p2" title="Permanent link">&para;</a></h2>
+<h3 id="5-v14">5. 签名生命周期（候选 v1.4 或以后）<a class="headerlink" href="#5-v14" title="Permanent link">&para;</a></h3>
+<p>先编写威胁模型与 ADR，再决定是否扩展清单。分别评估密钥轮换、撤销、
+多签阈值、元数据过期与防重放。说明离线设备、时钟偏移、旧客户端、
+密钥遗失和紧急回滚的处理，避免新信任根只能由待验证的源自行声明。</p>
+<p>验收：旧密钥、新密钥、交叠期、已撤销密钥、签名不足、过期与合法离线场景
+均有测试。签名仍覆盖原始字节，不静默降级到无签名模式。
+扩大清单、校验和、归档、增量解析的模糊测试；保留最小回归样本。
+评估可复现构建和发布来源证明的验证成本，再决定是否作为发布门槛。</p>
+<h3 id="6">6. 真实宿主试点<a class="headerlink" href="#6" title="Permanent link">&para;</a></h3>
+<p>先小范围预览，再决定是否扩大。由宿主自愿记录聚合指标，SDK 不内置遥测。
+按平台和通道分别统计：成功检查数/检查尝试数、成功安装数/安装尝试数、
+回滚次数、增量命中率、首次接入耗时。用户取消与网络错误分开，不记录个人标识。
+延迟安装以重启后确认版本为成功，不把暂存完成当作安装成功。</p>
+<p>验收：报告观察区间、样本量和失败分类。遇到错装版本、验签绕过、不可恢复安装
+或凭据泄漏时停止扩大范围，保留证据并按安全流程处理。不以样本不足推断零故障。</p>
+<h2 id="_8">横向验收：平台、分发与兼容性<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>以下矩阵随每项变更选择适用项，不能仅用一次 playground 成功代替。</p>
+<table>
+<thead>
+<tr>
+<th>范围</th>
+<th>用例</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>占用、长路径、非 ASCII 路径、helper 超时、重启失败</td>
+<td>安装与重启状态分开报告，恢复后无重复执行</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Intel、Apple Silicon、通用包、签名身份变化、隔离属性</td>
+<td>按目标平台选包，拒绝不允许的签名变化，保留公证语义</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>amd64、arm64、只读目录、可执行权限、符号链接</td>
+<td>安装不逃逸，不尝试接管系统包管理器的写入权限</td>
+</tr>
+<tr>
+<td>完整包与增量</td>
+<td>缺基包、错误补丁、目标哈希不符、磁盘不足</td>
+<td>仅允许同版本同哈希完整包回退，支持关闭增量</td>
+</tr>
+<tr>
+<td>代理、缓存、镜像</td>
+<td>代理不可达、304、重定向、认证隔离、镜像过期</td>
+<td>不跨主机传播认证，不能用陈旧结果伪报最新</td>
+</tr>
+<tr>
+<td>CLI、NDJSON、HTTP/SSE</td>
+<td>旧消费者、事件字段、取消、鉴权、端口冲突</td>
+<td>标准输出无诊断污染，错误码稳定，令牌不入日志</td>
+</tr>
+<tr>
+<td>发布链</td>
+<td>稳定、预发布、Nightly、签名缺失、消费者构建失败</td>
+<td>失败不公开，标签不可复用，文档别名不倒退</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">故障分级和维护方式<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>阻断发布</strong>：错装、数据丢失、越界写入、验签绕过、凭据泄漏、双后端同时写入。
+  立即停止扩大发布，安全问题走私密报告流程；不要改写已发布标签。</li>
+<li><strong>优先修复</strong>：可恢复安装失败、兼容性退化、无故拒绝更新。保留失败环境、
+  最小复现、影响版本和临时规避方式，修复需新增回归测试。</li>
+<li><strong>持续优化</strong>：体积、延迟、内存和文档可读性。每项先记录基线及目标，不为达标削弱安全。</li>
+</ul>
+<p>每批交付记录负责人、实际 commit、验证命令、系统及架构、已知限制、回滚步骤和剩余工作。
+没有真实结果时写“未验证”。故障注入由安装模块维护者负责，协议和迁移由 SDK/CLI
+维护者联合验收，发布负责人核对最终门槛。角色仅表示分工，不假定已经有人认领。</p>
+<h3 id="_10">暂不纳入核心库<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<p>不做必需的云平台、守护进程、用户行为采集、应用基类、通用包管理器或第三方
+私有状态转换器。暂不按通道名硬编码版本成熟度，不默认执行远程迁移脚本。
+新增场景先通过宿主示例验证，不能用少数宿主需求扩大全部用户的运行时依赖。</p>
+<h2 id="_11">交付检查表<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<ol>
+<li>每项工作先写失败用例，修复后保留回归测试；涉及信任边界或安装策略先审查 ADR。</li>
+<li>同步 SDK、CLI、配置 Schema、示例、双语 README、变更日志和版本说明。</li>
+<li>按<a href="../testing/">测试指南</a>执行格式、vet、普通与竞态测试、最低工具链、
+   playground、跨平台构建、文档严格构建、工作流和 GoReleaser 检查。</li>
+<li>确认三平台 CI、旧版本消费者构建、签名配置、干净工作树和标签唯一性。
+   不将未审查的安装或签名变更直接发布。</li>
+<li>发布后验证签名、下载产物、干净消费者构建与文档别名。预发布不移动
+   <code>latest</code>，Nightly 不发布版本文档。已发布标签不可改写，修复使用新版本。</li>
+</ol>
+<p>每次交付后更新本页状态、证据和遗留风险。只有确需破坏公开契约且具备迁移方案时，
+才讨论 <code>v2</code>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../versioning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Versioning">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Versioning
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../migration/" class="md-footer__link md-footer__link--next" aria-label="Next: Migration (中文)">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Migration (中文)
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WML Update contributors &middot; Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/yxxbc/wmlUpdate" target="_blank" rel="noopener" title="WML Update on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "announce.dismiss"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+    
+  </body>
+</html>

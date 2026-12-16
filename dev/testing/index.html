@@ -548,6 +548,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#sdk-performance-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDK performance baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -598,6 +609,60 @@
     
   
     Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap (中文)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration (中文)
   
 
     
@@ -846,10 +911,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
         
           
-          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
             
   
   
@@ -867,8 +932,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_17">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_19">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1251,6 +1316,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#sdk-performance-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDK performance baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1403,6 +1479,13 @@ realistic check:</p>
 <a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="p">}</span>
 </code></pre></div>
 <p>The included <code>examples/go</code> is this pattern in runnable form.</p>
+<h2 id="sdk-performance-baseline">SDK performance baseline<a class="headerlink" href="#sdk-performance-baseline" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>.<span class="w"> </span>-run<span class="w"> </span><span class="s1">'^$'</span><span class="w"> </span>-bench<span class="w"> </span><span class="s1">'^BenchmarkSDK$'</span><span class="w"> </span>-benchmem<span class="w"> </span>-count<span class="o">=</span><span class="m">5</span>
+</code></pre></div>
+<p><code>NewClose</code> measures construction and shutdown with an in-memory configuration.
+<code>CheckUpToDate</code> reuses one updater against a loopback server returning the full
+manifest (HTTP 200), with no artifact download. Compare runs on the same host
+and Go toolchain; these timings do not model public network latency.</p>
 
 
 
