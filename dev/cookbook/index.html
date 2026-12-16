@@ -1,0 +1,1778 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight Go update library with a release CLI and a sidecar for any language.">
+      
+      
+      
+        <link rel="canonical" href="https://yxxbc.github.io/wmlUpdate/dev/cookbook/">
+      
+      
+        <link rel="prev" href="../integration/">
+      
+      
+        <link rel="next" href="../testing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Integration cookbook - WML Update</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#integration-cookbook" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="WML Update" class="md-header__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WML Update
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Integration cookbook
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="WML Update" class="md-nav__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    WML Update
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://pkg.go.dev/github.com/yxxbc/wmlUpdate" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration cookbook
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#choose-the-integration-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the integration surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#host-owned-scheduling-in-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host-owned scheduling in Go
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-consent-events-and-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User consent, events and progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-deferred-apply-and-restart-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows deferred apply and restart policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-and-command-installers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        External and command installers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sidecar-supervision-ndjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sidecar supervision (NDJSON)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loopback-http-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loopback HTTP jobs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-mirrors-and-incomplete-feeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Channels, mirrors and incomplete feeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-and-retry-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error and retry policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-an-integration-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test an integration locally
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#boundaries-to-keep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundaries to keep
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../github-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frequent-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequent releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional delta updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-signing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release signing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0001-go-static-binary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001 Go static binary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0002-subprocess-json-and-http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002 Subprocess and HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0003-transactional-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003 Transactional install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0004-supply-chain-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004 Supply-chain verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0005-sdk-first-public-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005 SDK-first API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0006-source-chains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006 Source chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0007-optional-signed-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007 Optional signed deltas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#choose-the-integration-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the integration surface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#host-owned-scheduling-in-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host-owned scheduling in Go
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-consent-events-and-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User consent, events and progress
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-deferred-apply-and-restart-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows deferred apply and restart policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-and-command-installers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        External and command installers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sidecar-supervision-ndjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sidecar supervision (NDJSON)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loopback-http-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loopback HTTP jobs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#channels-mirrors-and-incomplete-feeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Channels, mirrors and incomplete feeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-and-retry-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error and retry policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-an-integration-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test an integration locally
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#boundaries-to-keep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundaries to keep
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/yxxbc/wmlUpdate/edit/main/docs/cookbook.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="integration-cookbook">Integration cookbook<a class="headerlink" href="#integration-cookbook" title="Permanent link">&para;</a></h1>
+<p>Task-oriented patterns for host applications. The <a href="../integration/">integration guide</a>
+documents the protocols and the <a href="../sdk/">Go SDK guide</a> the API; this page covers
+the host-side decisions around scheduling, consent, restart and failure handling.</p>
+<p>For complete runnable programs, see the
+<a href="https://github.com/yxxbc/wmlUpdate/tree/main/examples">examples</a>.</p>
+<h2 id="choose-the-integration-surface">Choose the integration surface<a class="headerlink" href="#choose-the-integration-surface" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Surface</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go application</td>
+<td>Go library</td>
+<td><a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/go-host/main.go">Go host example</a>, <a href="../sdk/">SDK guide</a></td>
+</tr>
+<tr>
+<td>Non-Go process</td>
+<td>Sidecar NDJSON</td>
+<td><a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/update.py">Python</a>, <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/node/update.js">Node.js</a>, <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/csharp/Update.cs">C#</a>, <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/shell/update.sh">shell</a></td>
+</tr>
+<tr>
+<td>Long-lived shell or multiple windows</td>
+<td>Loopback HTTP API</td>
+<td><a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/http_client.py">Python HTTP/SSE client</a>, <a href="../integration/">integration guide</a></td>
+</tr>
+</tbody>
+</table>
+<p>The Go library is preferred when the host is Go. The sidecar keeps the engine in
+one process and is the right default for Python, Node.js, C#, Java and shell
+hosts. The loopback HTTP API is useful when several windows or a long-lived
+desktop shell want asynchronous jobs, cancellation and SSE without rebuilding
+the process integration.</p>
+<h2 id="host-owned-scheduling-in-go">Host-owned scheduling in Go<a class="headerlink" href="#host-owned-scheduling-in-go" title="Permanent link">&para;</a></h2>
+<p>WML Update does not start goroutines, timers or daemons. The host decides when
+to check. Create one <code>Updater</code> for the process lifetime and pass the version
+compiled into the running application so concurrent checks can share one
+discovery flight:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">u</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">New</span><span class="p">(</span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">Options</span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nx">ConfigPath</span><span class="p">:</span><span class="w">     </span><span class="s">"updater.json"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nx">CurrentVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">appVersion</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nx">CoalesceChecks</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nx">Events</span><span class="p">:</span><span class="w">         </span><span class="nx">ui</span><span class="p">.</span><span class="nx">Enqueue</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">})</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">defer</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">Close</span><span class="p">()</span>
+</code></pre></div>
+<p>A typical desktop or CLI host checks once at startup and then on a timer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">func</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><span class="nx">context</span><span class="p">.</span><span class="nx">Context</span><span class="p">,</span><span class="w"> </span><span class="nx">u</span><span class="w"> </span><span class="o">*</span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">Updater</span><span class="p">)</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">checkOnce</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">u</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nx">ticker</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">NewTicker</span><span class="p">(</span><span class="mi">6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">time</span><span class="p">.</span><span class="nx">Hour</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="k">defer</span><span class="w"> </span><span class="nx">ticker</span><span class="p">.</span><span class="nx">Stop</span><span class="p">()</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="k">select</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="o">&lt;-</span><span class="nx">ctx</span><span class="p">.</span><span class="nx">Done</span><span class="p">():</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="o">&lt;-</span><span class="nx">ticker</span><span class="p">.</span><span class="nx">C</span><span class="p">:</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">checkOnce</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">u</span><span class="p">);</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">                </span><span class="nx">log</span><span class="p">.</span><span class="nx">Printf</span><span class="p">(</span><span class="s">"update check failed [%s]: %v"</span><span class="p">,</span><span class="w"> </span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">Code</span><span class="p">(</span><span class="nx">err</span><span class="p">),</span><span class="w"> </span><span class="nx">err</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">            </span><span class="p">}</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>Use <code>signal.NotifyContext</code> or the host's shutdown context so in-flight checks
+  and downloads stop when the application exits.</li>
+<li>Call <code>Check</code> on the host schedule; do not create an <code>Updater</code> per check. HTTP
+  connection reuse and the in-memory metadata cache are tied to it.</li>
+<li><code>Check</code> is read-only and safe to call concurrently. With <code>CoalesceChecks</code>,
+  overlapping calls with the same explicit <code>CurrentVersion</code> share one discovery
+  operation; each caller still receives its own snapshot and can cancel its own
+  wait.</li>
+<li>Keep <code>Apply</code> serialized by the host (or let the per-application file lock
+  serialize it). A second mutating call fails with <code>locked</code> while the first is
+  running.</li>
+</ul>
+<p>The full pattern is in
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/go-host/main.go">examples/go-host</a>.</p>
+<h2 id="user-consent-events-and-progress">User consent, events and progress<a class="headerlink" href="#user-consent-events-and-progress" title="Permanent link">&para;</a></h2>
+<p><code>Check</code> only discovers and selects. <code>Apply</code> downloads, verifies and installs the
+exact snapshot returned by <code>Check</code>. Present the release notes and let the host
+decide when the user is ready:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">update</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">Check</span><span class="p">(</span><span class="nx">ctx</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">update</span><span class="p">.</span><span class="nx">Available</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">err</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="nx">confirm</span><span class="p">(</span><span class="nx">update</span><span class="p">.</span><span class="nx">Version</span><span class="p">,</span><span class="w"> </span><span class="nx">update</span><span class="p">.</span><span class="nx">Notes</span><span class="p">,</span><span class="w"> </span><span class="nx">update</span><span class="p">.</span><span class="nx">Mandatory</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">nil</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nx">result</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">Apply</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">update</span><span class="p">,</span><span class="w"> </span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">ApplyOptions</span><span class="p">{})</span>
+</code></pre></div>
+<ul>
+<li><code>update.Notes</code>, <code>Mandatory</code>, <code>Channel</code> and <code>Prerelease</code> are UI hints. The
+  library and CLI do not force installation when <code>Mandatory</code> is set.</li>
+<li>An <code>Update</code> value is an opaque snapshot tied to the <code>Updater</code> that created
+  it. Do not serialize it, send it across process boundaries or reuse it with a
+  different <code>Updater</code>.</li>
+<li>If the user postpones an update, check again on the host schedule instead of
+  storing the snapshot indefinitely. The next <code>Check</code> revalidates the source.</li>
+<li><code>Options.Events</code> runs synchronously on the updater goroutine. Marshal events
+  to your UI thread or event loop and return quickly. Dropping superseded
+  progress frames is fine; do not drop warnings.</li>
+<li>Run the download on a goroutine (or a worker owned by the host) while the UI
+  thread stays responsive. Cancel the call's context for a user cancel; a
+  cancelled <code>Apply</code> can be retried with a fresh <code>Check</code>.</li>
+</ul>
+<h2 id="windows-deferred-apply-and-restart-policy">Windows deferred apply and restart policy<a class="headerlink" href="#windows-deferred-apply-and-restart-policy" title="Permanent link">&para;</a></h2>
+<p>On Windows, a running executable and loaded DLLs cannot be replaced. Use
+deferred apply when the target is running:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">result</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">Apply</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">update</span><span class="p">,</span><span class="w"> </span><span class="nx">wmlupdate</span><span class="p">.</span><span class="nx">ApplyOptions</span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nx">Defer</span><span class="p">:</span><span class="w">    </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nx">WaitPIDs</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="kt">int</span><span class="p">{</span><span class="nx">os</span><span class="p">.</span><span class="nx">Getpid</span><span class="p">()},</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">})</span>
+</code></pre></div>
+<p>For <code>Defer</code>, the call stages the update, copies the helper outside the managed
+directory, starts it detached and returns <code>StatusApplyScheduled</code>. The host
+should exit promptly; the helper waits for the listed PIDs, applies the
+journaled transaction and relaunches only when <code>install.relaunch_path</code> is set.</p>
+<ul>
+<li>The library never calls <code>os.Exit</code> or restarts the process. The host decides
+  whether to exit now, prompt the user or restart later.</li>
+<li>Pass the PIDs the helper should wait for. Usually this is the application
+  process itself; add child processes that keep files open.</li>
+<li>On success the helper writes <code>&lt;state_dir&gt;/plans/&lt;plan_id&gt;.json.result</code>.</li>
+<li>On macOS and Linux, <code>StatusUpdated</code> is returned in-process. Restart when the
+  host policy allows so the new binary is loaded.</li>
+<li>After <code>StatusUpdated</code>, the same <code>Updater</code> records the new version for its next
+  <code>Check</code>; other processes should pass their actual running version.</li>
+</ul>
+<h2 id="external-and-command-installers">External and command installers<a class="headerlink" href="#external-and-command-installers" title="Permanent link">&para;</a></h2>
+<p>When your application already has its own installer or package integration, set
+<code>install.type</code> to <code>external</code> or <code>command</code>:</p>
+<ul>
+<li><code>external</code>: <code>Apply</code> verifies the artifact and returns <code>StatusDownloaded</code> with
+  <code>ArtifactPath</code>. The host installer owns extraction, placement and rollback.
+  After a successful install, record the state with
+  <code>wml-update --config updater.json mark --version VERSION --sha256 SHA256</code> or
+  pass the real running version on the next SDK call.</li>
+<li><code>command</code>: the configured command receives the verified artifact and owns
+  installation. Its rollback is its own responsibility; the journal is cleared
+  with a warning if a command installer fails.</li>
+</ul>
+<p>Do not mark an external installation complete before the installer succeeds,
+and do not reuse an artifact path after replacing its cache directory.</p>
+<h2 id="sidecar-supervision-ndjson">Sidecar supervision (NDJSON)<a class="headerlink" href="#sidecar-supervision-ndjson" title="Permanent link">&para;</a></h2>
+<p>Spawn <code>wml-update</code> directly with an argv array, never through a shell string.
+With <code>--json</code>:</p>
+<ul>
+<li>stdout contains only JSON objects, one per line; stderr carries diagnostics.</li>
+<li>Read stdout line by line while the process runs so progress is visible. Do
+  not wait for exit before reading; a full pipe can stall the updater.</li>
+<li>Treat the terminal <code>result</code> or <code>error</code> event as authoritative and still check
+  the process exit code.</li>
+<li>Cancel by closing the updater's context (or terminating the child); on
+  Windows, pass <code>--defer --wait-pid &lt;pid&gt;</code> and exit the application promptly
+  after <code>apply_scheduled</code>.</li>
+</ul>
+<p>Keep timeouts around the whole operation and treat non-zero exits as failures
+even if a partial log line was read. The language examples under
+<a href="https://github.com/yxxbc/wmlUpdate/tree/main/examples">examples</a> parse the same
+event stream and show the expected terminal handling.</p>
+<h2 id="loopback-http-jobs">Loopback HTTP jobs<a class="headerlink" href="#loopback-http-jobs" title="Permanent link">&para;</a></h2>
+<p>A long-lived shell can supervise one <code>serve</code> process and share it across
+windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>wml-update<span class="w"> </span>--config<span class="w"> </span>updater.json<span class="w"> </span>--json<span class="w"> </span>serve
+</code></pre></div>
+<p>Read the single <code>ready</code> JSON line from stdout for the loopback URL. When the
+server generates the token it appears once in that line; keep it in memory and
+never log it. Supplying your own token with <code>--token-env</code> or <code>--token-file</code> keeps
+it out of the ready line.</p>
+<ul>
+<li><code>POST /v1/check</code> is synchronous and shares discovery for the same explicit
+  <code>current_version</code>.</li>
+<li><code>POST /v1/update</code> returns HTTP 202 with a job id. Only one mutating job
+  (<code>update</code>, <code>fetch</code>, <code>rollback</code>) may run at once; a second returns HTTP 409
+  <code>job_conflict</code>.</li>
+<li>Subscribe to <code>GET /v1/jobs/{id}/events</code> with SSE. Reconnect with
+  <code>Last-Event-ID</code> to resume after a dropped stream. <code>POST
+  /v1/jobs/{id}/cancel</code> requests cooperative cancellation.</li>
+<li>Jobs live in memory and disappear when the server restarts. Use <code>/v1/status</code>
+  for durable installed state and <code>/v1/health</code> for liveness (no auth required).</li>
+<li>The default bind is loopback. <code>--allow-remote</code> requires TLS and additional
+  authentication at a reverse proxy; no CORS policy is added.</li>
+</ul>
+<p>See the runnable
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/http_client.py">Python HTTP/SSE client</a>
+for a complete example including Ctrl-C cancellation and server cleanup.</p>
+<h2 id="channels-mirrors-and-incomplete-feeds">Channels, mirrors and incomplete feeds<a class="headerlink" href="#channels-mirrors-and-incomplete-feeds" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Publish separate manifests or feeds per channel. A static manifest's
+  <code>channel</code> must match the configured channel, and a stable client rejects a
+  prerelease manifest.</li>
+<li>For GitHub Releases, <code>include_prerelease: true</code> (or a non-stable channel)
+  includes prerelease tags; use separate feeds if beta and nightly need
+  isolation.</li>
+<li>Ordered <code>chain</code> sources use the first source that returns a valid release;
+  keep mirrors synchronized because a reachable stale mirror wins.</li>
+<li><code>newest</code> checks sources concurrently and selects the highest platform-eligible
+  release. If no eligible release can be established it returns
+  <code>source_incomplete</code> instead of silently reporting an older release as the
+  latest.</li>
+<li>Mirrors and fallback sources are untrusted for bytes: they may change
+  availability, never the selected version or SHA-256. Never send tokens or
+  configured source headers to another host.</li>
+<li>Frequent nightly feeds should use a dedicated manifest URL and unique
+  monotonic versions; see <a href="../frequent-releases/">frequent releases</a>.</li>
+</ul>
+<h2 id="error-and-retry-policy">Error and retry policy<a class="headerlink" href="#error-and-retry-policy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Typical cause</th>
+<th>Suggested host action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config</code></td>
+<td>Invalid <code>updater.json</code> or flags</td>
+<td>Fix configuration; do not retry automatically</td>
+</tr>
+<tr>
+<td><code>source</code>, <code>network</code></td>
+<td>Network outage, rate limit, HTTP failure</td>
+<td>Retry with backoff on the next schedule</td>
+</tr>
+<tr>
+<td><code>source_incomplete</code></td>
+<td>Incomplete feed or unusable candidate</td>
+<td>Inform the user; retry later; do not claim up to date</td>
+</tr>
+<tr>
+<td><code>no_release</code>, <code>no_asset</code></td>
+<td>No eligible release for this platform</td>
+<td>Show "no update" or check asset rules</td>
+</tr>
+<tr>
+<td><code>integrity</code></td>
+<td>Signature, checksum or size mismatch</td>
+<td>Do not install; show an error and log the code</td>
+</tr>
+<tr>
+<td><code>install</code>, <code>rollback</code></td>
+<td>Filesystem or swap failure</td>
+<td>Show recovery guidance; backup usually restored</td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td>Another update process is running</td>
+<td>Wait or retry later; only one mutator is allowed</td>
+</tr>
+<tr>
+<td><code>state</code>, <code>io</code></td>
+<td>State directory or disk I/O failure</td>
+<td>Check permissions/disk space</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>User or host cancelled</td>
+<td>Stay quiet; retry when the user asks</td>
+</tr>
+<tr>
+<td><code>no_update</code></td>
+<td><code>Apply</code> called without an available update</td>
+<td>Re-run <code>Check</code> first</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>wmlupdate.Code(err)</code> in Go and <code>error.code</code> in JSON to branch on stable
+codes. Do not retry <code>config</code> or <code>integrity</code> errors blindly, and never bypass
+verification (<code>allow_unverified_assets</code>) in production to "make an update work".</p>
+<h2 id="test-an-integration-locally">Test an integration locally<a class="headerlink" href="#test-an-integration-locally" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>go run ./examples/playground</code> builds a temporary v1 app, a loopback manifest
+  and a v2 archive, then runs <code>Check</code> and <code>Apply</code> through the public SDK. Use it
+  as a smoke test and <code>go test ./... -race</code> for your host glue.</li>
+<li>To exercise the signed/self-hosted path, generate keys and publish a static
+  feed with <code>wml-update keygen</code> and <code>wml-update publish</code>, serve it locally and
+  point a temporary <code>updater.json</code> at the manifest. Use loopback HTTP and a
+  temporary <code>state_dir</code> and install target; clean them up after the test.</li>
+<li>Useful CLI diagnostics before wiring a UI:
+  <code>wml-update --config updater.json check --current-version 1.4.2</code>,
+  <code>update --dry-run</code>, <code>fetch --output /tmp/app.zip</code> and <code>doctor</code>. Add <code>--os</code> and
+  <code>--arch</code> to test another platform's asset rules without leaving your machine.</li>
+<li>Test the failure paths too: cancelled context, source unavailable, lock
+  contention, checksum mismatch and Windows deferred apply. Keep the host's UI
+  event bridge independent from the real network so prompt/progress logic can
+  be unit-tested.</li>
+</ul>
+<h2 id="boundaries-to-keep">Boundaries to keep<a class="headerlink" href="#boundaries-to-keep" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Do not add a background scheduler, daemon or global updater to the host. The
+  host owns the schedule, UI, process lifecycle and restart policy.</li>
+<li>Do not parse log prose or assume stdout contains only result events; with
+  <code>--json</code>, stdout is an NDJSON protocol and diagnostics go to stderr.</li>
+<li>Do not call <code>Apply</code> without a fresh <code>Check</code> and do not reuse a checked
+  <code>Update</code> across processes, <code>Updater</code> instances or restarts.</li>
+<li>Do not auto-apply a nightly manifest on a stable channel or promote a
+  prerelease tag to stable clients without a deliberate promotion step.</li>
+<li>Do not log tokens, put them in URLs or forward them to mirror hosts.</li>
+<li>Do not disable hash or signature verification, or remove quarantine on a
+  channel you do not control, to make an update work in production.</li>
+<li>Do not treat <code>+build</code> metadata as the only difference between versions.
+  SemVer ordering ignores it; publish a unique patch or prerelease instead.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../integration/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Integration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Integration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../testing/" class="md-footer__link md-footer__link--next" aria-label="Next: Testing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Testing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WML Update contributors &middot; Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/yxxbc/wmlUpdate" target="_blank" rel="noopener" title="WML Update on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "announce.dismiss"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+    
+  </body>
+</html>
