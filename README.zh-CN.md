@@ -290,6 +290,7 @@ wml-update --config updater.json serve --json
 - [Go API 参考](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [架构](docs/architecture.md)
 - [配置参考](docs/configuration.md)
+- [工程路线图](docs/roadmap.md) · [GitHub 预发布筛选（尚未发布）](docs/github-releases.md#filter-prereleases-by-identifier-unreleased)
 - [版本与兼容性](docs/versioning.md)
 - [清单格式](docs/manifest.md)
 - [集成与 sidecar 协议](docs/integration.md)
