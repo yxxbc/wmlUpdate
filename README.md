@@ -300,6 +300,18 @@ not a user home directory.
 
 ## Support
 
+### Powered by WML Update
+
+If your project uses WML Update, you can add this optional badge to its README.
+
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+
+```markdown
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+```
+
+### Sponsor
+
 If WML Update saves you time, you can support development on
 [Afdian](https://afdian.com/a/xynrin).
 

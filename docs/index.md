@@ -93,3 +93,14 @@ wml-update publish --spec publish.json --out public/stable --key keys/signing-ke
 Produces `manifest.json`, its Ed25519 signature, `checksums.txt` and a detached
 checksum signature. See [self-hosting](self-hosting.md) and
 [GitHub Releases](github-releases.md).
+
+## Powered by WML Update
+
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+
+If your project uses WML Update, copy this Markdown into your README.
+The badge is optional and its URL does not change with releases.
+
+```markdown
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+```

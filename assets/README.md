@@ -3,6 +3,7 @@
 | File | Use |
 | --- | --- |
 | `logo.svg` | Editable vector source (uses Avenir Next Condensed, with sans fallback) |
+| [`powered-by.svg`](powered-by.svg) | Optional 180 × 22 README badge for projects using WML Update |
 | `logo.png` | Canonical 512 px mark for README, docs and UI |
 | `logo-1024.png` | 1024 px raster fallback |
 | `social-preview.svg` | Editable 1280×640 social card |

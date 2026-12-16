@@ -275,6 +275,18 @@ wml-update --config updater.json serve --json
 
 ## 支持项目
 
+### Powered by WML Update
+
+如果你的项目使用了 WML Update，可以把这枚徽章放进 README，展示完全自愿。
+
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+
+```markdown
+[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
+```
+
+### 赞助
+
 如果 WML Update 为你节省了时间，可以在
 [爱发电](https://afdian.com/a/xynrin) 支持项目持续维护。
 

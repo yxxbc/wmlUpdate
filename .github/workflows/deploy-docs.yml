@@ -97,6 +97,8 @@ jobs:
           fetch-depth: 1
       - name: Remove git metadata from site directory
         run: rm -rf pages-site/.git
+      - name: Publish the badge outside versioned documentation
+        run: install -Dm644 assets/powered-by.svg pages-site/badge/powered-by.svg
       - name: Deploy Cloudflare Pages
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
