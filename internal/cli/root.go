@@ -55,6 +55,7 @@ func newApp() *app {
 		a.fetchCmd(),
 		a.rollbackCmd(),
 		a.statusCmd(),
+		a.handoffCmd(),
 		a.markCmd(),
 		a.doctorCmd(),
 		a.serveCmd(),

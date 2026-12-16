@@ -11,6 +11,7 @@ error-handling patterns into your host; see the
 | [`go-host`](go-host) | Go SDK | Host-owned timer, consent prompt, UI event bridge and Windows deferred apply |
 | [`go`](go) | Go SDK | Minimal one-shot `Check` and `Apply` |
 | [`go-cli`](go-cli) | NDJSON | Supervising the sidecar from Go |
+| [`python/adopt.py`](python/adopt.py) | Portable JSON | Seed independent SQLite inventory, reject conflicts, no WML dependency |
 | [`python/update.py`](python/update.py) | NDJSON | Python subprocess supervision |
 | [`python/http_client.py`](python/http_client.py) | HTTP API | `serve` ready token, check, 202 job, SSE events and cancellation |
 | [`node/update.js`](node/update.js) | NDJSON | Node.js subprocess supervision |

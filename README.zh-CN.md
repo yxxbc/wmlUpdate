@@ -25,6 +25,9 @@ if update.Available {
 没有守护进程、没有框架、没有全局注册、不要求应用架构。UI、生命周期和重启时机
 始终由宿主应用掌握。
 
+要换成自研更新器或其他库？开发版支持通过 `ExportHandoff` 或 `handoff`
+[交接安装信息](docs/migration.md)，接收端不需要依赖 WML 或读取私有状态。
+
 [English](README.md)
 
 ## 为什么做成库

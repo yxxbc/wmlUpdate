@@ -14,6 +14,10 @@ For host-side patterns around scheduling, consent, restart and failure handling,
 see the [integration cookbook](cookbook.md) and the runnable
 [examples](https://github.com/yxxbc/wmlUpdate/tree/main/examples).
 
+Changing backends? See the [migration guide (中文)](migration.md) for an
+offline JSON export and an independent Python consumer. The handoff is not
+an HTTP endpoint or a transferable `Apply` token.
+
 ## Go library
 
 Import the module and keep the integration to `New`, `Check` and `Apply`:

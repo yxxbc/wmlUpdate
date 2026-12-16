@@ -106,6 +106,14 @@ Go guarantees:
 - pre-built CLI archives are provided for Windows, macOS and Linux (`amd64`,
   `arm64`).
 
+## Portable handoff (unreleased)
+
+`Updater.ExportHandoff`, `Handoff` and the CLI `handoff` command are additive
+minor-release features. [Handoff v1](migration.md) freezes six JSON fields;
+incompatible changes require a new format with an explicit migration path.
+This format does not expose the internal state schema. A receiving updater
+must independently establish trust, channel policy and installation ownership.
+
 ## Tags are immutable
 
 Published tags are treated as immutable. Do not move, delete or reuse a version

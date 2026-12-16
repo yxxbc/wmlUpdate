@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Portable installation handoff for switching updater backends: Go
+  `Updater.ExportHandoff`, CLI `handoff`, a versioned JSON schema and a standalone
+  Python receiver. Export rejects unfinished installs and version conflicts.
+
 - Optional GitHub `source.prerelease_filter` (Go: `SourceConfig.PrereleaseFilter`)
   selects exact prerelease identifiers, optionally excluding final releases.
   Omit it to keep existing GitHub behavior.

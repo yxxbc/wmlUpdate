@@ -24,6 +24,13 @@
   Authenticode signing remain part of your release pipeline.
 - A hosted update service. Any static web server is sufficient.
 
+## Backend handoff (unreleased)
+
+The [handoff](migration.md) exports identity, not private state. Under the
+app lock it checks the journal, outstanding helper plans and host-confirmed
+version without recovery or discovery. The host must serialize the broader
+cutover: the snapshot is neither a lease nor an instruction to install.
+
 ## Component map
 
 ```text

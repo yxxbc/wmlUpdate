@@ -77,6 +77,7 @@ nav:
   - Testing: testing.md
   - Configuration: configuration.md
   - Versioning: versioning.md
+  - Migration (中文): migration.md
   - Manifests: manifest.md
   - GitHub Releases: github-releases.md
   - Self-hosting: self-hosting.md

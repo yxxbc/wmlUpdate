@@ -26,6 +26,10 @@ if update.Available {
 No daemon. No framework. No global registration. No required application
 architecture. The host app keeps control of its UI, lifecycle and restart.
 
+Switching to your own updater or a third-party library? The unreleased
+[`ExportHandoff` / `handoff` migration guide (中文)](docs/migration.md)
+shows how to transfer installation identity without sharing WML state or credentials.
+
 [中文文档](README.zh-CN.md)
 
 ## Why a library
