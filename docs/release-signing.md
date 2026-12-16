@@ -14,8 +14,11 @@ application should generate its own key with `wml-update keygen`.
 082733d41a311c633e30d4a5603822db65a48ef12be498e38a0a22edeb6a9b55
 ```
 
-Each release includes `checksums.txt` and `checksums.txt.sig`, a detached
-signature over the exact checksum file bytes.
+Each stable, prerelease and nightly release includes `checksums.txt` and
+`checksums.txt.sig`, a detached signature over the exact checksum file bytes.
+The publish workflow fails closed when `WML_SIGNING_ENABLED` is not `true` or
+the signing key is empty; it verifies the signature and assets before making a
+release public.
 
 ## Verify
 

@@ -1,0 +1,142 @@
+name: Publish release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Annotated SemVer tag to build and publish"
+        required: true
+        type: string
+      prerelease:
+        description: "Whether the GitHub release should be marked as a prerelease"
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, sign and verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Verify modules
+        run: go mod verify
+      - name: Check formatting
+        run: |
+          git ls-files -z '*.go' | xargs -0 gofmt -l > "$RUNNER_TEMP/gofmt.txt"
+          test ! -s "$RUNNER_TEMP/gofmt.txt"
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./... -count=1
+      - name: Race
+        run: go test -race ./... -count=1
+      - name: SDK end-to-end playground
+        run: go run ./examples/playground
+      - name: Require release signing
+        env:
+          WML_SIGNING_ENABLED: ${{ vars.WML_SIGNING_ENABLED }}
+          WML_SIGNING_KEY: ${{ secrets.WML_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ "$WML_SIGNING_ENABLED" != "true" ]; then
+            echo "WML_SIGNING_ENABLED repository variable must be true" >&2
+            exit 1
+          fi
+          if [ -z "$WML_SIGNING_KEY" ]; then
+            echo "WML_SIGNING_KEY secret is empty" >&2
+            exit 1
+          fi
+      - name: GoReleaser draft
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+        with:
+          distribution: goreleaser
+          version: "v2.20.6"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ inputs.tag }}
+      - name: Sign checksums and verify bytes
+        env:
+          WML_SIGNING_KEY: ${{ secrets.WML_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/signing-key.pem"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$WML_SIGNING_KEY" > "$key"
+          go run ./cmd/wml-update sign --key "$key" dist/checksums.txt
+          go run ./cmd/wml-update verify \
+            --public-key-file signing/release-signing-key.pub.pem \
+            dist/checksums.txt
+          (cd dist && sha256sum -c checksums.txt)
+      - name: Upload signature
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.tag }}" dist/checksums.txt.sig --clobber
+      - name: Publish draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          if [ "$PRERELEASE" = "true" ]; then
+            gh release edit "$TAG" --draft=false --prerelease=true --latest=false
+          else
+            gh release edit "$TAG" --draft=false --prerelease=false --latest
+          fi
+      - name: Verify published release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          draft="$(gh release view "$TAG" --json isDraft -q .isDraft)"
+          pre="$(gh release view "$TAG" --json isPrerelease -q .isPrerelease)"
+          test "$draft" = "false"
+          test "$pre" = "$PRERELEASE"
+          rm -rf published
+          mkdir published
+          gh release download "$TAG" --dir published
+          test -f published/checksums.txt
+          test -f published/checksums.txt.sig
+          go run ./cmd/wml-update verify \
+            --public-key-file signing/release-signing-key.pub.pem \
+            published/checksums.txt
+          (cd published && sha256sum -c checksums.txt)
+      - name: Verify clean consumer
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          cd "$tmp"
+          go mod init example.com/wmlupdate-release-check
+          GOPROXY=direct go get "github.com/yxxbc/wmlUpdate@${TAG}"
+          cat > main.go <<'EOF'
+          package main
+
+          import (
+          	"fmt"
+
+          	wmlupdate "github.com/yxxbc/wmlUpdate"
+          )
+
+          func main() {
+          	fmt.Printf("%T\n", wmlupdate.New)
+          }
+          EOF
+          go build ./...

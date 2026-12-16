@@ -6,47 +6,92 @@ on:
   workflow_dispatch:
     inputs:
       base_version:
-        description: "Optional stable base version, e.g. v1.2.0"
+        description: "Optional stable base version at or above the latest stable tag, e.g. v1.3.0"
         required: false
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: nightly
   cancel-in-progress: false
 
 jobs:
-  nightly:
-    name: Build nightly prerelease
+  prepare:
+    name: Verify and prepare nightly
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.choose.outputs.version }}
+      sha: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
           cache: true
-
+      - name: Record tested commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Verify modules
+        run: go mod verify
+      - name: Check formatting
+        run: |
+          git ls-files -z '*.go' | xargs -0 gofmt -l > "$RUNNER_TEMP/gofmt.txt"
+          test ! -s "$RUNNER_TEMP/gofmt.txt"
+      - name: Vet
+        run: go vet ./...
       - name: Test
         run: go test ./... -count=1
-
+      - name: Race
+        run: go test -race ./... -count=1
+      - name: SDK end-to-end playground
+        run: go run ./examples/playground
+      - name: Require release signing
+        env:
+          WML_SIGNING_ENABLED: ${{ vars.WML_SIGNING_ENABLED }}
+          WML_SIGNING_KEY: ${{ secrets.WML_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ "$WML_SIGNING_ENABLED" != "true" ]; then
+            echo "WML_SIGNING_ENABLED repository variable must be true" >&2
+            exit 1
+          fi
+          if [ -z "$WML_SIGNING_KEY" ]; then
+            echo "WML_SIGNING_KEY secret is empty" >&2
+            exit 1
+          fi
+      - name: Snapshot build check
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+        with:
+          distribution: goreleaser
+          version: "v2.20.6"
+          args: release --snapshot --clean
       - name: Choose nightly version
+        id: choose
         env:
           BASE_VERSION: ${{ inputs.base_version }}
         run: |
           set -euo pipefail
           git fetch --tags --force
+          latest="$(git tag -l --merged HEAD 'v[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
           base="${BASE_VERSION:-}"
           if [ -n "$base" ]; then
-            if ! [[ "$base" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "base_version must look like v1.2.0" >&2
+            if ! [[ "$base" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              echo "base_version must be a stable SemVer tag such as v1.3.0" >&2
               exit 1
             fi
+            if [ -n "$latest" ]; then
+              IFS=. read -r lmaj lmin lpat <<< "${latest#v}"
+              IFS=. read -r bmaj bmin bpat <<< "${base#v}"
+              if (( bmaj < lmaj || (bmaj == lmaj && (bmin < lmin || (bmin == lmin && bpat < lpat))) )); then
+                echo "base_version ${base} is older than the latest stable tag ${latest}" >&2
+                exit 1
+              fi
+            fi
           else
-            latest="$(git tag -l --merged HEAD 'v[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
             if [ -z "$latest" ]; then
               base="v0.1.0"
             else
@@ -59,32 +104,47 @@ jobs:
             echo "tag ${version} already exists" >&2
             exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$version" -m "Nightly build $version"
-          git push origin "$version"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "Nightly version: $version"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Nightly version: ${version}"
 
-      - name: GoReleaser
-        uses: goreleaser/goreleaser-action@v7
+  tag:
+    name: Tag tested commit
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          distribution: goreleaser
-          version: "~> v2"
-          args: release --clean
+          fetch-depth: 0
+      - name: Create and push annotated tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Sign checksums
-        if: ${{ vars.WML_SIGNING_ENABLED == 'true' }}
-        env:
-          WML_SIGNING_KEY: ${{ secrets.WML_SIGNING_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          COMMIT: ${{ needs.prepare.outputs.sha }}
         run: |
           set -euo pipefail
-          test -n "$WML_SIGNING_KEY"
-          umask 077
-          printf '%s' "$WML_SIGNING_KEY" > "$RUNNER_TEMP/signing-key.pem"
-          go run ./cmd/wml-update sign --key "$RUNNER_TEMP/signing-key.pem" dist/checksums.txt
-          gh release upload "$VERSION" dist/checksums.txt.sig --clobber
-          rm -f "$RUNNER_TEMP/signing-key.pem"
+          git fetch --tags --force
+          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+            echo "tag ${VERSION} already exists" >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main; then
+            echo "tested commit ${COMMIT} is not on main" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" "$COMMIT" -m "Nightly build ${VERSION}"
+          git push origin "$VERSION"
+
+  publish:
+    name: Publish nightly
+    needs: [prepare, tag]
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      tag: ${{ needs.prepare.outputs.version }}
+      prerelease: true
+    secrets: inherit
+    permissions:
+      contents: write

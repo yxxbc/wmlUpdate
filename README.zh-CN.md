@@ -300,7 +300,7 @@ wml-update --config updater.json serve --json
 
 ## 开发
 
-需要 Go 1.24+。
+需要 Go 1.26+。
 
 ```bash
 make test

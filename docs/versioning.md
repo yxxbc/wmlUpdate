@@ -12,8 +12,8 @@ WML Update follows [Semantic Versioning 2.0.0](https://semver.org/).
 - `main` may contain changes that are not in the latest release. The documentation
   site publishes `dev` separately from released versions.
 - The nightly workflow publishes prerelease builds such as
-  `v1.2.0-nightly.20261028.42.1`. They are valid Go module tags but are never
-  `latest` and are not selected by a stable client.
+  `vX.Y.0-nightly.YYYYMMDD.RUN.ATTEMPT`. They are valid Go module tags but are
+  never `latest` and are not selected by a stable client.
 
 ## One ordering version, several metadata axes
 
@@ -86,16 +86,21 @@ cached it. If a release must be withdrawn, publish a new version and use the
 Go `retract` directive if appropriate; never rewrite history behind an existing
 tag.
 
-Pre-releases use SemVer identifiers, for example `v1.2.0-rc.1` or
-`v1.3.0-nightly.20261028.42.1`. They are not selected by default and should be
-treated as unstable. Nightly tags are immutable too; do not reuse a nightly
-version or delete it to "clean up" after clients may have cached it.
+Pre-releases use SemVer identifiers, for example
+`v1.3.0-rc.1` or `vX.Y.0-nightly.YYYYMMDD.RUN.ATTEMPT`. They are not selected by
+default and should be treated as unstable. Pushing a `v*` prerelease tag other
+than `-nightly.` runs the Release workflow, publishes a GitHub prerelease and
+deploys docs for that version without moving `latest`. Nightly tags are built
+only by the Nightly workflow and never deploy docs. Nightly tags are immutable
+too; do not reuse a nightly version or delete it to "clean up" after clients
+may have cached it.
 
 ## Documentation versions
 
 The documentation site publishes:
 
-- released versions, e.g. `1.0.0`;
+- stable released versions, e.g. `1.0.0`;
+- prerelease versions from `v*` tags, without the `latest` alias;
 - `latest`, an alias for the newest stable release;
 - `dev`, built from `main`.
 
@@ -108,7 +113,8 @@ read the matching documentation version, not `dev`.
 2. CI passes on Ubuntu, macOS and Windows.
 3. A real consumer builds against the release candidate.
 4. Update `CHANGELOG.md` and version references.
-5. Create an annotated tag, push it, and let the release workflow build, sign
-   `checksums.txt` and publish assets.
-6. Verify the detached signature with `signing/release-signing-key.pub.pem`.
-7. Deploy the matching documentation version with `mike`.
+5. Create an annotated tag, push it, and let the Release workflow build, sign
+   `checksums.txt`, verify the published signature/assets and clean consumer,
+   then deploy docs. Publication fails closed when signing is not configured.
+6. Confirm `latest` docs now point at the stable release and note any
+   operational follow-up.

@@ -325,7 +325,7 @@ If WML Update saves you time, you can support development on
 
 ## Development
 
-Requires Go 1.24+.
+Requires Go 1.26+.
 
 ```bash
 make test

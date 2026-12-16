@@ -15,8 +15,8 @@
 - A framework or application runtime. The SDK exposes Check and Apply; the host
   owns UI, lifecycle and restart.
 - A required daemon or service. The CLI/HTTP adapters are optional.
-- Delta updates. A full artifact is downloaded; content-addressed caching avoids
-  re-downloading the same bytes.
+- Mandatory delta distribution. The full artifact remains the default and the
+  fallback; optional signed deltas for static feeds are an opt-in optimization.
 - A system-wide scheduler. The host application decides when to check.
 - Arbitrary package-manager integration. The `command` strategy can invoke one,
   but rollback is owned by that installer.
@@ -36,6 +36,8 @@ github.com/yxxbc/wmlUpdate (package wmlupdate)
             │                    └─ newest.go   bounded concurrent discovery
             ├─ internal/httpx ──── hardened client, retry, resumable download
             ├─ internal/manifest  manifest model, validation, signature
+            ├─ internal/delta ──── delta patch application
+            ├─ internal/deltaindex signed delta index
             ├─ internal/checksum  SHA-256 and sha256sum parsing
             ├─ internal/install ─┬─ Prepare    staging / extract / preserve
             │                    └─ Apply      journal, backup, swap, rollback
@@ -94,7 +96,9 @@ Check / Apply
    ├─ Apply: acquire per-app lock
    ├─ recover interrupted transaction (if any)
    ├─ use the exact checked release snapshot (no metadata re-fetch)
-   ├─ download to state/downloads with Range resume and retry
+   ├─ download to state/downloads with Range resume and retry; when signed
+   │  deltas are enabled and the exact cached base exists, try a verified delta
+   │  first and fall back to the full artifact
    ├─ verify size + SHA-256 (and authenticated hash source)
    ├─ install strategy:
    │    ├─ directory: extract → preserve → journal → swap → backup
@@ -230,3 +234,4 @@ The same shapes are returned by the HTTP job API. See
 - [ADR 0004: supply-chain verification](adr/0004-supply-chain-verification.md)
 - [ADR 0005: SDK-first public API](adr/0005-sdk-first-public-api.md)
 - [ADR 0006: ordered source chains](adr/0006-source-chains.md)
+- [ADR 0007: optional signed deltas](adr/0007-optional-signed-deltas.md)
