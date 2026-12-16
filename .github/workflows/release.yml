@@ -73,37 +73,12 @@ jobs:
   docs:
     name: Deploy release docs
     needs: [validate, publish]
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      ref: ${{ github.ref_name }}
+      mode: release
+      version: ${{ github.ref_name }}
+      stable: ${{ needs.validate.outputs.stable == 'true' }}
+    secrets: inherit
     permissions:
       contents: write
-    concurrency:
-      group: docs
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-          cache: pip
-          cache-dependency-path: requirements-docs.txt
-      - name: Install docs dependencies
-        run: pip install -r requirements-docs.txt
-      - name: Configure git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Deploy release docs
-        env:
-          STABLE: ${{ needs.validate.outputs.stable }}
-        run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          if [ "$STABLE" = "true" ]; then
-            mike deploy --push --update-aliases "$version" latest
-            mike set-default --push latest
-          else
-            mike deploy --push "$version"
-          fi

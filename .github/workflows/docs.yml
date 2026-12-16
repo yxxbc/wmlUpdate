@@ -8,30 +8,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: docs
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Deploy dev docs
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      ref: ${{ github.ref_name }}
+      mode: dev
+    secrets: inherit
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-          cache: pip
-          cache-dependency-path: requirements-docs.txt
-      - name: Install docs dependencies
-        run: pip install -r requirements-docs.txt
-      - name: Configure git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Deploy dev docs
-        run: mike deploy --push dev

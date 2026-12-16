@@ -1,0 +1,106 @@
+name: Deploy docs
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref whose documentation should be built"
+        required: true
+        type: string
+      mode:
+        description: "Deployment mode: dev or release"
+        required: true
+        type: string
+      version:
+        description: "Release tag for mode=release"
+        required: false
+        type: string
+        default: ""
+      stable:
+        description: "Update the latest alias for a stable release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy docs
+    runs-on: ubuntu-latest
+    concurrency:
+      group: docs
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+      - name: Require Cloudflare Pages credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret must be set" >&2
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "CLOUDFLARE_ACCOUNT_ID secret must be set" >&2
+            exit 1
+          fi
+      - name: Install docs dependencies
+        run: pip install -r requirements-docs.txt
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Update versioned docs branch
+        env:
+          MODE: ${{ inputs.mode }}
+          VERSION: ${{ inputs.version }}
+          STABLE: ${{ inputs.stable }}
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            dev)
+              mike deploy --push dev
+              ;;
+            release)
+              test -n "$VERSION"
+              version="${VERSION#v}"
+              if [ "$STABLE" = "true" ]; then
+                mike deploy --push --update-aliases "$version" latest
+                mike set-default --push latest
+              else
+                mike deploy --push "$version"
+              fi
+              ;;
+            *)
+              echo "unknown docs deploy mode: $MODE" >&2
+              exit 1
+              ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: gh-pages
+          path: pages-site
+          fetch-depth: 1
+      - name: Remove git metadata from site directory
+        run: rm -rf pages-site/.git
+      - name: Deploy Cloudflare Pages
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.171.1"
+          command: pages deploy pages-site --project-name=wml-update-docs --branch=main --commit-dirty=true

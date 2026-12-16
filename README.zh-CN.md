@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache-2.0"></a>
-  <a href="https://yxxbc.github.io/wmlUpdate/"><img src="https://img.shields.io/badge/docs-online-0891b2.svg" alt="Docs"></a>
+  <a href="https://wml.yxxbc.bid/"><img src="https://img.shields.io/badge/docs-online-0891b2.svg" alt="Docs"></a>
   <a href="https://pkg.go.dev/github.com/yxxbc/wmlUpdate"><img src="https://pkg.go.dev/badge/github.com/yxxbc/wmlUpdate.svg" alt="Go Reference"></a>
   <a href="https://github.com/yxxbc/wmlUpdate/releases/latest"><img src="https://img.shields.io/github/v/release/yxxbc/wmlUpdate?label=release" alt="Release"></a>
 </p>
@@ -281,9 +281,9 @@ wml-update --config updater.json serve --json
 
 ## 文档
 
-**Online documentation: <https://yxxbc.github.io/wmlUpdate/>**
+**Online documentation: <https://wml.yxxbc.bid/>**
 
-- [Go SDK 指南](https://yxxbc.github.io/wmlUpdate/latest/sdk/)
+- [Go SDK 指南](https://wml.yxxbc.bid/latest/sdk/)
 - [Go API 参考](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [架构](docs/architecture.md)
 - [配置参考](docs/configuration.md)
