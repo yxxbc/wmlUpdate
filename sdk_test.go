@@ -17,7 +17,7 @@ import (
 	"github.com/yxxbc/wmlUpdate/internal/platform"
 )
 
-func sdkFixture(t *testing.T) (string, string, *httptest.Server, []byte) {
+func sdkFixture(t testing.TB) (string, string, *httptest.Server, []byte) {
 	t.Helper()
 	root := t.TempDir()
 	target := filepath.Join(root, "app")
@@ -174,4 +174,42 @@ func TestSDKRequiresOneConfig(t *testing.T) {
 	if _, err := New(Options{ConfigPath: "x", Config: &Config{}}); err == nil || Code(err) != "config" {
 		t.Fatalf("both configs error = %v", err)
 	}
+}
+
+func BenchmarkSDK(b *testing.B) {
+	root, target, server, _ := sdkFixture(b)
+	opts := Options{BaseDir: root, CurrentVersion: "2.0.0", Config: &Config{
+		AppID: "com.example.sdk", Channel: "stable",
+		Source:   SourceConfig{Type: SourceStatic, ManifestURL: server.URL + "/manifest.json"},
+		Install:  InstallConfig{Type: InstallDirectory, Path: target, KeepBackups: 1},
+		StateDir: filepath.Join(root, "state"),
+	}}
+	b.Run("NewClose", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			u, err := New(opts)
+			if err != nil {
+				b.Fatal(err)
+			}
+			u.Close()
+		}
+	})
+	b.Run("CheckUpToDate", func(b *testing.B) {
+		u, err := New(opts)
+		if err != nil {
+			b.Fatal(err)
+		}
+		defer u.Close()
+		ctx := b.Context()
+		b.ReportAllocs()
+		for b.Loop() {
+			update, err := u.Check(ctx)
+			if err != nil {
+				b.Fatal(err)
+			}
+			if update.Available || update.Version != "2.0.0" {
+				b.Fatalf("unexpected check: %+v", update)
+			}
+		}
+	})
 }

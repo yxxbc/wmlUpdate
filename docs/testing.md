@@ -177,3 +177,14 @@ func main() {
 ```
 
 The included `examples/go` is this pattern in runnable form.
+
+## SDK performance baseline
+
+```bash
+go test . -run '^$' -bench '^BenchmarkSDK$' -benchmem -count=5
+```
+
+`NewClose` measures construction and shutdown with an in-memory configuration.
+`CheckUpToDate` reuses one updater against a loopback server returning the full
+manifest (HTTP 200), with no artifact download. Compare runs on the same host
+and Go toolchain; these timings do not model public network latency.
