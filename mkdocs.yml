@@ -1,6 +1,6 @@
 site_name: WML Update
 site_description: Lightweight Go update library with a release CLI and a sidecar for any language.
-site_url: https://yxxbc.github.io/wmlUpdate/
+site_url: https://wml.yxxbc.bid/
 repo_url: https://github.com/yxxbc/wmlUpdate
 repo_name: yxxbc/wmlUpdate
 edit_uri: edit/main/docs/

@@ -164,7 +164,8 @@ When behavior, config or protocol changes, update the relevant files together:
 - `CHANGELOG.md` for user-visible changes
 - `docs/versioning.md` for compatibility policy
 
-Docs are built with MkDocs Material and published to GitHub Pages with `mike`:
+Docs are built with MkDocs Material, versioned in the `gh-pages` branch with
+`mike`, and deployed to Cloudflare Pages (`wml.yxxbc.bid`) with `wrangler`:
 
 - `dev` from `main`
 - release tag versions from tags

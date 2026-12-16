@@ -64,6 +64,29 @@ The publish workflow signs `checksums.txt`, verifies the signature and all
 published assets, and runs a clean consumer `go get` build before marking the
 release public. Never put the private key in the repository or an artifact.
 
+## Documentation deployment
+
+Documentation is built with MkDocs Material and `mike` and versioned in the
+`gh-pages` branch. The Docs and Release workflows then deploy the `gh-pages`
+tree to Cloudflare Pages (project `wml-update-docs`, custom domain
+`wml.yxxbc.bid`) with `wrangler`.
+
+Configure these repository secrets before the first deployment:
+
+1. `CLOUDFLARE_API_TOKEN`: API token with Account / Cloudflare Pages: Edit
+   permission for this account.
+2. `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
+
+Create the Pages project once with production branch `main`:
+
+```bash
+wrangler pages project create wml-update-docs --production-branch=main
+```
+
+Add `wml.yxxbc.bid` as a custom domain on the Pages project in the Cloudflare
+dashboard; Pages manages the DNS record. The old GitHub Pages address is not the
+canonical documentation host.
+
 ## Commits and pull requests
 
 - Keep changes focused and explain the why in the commit body.
