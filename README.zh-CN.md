@@ -237,7 +237,7 @@ stdout 每行一个 JSON 对象，stderr 用于诊断。同一引擎也可通过
 wml-update --config updater.json serve --json
 ```
 
-详见 [集成文档](docs/integration.md) 与
+详见 [集成文档](docs/integration.md)、[接入 cookbook](docs/cookbook.md) 与 [示例索引](examples/README.md)，以及
 [Python](examples/python)、[Node.js](examples/node)、[C#](examples/csharp)、
 [Shell](examples/shell)、[Go SDK](examples/go)、[CLI Go](examples/go-cli) 示例。
 
@@ -290,6 +290,7 @@ wml-update --config updater.json serve --json
 - [版本与兼容性](docs/versioning.md)
 - [清单格式](docs/manifest.md)
 - [集成与 sidecar 协议](docs/integration.md)
+- [接入 cookbook](docs/cookbook.md)
 - [自托管更新](docs/self-hosting.md)
 - [频繁发版指南](docs/frequent-releases.md)
 - [GitHub Releases](docs/github-releases.md)

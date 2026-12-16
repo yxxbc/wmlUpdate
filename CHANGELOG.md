@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Integration cookbook and host-focused examples: a Go host lifecycle pattern
+  with scheduling, consent, event bridging and deferred apply, plus a Python
+  loopback HTTP/SSE client and an examples index.
+
 ### Changed
 
 - Release and nightly workflows fail closed when signing configuration is

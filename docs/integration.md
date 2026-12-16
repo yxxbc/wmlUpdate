@@ -10,6 +10,10 @@ same result/error semantics.
 3. **Loopback HTTP API** — for desktop apps that want a long-lived updater
    process, job polling, cancellation and SSE.
 
+For host-side patterns around scheduling, consent, restart and failure handling,
+see the [integration cookbook](cookbook.md) and the runnable
+[examples](https://github.com/yxxbc/wmlUpdate/tree/main/examples).
+
 ## Go library
 
 Import the module and keep the integration to `New`, `Check` and `Apply`:
@@ -177,9 +181,11 @@ A helper result file is written at:
 with `{"ok":true}` or an error. On failure the plan is retained for diagnosis;
 the next update recovers any pending journal.
 
-### Language examples
+### Examples
 
-- [Python](https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/update.py)
+- [Go host pattern](https://github.com/yxxbc/wmlUpdate/blob/main/examples/go-host/main.go)
+- [Python HTTP/SSE client](https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/http_client.py)
+- [Python NDJSON](https://github.com/yxxbc/wmlUpdate/blob/main/examples/python/update.py)
 - [Node.js](https://github.com/yxxbc/wmlUpdate/blob/main/examples/node/update.js)
 - [Go sidecar](https://github.com/yxxbc/wmlUpdate/blob/main/examples/go-cli/main.go)
 - [C#](https://github.com/yxxbc/wmlUpdate/blob/main/examples/csharp/Update.cs)
