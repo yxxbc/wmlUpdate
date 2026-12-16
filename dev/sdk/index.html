@@ -1527,7 +1527,7 @@ callback; the terminal outcome is the return value.</p>
 recovery. That is internal bookkeeping, not a requirement on your application
 structure.</p>
 <p>For a one-time transition to another updater, the optional
-<a href="../migration/"><code>u.ExportHandoff(ctx, installedVersion)</code></a> (unreleased) returns a
+<a href="../migration/"><code>u.ExportHandoff(ctx, installedVersion)</code></a> (since v1.3.0) returns a
 portable inventory, not a checked update. Quiesce all writers first. It neither
 disables this updater nor authorizes another installer.</p>
 <h2 id="minimal-integration">Minimal integration<a class="headerlink" href="#minimal-integration" title="Permanent link">&para;</a></h2>

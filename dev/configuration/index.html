@@ -1919,7 +1919,7 @@ trickling metadata endpoint from pinning a check for the much longer
 <tr>
 <td><code>prerelease_filter</code></td>
 <td>no</td>
-<td>GitHub only (unreleased). <a href="../github-releases/#filter-prereleases-by-identifier-unreleased">Filter by exact identifiers</a>; set <code>only</code> to exclude finals.</td>
+<td>GitHub only (since v1.3.0). <a href="../github-releases/#filter-prereleases-by-identifier">Filter by exact identifiers</a>; set <code>only</code> to exclude finals.</td>
 </tr>
 </tbody>
 </table>
@@ -2343,7 +2343,7 @@ installs it itself.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"external"</span><span class="p">}</span>
 </code></pre></div>
 <p>After a successful custom install, call:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>wml-update<span class="w"> </span>mark<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.2.0<span class="w"> </span>--sha256<span class="w"> </span>&lt;artifact-sha256&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>wml-update<span class="w"> </span>mark<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.3.0<span class="w"> </span>--sha256<span class="w"> </span>&lt;artifact-sha256&gt;
 </code></pre></div>
 <p><code>update</code> with <code>external</code> returns status <code>downloaded</code>. <code>fetch</code> is the
 non-installing equivalent.</p>
