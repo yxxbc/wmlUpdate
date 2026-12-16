@@ -350,3 +350,51 @@ func TestRecoverInterruptedSwapKeepsUsableInstallation(t *testing.T) {
 		})
 	}
 }
+
+// Recovery itself may stop after restoring the backup and removing the stage,
+// but before the cleared journal reaches disk.
+func TestRecoverInterruptedRestore(t *testing.T) {
+	for _, strategy := range []string{"file", "directory"} {
+		t.Run(strategy, func(t *testing.T) {
+			root := t.TempDir()
+			target := filepath.Join(root, "app")
+			payload := target
+			if strategy == "directory" {
+				if err := os.Mkdir(target, 0700); err != nil {
+					t.Fatal(err)
+				}
+				payload = filepath.Join(target, "binary")
+			}
+			if err := os.WriteFile(payload, []byte("original"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			store, err := state.Open(filepath.Join(root, "state"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			st := &state.State{AppID: "test", InstalledVersion: "1.0.0", Pending: &state.Pending{
+				ID: "swap", Strategy: strategy, Target: target, Backup: filepath.Join(root, "backup"), Stage: filepath.Join(root, "stage"),
+				Phase: "backed_up", Previous: "1.0.0", Version: "2.0.0",
+			}}
+			if err := store.Save(st); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 2; i++ {
+				m := Manager{Store: store, Data: st}
+				if _, err := m.Recover(); err != nil {
+					t.Fatal(err)
+				}
+				st, err = store.Load("test")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if st.InstalledVersion != "1.0.0" || st.Pending != nil || st.LastUpdate != nil || len(st.Backups) != 0 {
+					t.Fatalf("unexpected restored state: %+v", st)
+				}
+				if got, err := os.ReadFile(payload); err != nil || string(got) != "original" {
+					t.Fatalf("payload: %q, %v", got, err)
+				}
+			}
+		})
+	}
+}

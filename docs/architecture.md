@@ -163,7 +163,9 @@ On failure, the backup is restored. On the next mutating command, recovery
 inspects the journal:
 
 - `prepared` with backup present and target missing: restore backup.
-- `backed_up` with target present and stage gone: the swap completed; finalize.
+- `backed_up` with both target and backup present and stage gone: finalize the swap.
+- `backed_up` with target present but backup and stage gone: recovery may have
+  already restored the old target. Keep the recorded version and clear the journal.
 - Otherwise: restore the backup and remove partial staged data.
 - Command installers are not recoverable; the journal is cleared with a warning
   telling the operator to verify the application manually.

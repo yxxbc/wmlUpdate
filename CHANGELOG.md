@@ -23,6 +23,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- File and directory recovery no longer records the new version when a second
+  interruption occurs after restoring the old installation and cleaning up the
+  stage but before clearing the journal.
+
 - Corrected the documented Go minimum to 1.26, matching `go.mod`, and updated
   the architecture, testing and release-signing documentation.
 

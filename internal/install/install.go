@@ -904,7 +904,9 @@ func (m *Manager) Recover() ([]string, error) {
 		targetExists := p.Target != "" && pathExists(p.Target)
 		stageExists := p.Stage != "" && pathExists(p.Stage)
 		switch {
-		case p.Phase == "committed" || (p.Phase == "backed_up" && targetExists && !stageExists):
+		// Restoring the old target consumes the backup. If recovery itself
+		// crashed after stage cleanup, only a completed swap still has both.
+		case p.Phase == "committed" || (p.Phase == "backed_up" && backupExists && targetExists && !stageExists):
 			m.Data.InstalledVersion = p.Version
 			m.Data.LastUpdate = &state.Record{
 				Version:         p.Version,
