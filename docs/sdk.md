@@ -247,5 +247,6 @@ own control.
 
 A Go library cannot be loaded directly by Python, Node.js or Java. Those
 applications use the same engine through the sidecar CLI's NDJSON protocol or
-the loopback HTTP API. See [integration](integration.md). This is an adapter, not
-a requirement for Go applications.
+the loopback HTTP API. See [integration](integration.md) and the
+[integration cookbook](cookbook.md) for host patterns and runnable examples.
+This is an adapter, not a requirement for Go applications.

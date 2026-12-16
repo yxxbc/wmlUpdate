@@ -253,10 +253,9 @@ wml-update --config updater.json serve --json
 ```
 
 which provides a token-authenticated loopback HTTP API with jobs and SSE. See
-[integration](docs/integration.md) and examples for
-[Python](examples/python), [Node.js](examples/node), [C#](examples/csharp),
-[shell](examples/shell), the [Go SDK example](examples/go) and the
-[Go CLI example](examples/go-cli).
+[integration](docs/integration.md), the [integration cookbook](docs/cookbook.md)
+and the [examples index](examples/README.md) for Python, Node.js, C#, shell, Go
+SDK and Go CLI examples, including the host lifecycle pattern and HTTP/SSE client.
 
 ## CLI commands
 
@@ -315,6 +314,7 @@ If WML Update saves you time, you can support development on
 - [Versioning and compatibility](docs/versioning.md)
 - [Manifest format](docs/manifest.md)
 - [Integration and sidecar protocol](docs/integration.md)
+- [Integration cookbook](docs/cookbook.md)
 - [Self-hosting updates](docs/self-hosting.md)
 - [Frequent releases](docs/frequent-releases.md)
 - [GitHub Releases](docs/github-releases.md)

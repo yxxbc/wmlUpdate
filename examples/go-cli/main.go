@@ -2,7 +2,7 @@
 //
 // Usage:
 //
-//	go run ./examples/go updater.json 1.4.2 [path/to/wml-update]
+//	go run ./examples/go-cli updater.json 1.4.2 [path/to/wml-update]
 package main
 
 import (
