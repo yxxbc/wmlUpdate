@@ -73,6 +73,7 @@ nav:
   - Go SDK: sdk.md
   - API reference: https://pkg.go.dev/github.com/yxxbc/wmlUpdate
   - Integration: integration.md
+  - Package managers: package-managers.md
   - Integration cookbook: cookbook.md
   - Testing: testing.md
   - Configuration: configuration.md

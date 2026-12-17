@@ -86,6 +86,9 @@ const (
 
 // InstallConfig controls how a verified artifact is applied.
 type InstallConfig struct {
+	// UpdatePolicy defaults to self. Manager names the owner in managed mode.
+	UpdatePolicy    string            `json:"update_policy,omitempty"`
+	Manager         string            `json:"manager,omitempty"`
 	Type            string            `json:"type"`
 	Path            string            `json:"path,omitempty"`
 	Paths           map[string]string `json:"paths,omitempty"`
@@ -183,6 +186,8 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 			AssetMirrors:      cloneSlice(c.Source.AssetMirrors),
 		},
 		Install: config.InstallConfig{
+			UpdatePolicy:    c.Install.UpdatePolicy,
+			Manager:         c.Install.Manager,
 			Type:            c.Install.Type,
 			Path:            c.Install.Path,
 			Paths:           cloneMap(c.Install.Paths),

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in package ownership policies and a Go manager detector to prevent
+  built-in upgrades from overwriting package-managed installations (#20).
+
 ## [1.3.0] - 2026-12-16
 
 ### Added

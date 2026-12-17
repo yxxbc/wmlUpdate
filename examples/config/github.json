@@ -20,6 +20,7 @@
     {"os": "linux", "arch": "arm64", "match": "myapp-{version}-linux-arm64.tar.gz", "format": "tar.gz"}
   ],
   "install": {
+    "update_policy": "auto",
     "type": "directory",
     "paths": {
       "darwin": "/Applications/MyApp.app",

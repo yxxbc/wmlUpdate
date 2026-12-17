@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -341,6 +342,64 @@ func TestSDKGitHubPrereleaseFilter(t *testing.T) {
 			}
 			if err != nil || got.Version != tc.want {
 				t.Fatalf("want %s, got %+v, %v", tc.want, got, err)
+			}
+		})
+	}
+}
+
+func TestUpdateOwnership(t *testing.T) {
+	for _, tc := range []struct{ policy, name, code string }{
+		{"managed", "apt", "package_managed"}, {"auto", "custom", "package_managed"},
+		{"auto", "error", "manager_detection"}, {"auto", "", ""}, {"self", "ignored", ""},
+		{"disabled", "", "updates_disabled"}, {"typo", "", "config"},
+	} {
+		t.Run(tc.policy+tc.name, func(t *testing.T) {
+			root, target, srv, _ := sdkFixture(t)
+			cfg := &Config{AppID: "com.example.sdk", Channel: "stable", StateDir: filepath.Join(root, "state"),
+				Source:     SourceConfig{Type: SourceStatic, ManifestURL: srv.URL + "/manifest.json"},
+				AssetRules: []AssetRule{{OS: platform.Current().OS, Arch: platform.Current().Arch, Match: "app.zip", Format: "zip"}},
+				Install:    InstallConfig{Type: InstallDirectory, Path: target, UpdatePolicy: tc.policy, Manager: "apt"}}
+			u, err := New(Options{Config: cfg, CurrentVersion: "1.0.0", DetectManager: func(ctx context.Context, path string) (string, error) {
+				if tc.policy != "auto" || path != target {
+					t.Fatalf("unexpected detection: %s", path)
+				}
+				if tc.name == "error" {
+					return "", errors.New("unknown ownership")
+				}
+				return tc.name, nil
+			}})
+			if tc.code == "config" {
+				if Code(err) != "config" {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer u.Close()
+			ctx := context.Background()
+			if tc.policy == "disabled" {
+				srv.Close()
+			}
+			update, err := u.Check(ctx)
+			if tc.policy != "disabled" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tc.code != "" {
+					srv.Close()
+				}
+				_, err = u.Apply(ctx, update, ApplyOptions{})
+			}
+			if Code(err) != tc.code {
+				t.Fatalf("want %s; got %v", tc.code, err)
+			}
+			if tc.code == "package_managed" {
+				var managed *ManagedError
+				if !errors.As(err, &managed) || managed.Manager != tc.name {
+					t.Fatalf("owner: %v", err)
+				}
 			}
 		})
 	}

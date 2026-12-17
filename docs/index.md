@@ -25,6 +25,11 @@ if update.Available {
 }
 ```
 
+## Shipping through a package manager?
+
+Use `managed` for packaged builds, or `auto` for mixed distribution.
+[Check package manager compatibility :material-arrow-right:](package-managers.md)
+
 ## Why WML Update
 
 <div class="grid cards" markdown>

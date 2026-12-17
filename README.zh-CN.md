@@ -298,6 +298,7 @@ wml-update --config updater.json serve --json
 
 **Online documentation: <https://wml.yxxbc.bid/>**
 
+- [包管理器支持列表与检测方式（开发版）](https://wml.yxxbc.bid/dev/package-managers/)
 - [Go SDK 指南](https://wml.yxxbc.bid/latest/sdk/)
 - [Go API 参考](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [架构](docs/architecture.md)

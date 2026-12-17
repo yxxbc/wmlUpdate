@@ -198,6 +198,16 @@ listed PIDs, applies the journaled transaction and optionally relaunches via
 
 ### External installation
 
+For package-owned targets, use the [ownership policy](configuration.md#package-ownership-unreleased)
+instead of relying on external installation to suppress downloads.
+With `InstallConfig.UpdatePolicy` set to `"auto"`, set `Options.DetectManager` to a
+function taking `(context.Context, string)` and returning `(string, error)`.
+The path is the configured platform target (empty if absent). Return the
+manager name to block, an empty name to continue path detection, or an error
+to stop with `manager_detection`. The callback may run concurrently.
+Use `var owner *wmlupdate.ManagedError` and `errors.As(err, &owner)` to read
+`owner.Manager` on a blocked apply.
+
 With `InstallExternal`, `Apply` downloads and verifies the artifact and returns
 `ArtifactPath`; your application installs it. This keeps custom native
 installers, package managers or platform-specific logic outside the library.

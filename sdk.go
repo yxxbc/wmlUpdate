@@ -33,6 +33,9 @@ import (
 
 // Options configures an Updater.
 type Options struct {
+	// DetectManager runs in auto mode before mutations. Return an empty name
+	// to continue built-in detection. Errors prevent the operation.
+	DetectManager func(ctx context.Context, target string) (string, error)
 	// ConfigPath loads a complete updater.json configuration, including
 	// environment references and $schema support.
 	ConfigPath string
@@ -105,6 +108,7 @@ func New(opts Options) (*Updater, error) {
 	if err != nil {
 		return nil, wrapError(engine.CodeOf(err), err)
 	}
+	eng.DetectManager = opts.DetectManager
 	u := &Updater{engine: eng, current: opts.CurrentVersion}
 	if opts.CoalesceChecks {
 		u.checks = &checkflight.Group[*engine.Check]{}
@@ -246,6 +250,9 @@ func (u *Updater) Apply(ctx context.Context, update *Update, opts ApplyOptions) 
 
 // ErrNoUpdate is returned when Apply is called without an available update.
 var ErrNoUpdate = errors.New("no update available")
+
+// ManagedError identifies the installation owner; use errors.As.
+type ManagedError = engine.ManagedError
 
 // Error is a stable, machine-readable SDK error.
 type Error struct {

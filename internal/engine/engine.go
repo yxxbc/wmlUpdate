@@ -119,13 +119,14 @@ type FetchOptions struct {
 
 // Engine wires a configuration to sources, state and an event sink.
 type Engine struct {
-	cfg      *config.Config
-	platform platform.Platform
-	sink     event.Sink
-	store    *state.Store
-	provider source.Provider
-	client   *http.Client
-	lockWait time.Duration
+	DetectManager func(context.Context, string) (string, error)
+	cfg           *config.Config
+	platform      platform.Platform
+	sink          event.Sink
+	store         *state.Store
+	provider      source.Provider
+	client        *http.Client
+	lockWait      time.Duration
 }
 
 // New constructs an engine.
@@ -188,6 +189,9 @@ func (e *Engine) Check(ctx context.Context, currentVersion string) (*Result, err
 // CheckDetailed resolves the current version, fetches the latest release and
 // selects a platform asset.
 func (e *Engine) CheckDetailed(ctx context.Context, currentVersion string) (*Check, error) {
+	if err := e.authorize(ctx, false); err != nil {
+		return nil, err
+	}
 	st, err := e.store.Load(e.cfg.AppID)
 	if err != nil {
 		return nil, wrap("state", err)
@@ -359,6 +363,9 @@ func (e *Engine) checkedAsset(rel *release.Release) (release.Asset, error) {
 
 // Update checks, downloads, verifies and installs the latest release.
 func (e *Engine) Update(ctx context.Context, opts UpdateOptions) (*Result, error) {
+	if err := e.authorize(ctx, true); err != nil {
+		return nil, err
+	}
 	if opts.Defer && e.cfg.Install.Type == "external" {
 		return nil, fail("config", "--defer cannot be used with install.type external")
 	}
@@ -398,6 +405,9 @@ func (e *Engine) Update(ctx context.Context, opts UpdateOptions) (*Result, error
 // not re-fetch metadata: the source release and selected asset are retained in
 // the Check value and the artifact is still downloaded and verified.
 func (e *Engine) ApplyChecked(ctx context.Context, chk *Check, opts UpdateOptions) (*Result, error) {
+	if err := e.authorize(ctx, true); err != nil {
+		return nil, err
+	}
 	if chk == nil || chk.Result == nil || chk.Release == nil {
 		return nil, fail("no_update", "no checked update was supplied")
 	}
@@ -488,6 +498,9 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 
 // Fetch downloads and verifies an artifact without installing it.
 func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) {
+	if err := e.authorize(ctx, false); err != nil {
+		return nil, err
+	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
 		return nil, err
@@ -536,6 +549,9 @@ func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) 
 
 // Rollback restores the latest retained backup.
 func (e *Engine) Rollback(ctx context.Context) (*Result, error) {
+	if err := e.authorize(ctx, true); err != nil {
+		return nil, err
+	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
 		return nil, err
@@ -563,6 +579,9 @@ func (e *Engine) Rollback(ctx context.Context) (*Result, error) {
 
 // MarkInstalled records a version installed outside the built-in installer.
 func (e *Engine) MarkInstalled(ctx context.Context, versionString, digest string) (*Result, error) {
+	if err := e.authorize(ctx, true); err != nil {
+		return nil, err
+	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
 		return nil, err

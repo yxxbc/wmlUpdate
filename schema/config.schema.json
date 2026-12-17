@@ -95,6 +95,12 @@
           },
           "description": "Keys are OS names (windows, darwin, linux) or os-arch pairs."
         },
+        "update_policy": {
+          "type": "string",
+          "enum": ["self", "auto", "managed", "disabled"],
+          "default": "self"
+        },
+        "manager": { "type": "string" },
         "strip_components": {
           "type": "integer",
           "minimum": 0,

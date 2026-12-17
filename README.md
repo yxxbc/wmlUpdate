@@ -323,6 +323,7 @@ If WML Update saves you time, you can support development on
 
 **Online documentation: <https://wml.yxxbc.bid/>**
 
+- [Package manager support matrix (dev)](https://wml.yxxbc.bid/dev/package-managers/)
 - [Go SDK guide](https://wml.yxxbc.bid/latest/sdk/)
 - [Go API reference](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
 - [Architecture](docs/architecture.md)

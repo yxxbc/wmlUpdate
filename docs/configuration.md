@@ -323,6 +323,25 @@ Supported formats: `zip`, `tar.gz`, `tar`, `gz`, `raw`, `bin`, `exe`, `msi`,
 
 ## `install`
 
+### Package ownership (unreleased)
+
+Set `install.update_policy` independently of the install type:
+
+- `self` (default): keep existing behavior.
+- `managed`: allow check and explicit fetch, but reject update, apply (including
+  external and deferred), rollback and mark-installed with `package_managed`.
+  Set `install.manager` to a display name such as `apt`. It is never executed.
+- `auto`: apply the same restrictions when the SDK detector, local layout or
+  native Linux ownership queries indicate a manager. Unknown paths allow
+  self-update. See [package managers](package-managers.md) for exact rules,
+  subprocesses and limitations. Prefer `managed` in distribution packages.
+- `disabled`: also block check and fetch with `updates_disabled`. Status remains
+  available. Policy changes do not cancel previously scheduled helpers.
+
+For example, a distribution can ship
+`"install": {"type":"file","path":"/usr/bin/myapp","update_policy":"managed","manager":"apt"}`.
+The host decides how to present instructions; no upgrade command is launched.
+
 ### `directory`
 
 Replaces an entire application directory with the contents of a verified

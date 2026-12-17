@@ -94,6 +94,9 @@ type AssetRule struct {
 
 // InstallConfig controls how a verified artifact is installed.
 type InstallConfig struct {
+	// UpdatePolicy defaults to self. Manager names the owner in managed mode.
+	UpdatePolicy    string            `json:"update_policy,omitempty"`
+	Manager         string            `json:"manager,omitempty"`
 	Type            string            `json:"type"` // directory | file | command | external
 	Path            string            `json:"path,omitempty"`
 	Paths           map[string]string `json:"paths,omitempty"`
@@ -554,6 +557,11 @@ func (c *Config) finalizeInstall() error {
 			env[k] = ev
 		}
 		c.Install.Env = env
+	}
+	switch c.Install.UpdatePolicy {
+	case "", "self", "auto", "managed", "disabled":
+	default:
+		return fmt.Errorf("invalid install.update_policy %q", c.Install.UpdatePolicy)
 	}
 	switch c.Install.Type {
 	case "directory":
