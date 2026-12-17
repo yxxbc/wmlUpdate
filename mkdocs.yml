@@ -6,6 +6,15 @@ repo_name: yxxbc/wmlUpdate
 edit_uri: edit/main/docs/
 docs_dir: docs
 site_dir: site
+# Contributor material stays in the repository, outside the manual and its search index.
+exclude_docs: |
+  /PROJECT.md
+  /adr/
+  /architecture.md
+  /testing.md
+  /versioning.md
+  /roadmap.md
+  /release-signing.md
 
 theme:
   name: material
@@ -31,14 +40,12 @@ theme:
         icon: material/weather-night
         name: Switch to dark mode
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
-    - content.action.edit
     - announce.dismiss
 
 plugins:
@@ -74,42 +81,28 @@ extra_css:
   - stylesheets/extra.css
 
 nav:
-  - Home: index.md
+  - User manual: index.md
   - Get started:
       - Go SDK: sdk.md
       - Other languages: integration.md
       - Integration cookbook: cookbook.md
-      - Testing: testing.md
   - Package managers: package-managers.md
   - Reference:
       - Configuration: configuration.md
       - Go API ↗: https://pkg.go.dev/github.com/yxxbc/wmlUpdate
-      - Versioning: versioning.md
       - Troubleshooting: troubleshooting.md
   - Publishing:
       - GitHub Releases: github-releases.md
       - Self-hosting: self-hosting.md
       - Manifests: manifest.md
-      - Release signing: release-signing.md
       - Frequent releases: frequent-releases.md
       - Optional delta updates: delta.md
   - Security: security.md
-  - Architecture:
-      - Overview: architecture.md
-      - Decisions: adr/index.md
-      - 0001 Go static binary: adr/0001-go-static-binary.md
-      - 0002 Subprocess and HTTP: adr/0002-subprocess-json-and-http.md
-      - 0003 Transactional install: adr/0003-transactional-install.md
-      - 0004 Supply-chain verification: adr/0004-supply-chain-verification.md
-      - 0005 SDK-first API: adr/0005-sdk-first-public-api.md
-      - 0006 Source chains: adr/0006-source-chains.md
-      - 0007 Optional signed deltas: adr/0007-optional-signed-deltas.md
   - 中文指南:
       - 首页: zh/index.md
       - 快速接入: zh/start.md
       - 包管理器: zh/package-managers.md
       - 迁移指南: migration.md
-      - 工程路线图: roadmap.md
 
 extra:
   version:

@@ -296,25 +296,15 @@ wml-update --config updater.json serve --json
 
 ## 文档
 
-**Online documentation: <https://wml.yxxbc.bid/>**
+[官网](https://wml.yxxbc.bid/) · [稳定版手册](https://wml.yxxbc.bid/latest/zh/) · [开发版手册](https://wml.yxxbc.bid/dev/zh/)
 
-- [包管理器支持列表与检测方式（开发版）](https://wml.yxxbc.bid/dev/package-managers/)
-- [Go SDK 指南](https://wml.yxxbc.bid/latest/sdk/)
-- [Go API 参考](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
-- [架构](docs/architecture.md)
-- [配置参考](docs/configuration.md)
-- [工程路线图](docs/roadmap.md) · [GitHub 预发布筛选](docs/github-releases.md#filter-prereleases-by-identifier)
-- [版本与兼容性](docs/versioning.md)
-- [清单格式](docs/manifest.md)
-- [集成与 sidecar 协议](docs/integration.md)
-- [接入 cookbook](docs/cookbook.md)
-- [自托管更新](docs/self-hosting.md)
-- [频繁发版指南](docs/frequent-releases.md)
-- [GitHub Releases](docs/github-releases.md)
-- [安全模型](docs/security.md)
-- [测试指南](docs/testing.md)
-- [故障排查](docs/troubleshooting.md)
-- [架构决策记录](docs/adr)
+- [快速接入](https://wml.yxxbc.bid/latest/zh/start/) · [Go API](https://pkg.go.dev/github.com/yxxbc/wmlUpdate) · [其他语言](https://wml.yxxbc.bid/latest/integration/)
+- [配置参考](https://wml.yxxbc.bid/latest/configuration/) · [GitHub Releases](https://wml.yxxbc.bid/latest/github-releases/) · [自托管更新](https://wml.yxxbc.bid/latest/self-hosting/)
+- [包管理器支持列表与检测方式（开发版）](https://wml.yxxbc.bid/dev/zh/package-managers/)
+
+### 项目工程文档
+
+[贡献者索引](docs/PROJECT.md) · [架构](docs/architecture.md) · [测试矩阵](docs/testing.md) · [工程路线图](docs/roadmap.md)
 
 ## 开发
 

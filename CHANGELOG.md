@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Standalone website at the domain root and a task-oriented user manual
+  separate from repository engineering notes.
+
 - Redesigned documentation with tabbed examples, Chinese onboarding and a
   searchable package manager matrix in English and Chinese.
 

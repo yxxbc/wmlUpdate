@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 440" fill="none">
+<defs>
+ <pattern id="grid" width="42" height="24" patternUnits="userSpaceOnUse">
+  <path d="M0 0 42 24M0 24 42 0" stroke="#335374" stroke-width=".65"/>
+  <circle cx="21" cy="12" r="1.2" fill="#527a97"/>
+ </pattern>
+ <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="edge"><ellipse cx="270" cy="220" rx="275" ry="220" fill="url(#fade)"/></mask>
+ <linearGradient id="cap" x2="1" y2="1"><stop stop-color="#c3fff4"/><stop offset="1" stop-color="#45e9ce"/></linearGradient>
+ <linearGradient id="side" x2=".25" y2="1"><stop stop-color="#31cbbb"/><stop offset="1" stop-color="#137985"/></linearGradient>
+ <linearGradient id="base" x2="1" y2="1"><stop stop-color="#162843"/><stop offset="1" stop-color="#154c64"/></linearGradient>
+ <g id="layer" stroke-linejoin="round">
+  <path d="M103 267v16l167 94 167-94v-16" fill="#132f47" stroke="#4d8ba5"/>
+  <path d="m103 267 167-94 167 94-167 94Z" fill="url(#base)" stroke="#65c3df"/>
+  <path d="m119 267 151-84 151 84-151 84Z" stroke="#5fb0c4" stroke-dasharray="4 4"/>
+  <path d="M270 361v15" stroke="#60a8b9"/>
+  <path d="m126 288 25 14" stroke="#60ffda" stroke-width="3" stroke-linecap="round"/>
+ </g>
+</defs>
+<rect width="540" height="440" fill="url(#grid)" mask="url(#edge)"/>
+<use href="#layer" y="42" opacity=".56"/>
+<use href="#layer"/>
+<path d="M151 121v146m238-146v146M270 186v144" stroke="#84f7e1" stroke-dasharray="3 6"/>
+<g stroke-linejoin="round">
+ <path d="M151 121v114l119 67 119-67V121" fill="url(#side)" stroke="#64f1d6"/>
+ <path d="M151 121v114l119 67V188Z" fill="#22bda7" stroke="#84f3dd"/>
+ <path d="m151 121 119-67 119 67-119 67Z" fill="url(#cap)" stroke="#c3fff4"/>
+ <path d="m195 96 119 67 31-17-119-67Z" fill="#18aa9c"/>
+ <path d="m314 163 31-17v37l-15 1-16 16Z" fill="#11606c"/>
+</g>
+<path d="m183 179 16 23-16 6m24 14 24 13" stroke="#092836" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 96h55l45 25M393 221l42-25h57M104 317l-28 16H37" stroke="#6b99b4"/>
+<g fill="#9efbe5"><circle cx="180" cy="121" r="3"/><circle cx="393" cy="221" r="3"/><circle cx="104" cy="317" r="3"/></g>
+<g fill="#aed3ed" font-size="13" font-family="monospace"><text x="80" y="87">Check</text><text x="435" y="187">Verify</text><text x="37" y="325">Apply</text></g>
+<circle cx="361" cy="270" r="35" fill="#0d2435" stroke="#7afbe0" stroke-width="2"/>
+<path d="m345 271 11 11 21-24" stroke="#66efcb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

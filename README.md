@@ -321,25 +321,15 @@ If WML Update saves you time, you can support development on
 
 ## Documentation
 
-**Online documentation: <https://wml.yxxbc.bid/>**
+[Website](https://wml.yxxbc.bid/) · [Stable manual](https://wml.yxxbc.bid/latest/) · [Development manual](https://wml.yxxbc.bid/dev/)
 
+- [Go SDK](https://wml.yxxbc.bid/latest/sdk/) · [Go API](https://pkg.go.dev/github.com/yxxbc/wmlUpdate) · [Other languages](https://wml.yxxbc.bid/latest/integration/)
+- [Configuration](https://wml.yxxbc.bid/latest/configuration/) · [GitHub Releases](https://wml.yxxbc.bid/latest/github-releases/) · [Self-hosting](https://wml.yxxbc.bid/latest/self-hosting/)
 - [Package manager support matrix (dev)](https://wml.yxxbc.bid/dev/package-managers/)
-- [Go SDK guide](https://wml.yxxbc.bid/latest/sdk/)
-- [Go API reference](https://pkg.go.dev/github.com/yxxbc/wmlUpdate)
-- [Architecture](docs/architecture.md)
-- [Configuration reference](docs/configuration.md)
-- [Engineering roadmap (中文)](docs/roadmap.md) · [GitHub prerelease filters](docs/github-releases.md#filter-prereleases-by-identifier)
-- [Versioning and compatibility](docs/versioning.md)
-- [Manifest format](docs/manifest.md)
-- [Integration and sidecar protocol](docs/integration.md)
-- [Integration cookbook](docs/cookbook.md)
-- [Self-hosting updates](docs/self-hosting.md)
-- [Frequent releases](docs/frequent-releases.md)
-- [GitHub Releases](docs/github-releases.md)
-- [Security model](docs/security.md)
-- [Testing](docs/testing.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Architecture decision records](docs/adr)
+
+### Project documentation
+
+[Contributor index](docs/PROJECT.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Roadmap](docs/roadmap.md)
 
 ## Development
 

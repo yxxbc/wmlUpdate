@@ -64,7 +64,41 @@ The publish workflow signs `checksums.txt`, verifies the signature and all
 published assets, and runs a clean consumer `go get` build before marking the
 release public. Never put the private key in the repository or an artifact.
 
+## This project's own nightly channel
+
+The repository includes `.github/workflows/nightly.yml`. On its daily schedule
+(or a manual `workflow_dispatch`) it:
+
+1. verifies formatting, `go vet`, tests, the race detector, the playground and a
+   GoReleaser snapshot build;
+2. derives the next minor from the newest reachable stable tag, e.g. stable
+   `v1.3.0` becomes base `v1.4.0`; a manual base must be at or above the latest
+   stable tag;
+3. tags the tested `main` commit as
+   `vX.Y.0-nightly.YYYYMMDD.<run-number>.<attempt>`;
+4. builds through the shared publish workflow as a GitHub prerelease draft,
+   signs `checksums.txt` (failing closed when signing is not configured),
+   verifies the published signature and assets, and only then makes the
+   prerelease public.
+
+Nightly tags are valid SemVer prereleases. Stable clients ignore them; a nightly
+client opts in explicitly. Neither the Nightly nor the Release workflow deploys
+docs for nightly tags; `latest` remains the newest stable release.
+
+The workflow does not create a new stable release or move `latest`. Stable
+releases stay deliberate, annotated tags.
+
 ## Documentation deployment
+
+The public homepage lives in `website/`. The manual uses the user-facing
+pages in `docs/`. Keep repository-only material (testing, architecture, ADRs,
+roadmap, release operations) in `exclude_docs` in `mkdocs.yml`, not just out
+of the navigation: excluded documents must also stay out of search.
+
+`scripts/assemble-site.py` assembles the Cloudflare output after mike runs.
+It replaces the root redirect with the independent homepage, using the stable
+version from `versions.json`. The numbered archives are not modified.
+
 
 Documentation is built with MkDocs Material and `mike` and versioned in the
 `gh-pages` branch. The Docs and Release workflows then deploy the `gh-pages`

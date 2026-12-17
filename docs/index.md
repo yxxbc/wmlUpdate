@@ -1,128 +1,36 @@
----
-hide:
-  - navigation
-  - toc
-  - footer
-  - edit
-  - view
-title: Home
----
+# WML Update manual
 
-<div class="launch" markdown>
-<div class="pitch" markdown>
+Add updates to a desktop app or command-line tool. The library handles release selection, verification and installation. Your application owns the schedule, consent and restart.
 
-# Ship updates on your terms.
-
-WML Update checks, verifies and installs releases. You decide when to update, what to show and when to restart.
-
-[Get started :material-arrow-right:](sdk.md){ .md-button .md-button--primary }
-[Other languages](integration.md){ .md-button }
-
-:material-microsoft-windows: Windows &emsp; :material-apple: macOS &emsp; :material-linux: Linux
-
-</div>
-<div class="console" markdown>
+## 1. Connect your application
 
 === "Go SDK"
 
-    ```go
-    u, err := wmlupdate.New(wmlupdate.Options{
-        ConfigPath: "updater.json",
-        CurrentVersion: appVersion,
-    })
-    if err != nil { return err }
-    defer u.Close()
+    Install the module, then follow the [Go SDK guide](sdk.md) to create an updater, check a release and apply its snapshot.
 
-    update, err := u.Check(ctx)
-    if err != nil || !update.Available {
-        return err
-    }
-    opts := wmlupdate.ApplyOptions{}
-    _, err = u.Apply(ctx, update, opts)
-    return err
+    ```sh
+    go get github.com/yxxbc/wmlUpdate@v1.3.0
     ```
 
-=== "CLI"
+=== "CLI and other languages"
 
-    ```bash
+    [Download the CLI](https://github.com/yxxbc/wmlUpdate/releases) and use [JSON events or the local HTTP API](integration.md). After configuring the source, check without installing:
+
+    ```sh
     wml-update --config updater.json --json check
-
-    wml-update --config updater.json --json update
     ```
 
-=== "updater.json"
+## 2. Configure the update source
 
-    ```json
-    {
-      "schema_version": 1,
-      "app_id": "com.example.myapp",
-      "current_version": "1.0.0",
-      "source": {
-        "type": "static",
-        "manifest_url": "https://example.org/manifest.json"
-      },
-      "install": {
-        "type": "directory",
-        "path": "/opt/myapp"
-      }
-    }
-    ```
+Choose [GitHub Releases](github-releases.md) or a [self-hosted manifest](self-hosting.md). Set the application ID, version, source and installation target in [updater.json](configuration.md#minimal-example).
 
-</div>
-</div>
+## 3. Test an update
 
-<div class="install-line" markdown>
+Check with a build older than your release. Verify the selected version and artifact, then apply to a disposable install directory. Use the [integration cookbook](cookbook.md) for user consent, shutdown and restart.
 
-```bash
-go get github.com/yxxbc/wmlUpdate@v1.3.0
-```
+## Common tasks
 
-</div>
-
-<div class="route" markdown>
-
-- :material-radar: **Check a release**
-
-    Select a version and artifact from [GitHub Releases](github-releases.md) or a [static feed](self-hosting.md).
-
-- :material-shield-check-outline: **Verify the bytes**
-
-    Match the checked SHA-256 and [verify signatures](release-signing.md) before installing.
-
-- :material-layers-triple-outline: **Apply safely**
-
-    Stage file or directory swaps with [backups and recovery](architecture.md). Defer installation until exit on Windows.
-
-</div>
-
-<div class="ownership-link" markdown>
-
-## Distributed by a package manager?
-
-See which installations WML Update recognizes and how to leave updates to the package owner.
-
-[Package manager compatibility :material-arrow-right:](package-managers.md)
-
-</div>
-
-## Release tooling
-
-```bash
-wml-update keygen --out-dir keys
-wml-update publish --spec publish.json --out public/stable --key keys/signing-key.pem
-```
-
-Produces `manifest.json`, its Ed25519 signature, `checksums.txt` and a detached
-checksum signature. See [self-hosting](self-hosting.md) and
-[GitHub Releases](github-releases.md).
-
-## Powered by WML Update
-
-[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
-
-If your project uses WML Update, copy this Markdown into your README.
-The badge is optional and its URL does not change with releases.
-
-```markdown
-[![Powered by WML Update](https://wml.yxxbc.bid/badge/powered-by.svg)](https://wml.yxxbc.bid/)
-```
+- [Publish frequent updates](frequent-releases.md)
+- [Understand verification and rollback safeguards](security.md)
+- [Diagnose a failed update](troubleshooting.md)
+- [Check package manager compatibility](package-managers.md)

@@ -8,30 +8,6 @@ static metadata with hashes and optional signatures.
 This model follows the approach used by fast-moving desktop apps: a dedicated
 feed, immutable version numbers, background staging, and a deliberate restart.
 
-## This project's own nightly channel
-
-The repository includes `.github/workflows/nightly.yml`. On its daily schedule
-(or a manual `workflow_dispatch`) it:
-
-1. verifies formatting, `go vet`, tests, the race detector, the playground and a
-   GoReleaser snapshot build;
-2. derives the next minor from the newest reachable stable tag, e.g. stable
-   `v1.3.0` becomes base `v1.4.0`; a manual base must be at or above the latest
-   stable tag;
-3. tags the tested `main` commit as
-   `vX.Y.0-nightly.YYYYMMDD.<run-number>.<attempt>`;
-4. builds through the shared publish workflow as a GitHub prerelease draft,
-   signs `checksums.txt` (failing closed when signing is not configured),
-   verifies the published signature and assets, and only then makes the
-   prerelease public.
-
-Nightly tags are valid SemVer prereleases. Stable clients ignore them; a nightly
-client opts in explicitly. Neither the Nightly nor the Release workflow deploys
-docs for nightly tags; `latest` remains the newest stable release.
-
-The workflow does not create a new stable release or move `latest`. Stable
-releases stay deliberate, annotated tags.
-
 ## Publish a dedicated feed, not a GitHub API call per check
 
 Use a static manifest (or a small dynamic endpoint serving the same shape) for

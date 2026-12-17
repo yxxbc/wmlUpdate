@@ -5,7 +5,7 @@
   const root = document.querySelector(".md-header .md-logo")?.href
   if (!root) return
   const path = location.pathname.slice(new URL(root).pathname.length)
-  const zh = path.startsWith("zh/") || ["migration/", "roadmap/"].includes(path)
+  const zh = path.startsWith("zh/") || path === "migration/"
   if (zh) article.lang = "zh-CN"
   const pairs = {"":"zh/", "sdk/":"zh/start/", "package-managers/":"zh/package-managers/"}
   const english = Object.keys(pairs).find(key => pairs[key] === path)
@@ -14,7 +14,11 @@
   lang.hreflang = zh ? "en" : "zh-CN"
   lang.className = "language-link"
   lang.textContent = zh ? "English" : "中文"
-  document.querySelector(".md-header__title")?.after(lang)
+  const site = document.createElement("a")
+  site.href = zh ? "/" : "/?lang=en"
+  site.className = "site-link"
+  site.textContent = zh ? "官网" : "Website"
+  document.querySelector(".md-header__title")?.after(site, lang)
 
   const sections = [...article.querySelectorAll("h2")].filter(h =>
     ["linux", "macos", "windows", "developer-tools"].includes(h.id)
