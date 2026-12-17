@@ -1394,7 +1394,7 @@ Checks do not identify the manager; ownership is evaluated before applying.</p>
 </table>
 <p>Only native Linux auto detection starts these read-only queries, in table order,
 after local hints. No shell, user PATH lookup or remote index is used. The
-combined query budget is three seconds. Exit 0 with output indicates ownership;
+combined query budget is 15 seconds (or an earlier caller deadline). Exit 0 with output indicates ownership;
 missing tools, exit 1 or empty successful output count as no match. Other
 execution errors and timeouts block the operation. Paths containing glob
 characters are skipped. Sandboxed paths such as Flatpak's <code>/app</code> need explicit
