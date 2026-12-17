@@ -41,7 +41,12 @@ final class MockServer {
     private var running = true
 
     init(sha: String) throws {
-        let sock = socket(AF_INET, SOCK_STREAM, 0)
+        #if canImport(Darwin)
+        let streamType: Int32 = SOCK_STREAM
+        #else
+        let streamType = Int32(SOCK_STREAM.rawValue)
+        #endif
+        let sock = socket(AF_INET, streamType, 0)
         guard sock >= 0 else {
             throw NSError(domain: "MockServer", code: 1)
         }
