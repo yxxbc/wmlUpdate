@@ -4,7 +4,7 @@ WML Update follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## Current status
 
-- **`v1.3.0`** is the current stable release. `v1.2.0`, `v1.1.0` and `v1.0.0` remain
+- **`v1.4.0`** is the current stable release. `v1.3.0`, `v1.2.0`, `v1.1.0` and `v1.0.0` remain
   available as historical releases; they freeze the public Go API and package
   import path.
 - `v0.1.0` was the initial public preview. It remains permanently available for
@@ -105,6 +105,12 @@ Go guarantees:
 - the module path, import path and package name are stable for the `v1` line;
 - pre-built CLI archives are provided for Windows, macOS and Linux (`amd64`,
   `arm64`).
+
+## Package ownership (since v1.4.0)
+
+The Go detector and `install.update_policy` / `install.manager` are additive.
+Omitting the policy preserves self-update behavior. Upgrade older clients before
+relying on the policy to prevent built-in installation.
 
 ## Portable handoff (since v1.3.0)
 

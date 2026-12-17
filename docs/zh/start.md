@@ -5,7 +5,7 @@ Go 程序优先使用 SDK。其他语言可调用 [CLI](#cli)，也可以通过�
 ## 安装 SDK
 
 ```sh
-go get github.com/yxxbc/wmlUpdate@v1.3.0
+go get github.com/yxxbc/wmlUpdate@v1.4.0
 ```
 
 ## 准备 updater.json

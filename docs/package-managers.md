@@ -1,6 +1,6 @@
 # Package manager compatibility
 
-**Development version · not in v1.3.0.** Choose who updates each installation.
+**Since v1.4.0.** Choose who updates each installation.
 WML Update can step aside for **any** package manager, including a private one.
 It does not install packages, run upgrade commands or request elevation.
 

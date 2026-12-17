@@ -90,7 +90,7 @@ result, err := u.Apply(ctx, update, wmlupdate.ApplyOptions{})
 ## 安装
 
 ```bash
-go get github.com/yxxbc/wmlUpdate
+go get github.com/yxxbc/wmlUpdate@v1.4.0
 ```
 
 ```go
@@ -300,7 +300,7 @@ wml-update --config updater.json serve --json
 
 - [快速接入](https://wml.yxxbc.bid/latest/zh/start/) · [Go API](https://pkg.go.dev/github.com/yxxbc/wmlUpdate) · [其他语言](https://wml.yxxbc.bid/latest/integration/)
 - [配置参考](https://wml.yxxbc.bid/latest/configuration/) · [GitHub Releases](https://wml.yxxbc.bid/latest/github-releases/) · [自托管更新](https://wml.yxxbc.bid/latest/self-hosting/)
-- [包管理器支持列表与检测方式（开发版）](https://wml.yxxbc.bid/dev/zh/package-managers/)
+- [包管理器支持列表与检测方式（v1.4.0）](https://wml.yxxbc.bid/latest/zh/package-managers/)
 
 ### 项目工程文档
 

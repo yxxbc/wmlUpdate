@@ -198,7 +198,7 @@ listed PIDs, applies the journaled transaction and optionally relaunches via
 
 ### External installation
 
-For package-owned targets, use the [ownership policy](configuration.md#package-ownership-unreleased)
+For package-owned targets, use the [ownership policy](configuration.md#package-ownership)
 instead of relying on external installation to suppress downloads.
 With `InstallConfig.UpdatePolicy` set to `"auto"`, set `Options.DetectManager` to a
 function taking `(context.Context, string)` and returning `(string, error)`.

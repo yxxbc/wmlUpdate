@@ -9,7 +9,7 @@ Add updates to a desktop app or command-line tool. The library handles release s
     Install the module, then follow the [Go SDK guide](sdk.md) to create an updater, check a release and apply its snapshot.
 
     ```sh
-    go get github.com/yxxbc/wmlUpdate@v1.3.0
+    go get github.com/yxxbc/wmlUpdate@v1.4.0
     ```
 
 === "CLI and other languages"

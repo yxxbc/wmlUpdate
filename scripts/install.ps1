@@ -2,7 +2,7 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File install.ps1
-#   $env:VERSION="v1.3.0"; $env:INSTALL_DIR="$env:LOCALAPPDATA\Programs\wml-update"; .\install.ps1
+#   $env:VERSION="v1.4.0"; $env:INSTALL_DIR="$env:LOCALAPPDATA\Programs\wml-update"; .\install.ps1
 $ErrorActionPreference = "Stop"
 
 $Repo = "yxxbc/wmlUpdate"

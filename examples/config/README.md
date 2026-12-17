@@ -1,7 +1,7 @@
 # Example configurations
 
 - `github.json` — GitHub Releases with signed checksums, per-platform install
-  paths and OS allowlist.
+  paths, OS allowlist and automatic ownership detection (since v1.4.0).
 - `github-beta.json` — GitHub beta, RC and final releases only (since v1.3.0).
 - `self-hosted.json` — a signed static manifest with an optional bearer header.
 - `chain.json` — GitHub plus static mirrors with asset template failover, proxy

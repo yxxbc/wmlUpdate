@@ -103,7 +103,7 @@ out of scope.
 ## Install
 
 ```bash
-go get github.com/yxxbc/wmlUpdate
+go get github.com/yxxbc/wmlUpdate@v1.4.0
 ```
 
 ```go
@@ -325,7 +325,7 @@ If WML Update saves you time, you can support development on
 
 - [Go SDK](https://wml.yxxbc.bid/latest/sdk/) · [Go API](https://pkg.go.dev/github.com/yxxbc/wmlUpdate) · [Other languages](https://wml.yxxbc.bid/latest/integration/)
 - [Configuration](https://wml.yxxbc.bid/latest/configuration/) · [GitHub Releases](https://wml.yxxbc.bid/latest/github-releases/) · [Self-hosting](https://wml.yxxbc.bid/latest/self-hosting/)
-- [Package manager support matrix (dev)](https://wml.yxxbc.bid/dev/package-managers/)
+- [Package manager support matrix (v1.4.0)](https://wml.yxxbc.bid/latest/package-managers/)
 
 ### Project documentation
 

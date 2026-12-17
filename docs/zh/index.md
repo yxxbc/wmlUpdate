@@ -9,7 +9,7 @@
     安装模块，然后按[快速接入指南](start.md)创建更新器，检查版本并安装已确认的快照。
 
     ```sh
-    go get github.com/yxxbc/wmlUpdate@v1.3.0
+    go get github.com/yxxbc/wmlUpdate@v1.4.0
     ```
 
 === "其他语言"

@@ -323,7 +323,7 @@ Supported formats: `zip`, `tar.gz`, `tar`, `gz`, `raw`, `bin`, `exe`, `msi`,
 
 ## `install`
 
-### Package ownership (unreleased)
+### Package ownership
 
 Set `install.update_policy` independently of the install type:
 

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-17
+
 ### Fixed
 
 - Release idle HTTP connections on SDK close, avoid overflow in large range
