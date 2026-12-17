@@ -225,7 +225,7 @@
 
 
 ## 5. 源码位置索引（供后续复核）
-- 根目录：`/private/tmp/commandcode-501/-Users-mac-Projects-wmlUpdate/3cd3eb4c-a903-4bea-8b86-51c609622cae/scratchpad/spark-research`
+- 根目录：`<scratchpad>/spark-research`（研究时位于仓库外临时目录；复核时按上表重新 clone/checkout）
 - Spark Store Erotica：`spark-store-erotica/electron/main/backend/update-center/{index,query,install,queue,download,service,types}.ts`、`electron/main/backend/{shared-installer,install-manager,superuser,apm-paths}.ts`、`extras/shell-caller.sh`、`extras/store.spark-app.spark-store.policy`、`pkg/usr/share/polkit-1/actions/store.spark-app.ssinstall.policy`、`tool/ssinstall`、`tool/aptss`、`docs/superpowers/specs/2026-04-12-update-center-ssinstall-design.md`、`docs/superpowers/specs/2026-04-15-update-center-no-aptss-design.md`
 - Spark Store dev（旧 Qt，历史）：`spark-store/spark-update-tool/src/{aptssupdater,appdelegate,downloadmanager,mainwindow}.{cpp,h}`、`DOCS/json-api-doc.md`、`DOCS/spk-doc.md`、`src/backend/downloadworker.cpp`、`src/widgets/common/downloaditem.cpp`
 - APTSS：`aptss/src/opt/durapps/spark-store/bin/aptss`、`.../apt-fast/ss-apt-fast`、`.../apt-fast/ss-apt-fast-progress`、`.../ssinstall`、`.../update-upgrade/ss-do-upgrade*.sh`、`.../update-upgrade/ss-update-notifier.sh`
@@ -240,7 +240,7 @@
 
 ### 环境
 
-- 主机：`192.168.31.215`，Linux Mint 27（`adrien`），`x86_64`，`systemd-detect-virt = none`，根分区 ext4（14.4 GiB，约 2.7 GiB 可用）。
+- 主机：LAN 测试主机（Linux Mint 27，`adrien`，`x86_64`，`systemd-detect-virt = none`，根分区 ext4 14.4 GiB，约 2.7 GiB 可用）。
 - Spark Store `5.3.9`（`install ok installed`）；`/usr/bin/aptss -> /opt/durapps/spark-store/bin/aptss`；`/usr/local/bin/ssinstall -> /opt/durapps/spark-store/bin/ssinstall`；`/opt/spark-store/extras/shell-caller.sh` 存在；**`apm` 未安装**。
 - `/usr/share/polkit-1/actions/store.spark-app.spark-store.policy` 与 `store.spark-app.ssinstall.policy` 均为 `allow_any=yes`；`pkexec /opt/spark-store/extras/shell-caller.sh ssinstall --help` 在无 TTY SSH 下返回 0；而 `pkexec /usr/local/bin/ssinstall --help` 直接返回 127（无认证代理，且执行路径经过符号链接）。因此参考适配器只走 Spark 自己的 `pkexec ... shell-caller.sh ssinstall` 入口。
 - Spark 源 `Packages` 在本机 `/var/lib/aptss/lists/d.spark-app.store_store_Packages`（1.2 MB，可读）；`aptss list --upgradable` 与 Spark 更新中心使用的带 `-c aptss-apt.conf`、单独 `sourcelist` 的 `/usr/bin/apt` 查询均只列出可更新项；后者在本次测试中只给出 `fastfetch/unknown 2.68.1 amd64 [upgradable from: 2.57.1+dfsg-1ubuntu1]`。

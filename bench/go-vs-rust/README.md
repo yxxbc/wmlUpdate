@@ -31,22 +31,23 @@ records the median of 3 repetitions after one warm-up pass per case.
 ## Reproduce
 
 ```bash
-SSHPASS='<ssh password>' python3 bench/go-vs-rust/run.py
+SSHPASS='<ssh password>' BENCH_SSH_HOST='<lan host>' BENCH_SSH_USER='<user>' \
+  python3 bench/go-vs-rust/run.py
 python3 bench/go-vs-rust/run.py --local   # run on this machine, no SSH/server
 ```
 
 Local mode writes `results/local-raw.json`, `report-local.html` and
 `REPORT-local.md` without touching the LAN host.
 
-Optional environment overrides: `BENCH_SSH_HOST` (default `192.168.31.215`),
-`BENCH_SSH_USER` (default `yxxbc`), `BENCH_HTTP_PORT` (default `8790`). The
-password is read by `sshpass -e` and is not stored in this repository.
+Optional environment overrides: `BENCH_SSH_HOST` and `BENCH_SSH_USER` are
+required for remote mode; `BENCH_HTTP_PORT` defaults to `8790`. The password is
+read by `sshpass -e` and is not stored in this repository.
 
-The report is published at `http://192.168.31.215:8790/` from `~/wml-bench`
-on the target host, served by `python3 -m http.server`. Stop it with:
+The report is published at `http://<lan-host>:8790/` from `~/wml-bench` on the
+target host, served by `python3 -m http.server`. Stop it with:
 
 ```bash
-ssh yxxbc@192.168.31.215 'kill $(cat ~/wml-bench/server.pid)'
+ssh <user>@<lan-host> 'kill $(cat ~/wml-bench/server.pid)'
 ```
 
 ## Notes

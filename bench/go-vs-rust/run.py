@@ -3,8 +3,8 @@
 
 Environment:
   SSHPASS                 SSH password (read by sshpass -e; never stored here)
-  BENCH_SSH_HOST          target host (default 192.168.31.215)
-  BENCH_SSH_USER          target user (default yxxbc)
+  BENCH_SSH_HOST          target host (required for remote mode)
+  BENCH_SSH_USER          target user (required for remote mode)
   BENCH_HTTP_PORT         HTTP port to serve (default 8790)
 
 Usage: python3 bench/go-vs-rust/run.py
@@ -24,13 +24,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 DIST = ROOT / "dist"
-HOST = os.environ.get("BENCH_SSH_HOST", "192.168.31.215")
-USER = os.environ.get("BENCH_SSH_USER", "yxxbc")
+HOST = os.environ.get("BENCH_SSH_HOST", "")
+USER = os.environ.get("BENCH_SSH_USER", "")
 PORT = os.environ.get("BENCH_HTTP_PORT", "8790")
 REMOTE_DIR = "wml-bench"
 
 
 def need_password():
+    if not HOST or not USER:
+        raise SystemExit("set BENCH_SSH_HOST and BENCH_SSH_USER for remote mode")
     if not os.environ.get("SSHPASS"):
         raise SystemExit("set SSHPASS to the SSH password")
 
