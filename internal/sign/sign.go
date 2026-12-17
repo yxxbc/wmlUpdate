@@ -6,12 +6,15 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/pem"
 	"errors"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 )
 
@@ -75,6 +78,30 @@ func LoadPrivateKey(path string) (ed25519.PrivateKey, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return key, nil
+}
+
+// Fingerprint returns the lowercase hex SHA-256 of the raw 32-byte Ed25519
+// public key. It gives a stable, non-secret identity label for a signing key.
+func Fingerprint(pub ed25519.PublicKey) string {
+	sum := sha256.Sum256(pub)
+	return hex.EncodeToString(sum[:])
+}
+
+// PrivateKeyPermissionWarning reports when a local private key file is
+// readable or writable by group or others. POSIX modes do not exist on
+// Windows, where this function returns "".
+func PrivateKeyPermissionWarning(path string) string {
+	if path == "" || runtime.GOOS == "windows" {
+		return ""
+	}
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return ""
+	}
+	if info.Mode().Perm()&0o077 == 0 {
+		return ""
+	}
+	return fmt.Sprintf("private key %s has permissions %04o; restrict it to the owner (chmod 600) before using it for releases", path, info.Mode().Perm())
 }
 
 // ParsePublicKey accepts a PKIX PEM public key or a standard-base64 encoded

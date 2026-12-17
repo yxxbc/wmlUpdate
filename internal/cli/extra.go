@@ -179,6 +179,11 @@ func (a *app) publishCmd() *cobra.Command {
 			if err := requireNonEmpty("spec", specPath); err != nil {
 				return usageError(err.Error())
 			}
+			if keyPath != "" {
+				if warning := sign.PrivateKeyPermissionWarning(keyPath); warning != "" {
+					fmt.Fprintln(cmd.ErrOrStderr(), "warning:", warning)
+				}
+			}
 			res, err := publish.Publish(specPath, publish.Options{
 				OutDir: outDir, SigningKey: keyPath, BaseURL: baseURL, ManifestName: manifestName,
 			})
@@ -248,16 +253,21 @@ func (a *app) keygenCmd() *cobra.Command {
 			if err := writeFileAtomic(pubPath, pubPEM, 0o644); err != nil {
 				return err
 			}
+			fingerprint := sign.Fingerprint(pub)
 			if a.jsonOut {
 				return a.emitObject(map[string]string{
-					"private_key":       privPath,
-					"public_key":        pubPath,
-					"public_key_base64": base64.StdEncoding.EncodeToString(pub),
+					"private_key":            privPath,
+					"public_key":             pubPath,
+					"public_key_base64":      base64.StdEncoding.EncodeToString(pub),
+					"public_key_fingerprint": fingerprint,
+					"recovery_level":         "L0",
 				})
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Private key: %s\n", privPath)
 			fmt.Fprintf(cmd.OutOrStdout(), "Public key:  %s\n", pubPath)
 			fmt.Fprintf(cmd.OutOrStdout(), "Public key (base64): %s\n", base64.StdEncoding.EncodeToString(pub))
+			fmt.Fprintf(cmd.OutOrStdout(), "Public key fingerprint (SHA-256): %s\n", fingerprint)
+			fmt.Fprintln(cmd.OutOrStdout(), "Recovery: local-only (L0). Keep an encrypted off-device backup of signing-key.pem; if the device and all backups are lost, the key cannot be recovered.")
 			return nil
 		},
 	}
@@ -275,6 +285,9 @@ func (a *app) signCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if keyPath == "" {
 				return usageError("--key is required")
+			}
+			if warning := sign.PrivateKeyPermissionWarning(keyPath); warning != "" {
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning:", warning)
 			}
 			priv, err := sign.LoadPrivateKey(keyPath)
 			if err != nil {

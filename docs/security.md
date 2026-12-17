@@ -51,8 +51,10 @@ A checksum failure is reported as an `integrity` error.
 ### Signing keys
 
 `keygen` writes a PKCS#8 Ed25519 private key with mode `0600` and a PKIX public
-key. The public key can be distributed inline as base64 raw bytes. The private
-key is a release credential:
+key, and prints the SHA-256 public-key fingerprint. `sign` and `publish` warn
+on POSIX systems if the private key file is accessible by group or others. The
+public key can be distributed inline as base64 raw bytes. The private key is a
+release credential:
 
 - keep it in a secret manager or protected CI secret,
 - never commit it,
