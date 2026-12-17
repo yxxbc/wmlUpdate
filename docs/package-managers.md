@@ -4,7 +4,7 @@
 WML Update can step aside for **any** package manager, including a private one.
 It does not install packages, run upgrade commands or request elevation.
 
-[Linux](#linux) · [macOS](#macos) · [Windows](#windows) · [Developer tools](#developer-tools) · [Custom managers](#custom-managers)
+[Find a manager](#how-to-read-the-tables) · [Linux](#linux) · [macOS](#macos) · [Windows](#windows) · [Developer tools](#developer-tools) · [Custom managers](#custom-managers)
 
 ## Choose a policy
 

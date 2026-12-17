@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Redesigned documentation with tabbed examples, Chinese onboarding and a
+  searchable package manager matrix in English and Chinese.
+
 - Opt-in package ownership policies and a Go manager detector to prevent
   built-in upgrades from overwriting package-managed installations (#20).
 

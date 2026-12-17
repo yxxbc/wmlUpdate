@@ -1,92 +1,109 @@
-<div class="hero" markdown>
-![WML Update](assets/logo.png){ width="120" }
+---
+hide:
+  - navigation
+  - toc
+  - footer
+  - edit
+  - view
+title: Home
+---
 
-# Update infrastructure, not a framework.
+<div class="launch" markdown>
+<div class="pitch" markdown>
 
-A lightweight Go update **library** with a release CLI and an optional sidecar
-for any language. Embed it, call `Check`, then `Apply`. Your application keeps
-its UI, lifecycle and restart behavior.
-</div>
+# Ship updates on your terms.
 
-[Get started with the Go SDK :material-arrow-right:](sdk.md){ .md-button .md-button--primary target="_self" }
-[View on GitHub :fontawesome-brands-github:](https://github.com/yxxbc/wmlUpdate){ .md-button }
-[Go API reference :material-file-document-outline:](https://pkg.go.dev/github.com/yxxbc/wmlUpdate){ .md-button }
+WML Update checks, verifies and installs releases. You decide when to update, what to show and when to restart.
 
-```go
-u, err := wmlupdate.New(wmlupdate.Options{
-    ConfigPath:     "updater.json",
-    CurrentVersion: appVersion,
-})
-defer u.Close()
+[Get started :material-arrow-right:](sdk.md){ .md-button .md-button--primary }
+[Other languages](integration.md){ .md-button }
 
-update, err := u.Check(ctx)
-if update.Available {
-    result, err := u.Apply(ctx, update, wmlupdate.ApplyOptions{})
-}
-```
-
-## Shipping through a package manager?
-
-Use `managed` for packaged builds, or `auto` for mixed distribution.
-[Check package manager compatibility :material-arrow-right:](package-managers.md)
-
-## Why WML Update
-
-<div class="grid cards" markdown>
-
-- :material-package-variant-closed: **Small public API**
-
-    `New`, `Check`, `Apply`, `Close`. No daemon, service locator, global state or
-    required application architecture.
-
-- :material-shield-lock: **Verified artifacts**
-
-    Every download requires SHA-256. Optional Ed25519 manifests and checksums,
-    HTTPS enforcement and host allowlists.
-
-- :material-swap-horizontal: **Transactional installs**
-
-    Staged directory/file swaps, crash recovery, backups and rollback data.
-
-- :material-microsoft-windows: **Windows-aware**
-
-    Deferred detached helper waits for the application to exit, then replaces
-    and relaunches it.
-
-- :material-cloud-download: **Two sources**
-
-    GitHub Releases and self-hosted, signed static manifests.
-
-- :material-code-braces: **Any language**
-
-    Non-Go applications use the same engine through NDJSON or a local HTTP API.
+:material-microsoft-windows: Windows &emsp; :material-apple: macOS &emsp; :material-linux: Linux
 
 </div>
+<div class="console" markdown>
 
-## Quick start
+=== "Go SDK"
+
+    ```go
+    u, err := wmlupdate.New(wmlupdate.Options{
+        ConfigPath: "updater.json",
+        CurrentVersion: appVersion,
+    })
+    if err != nil { return err }
+    defer u.Close()
+
+    update, err := u.Check(ctx)
+    if err != nil || !update.Available {
+        return err
+    }
+    opts := wmlupdate.ApplyOptions{}
+    _, err = u.Apply(ctx, update, opts)
+    return err
+    ```
+
+=== "CLI"
+
+    ```bash
+    wml-update --config updater.json --json check
+
+    wml-update --config updater.json --json update
+    ```
+
+=== "updater.json"
+
+    ```json
+    {
+      "schema_version": 1,
+      "app_id": "com.example.myapp",
+      "current_version": "1.0.0",
+      "source": {
+        "type": "static",
+        "manifest_url": "https://example.org/manifest.json"
+      },
+      "install": {
+        "type": "directory",
+        "path": "/opt/myapp"
+      }
+    }
+    ```
+
+</div>
+</div>
+
+<div class="install-line" markdown>
 
 ```bash
 go get github.com/yxxbc/wmlUpdate@v1.3.0
 ```
 
-```go
-import wmlupdate "github.com/yxxbc/wmlUpdate"
+</div>
 
-u, err := wmlupdate.New(wmlupdate.Options{
-    ConfigPath:     "updater.json",
-    CurrentVersion: "1.4.2",
-})
-if err != nil { return err }
-defer u.Close()
+<div class="route" markdown>
 
-update, err := u.Check(ctx)
-if err != nil || !update.Available { return err }
+- :material-radar: **Check a release**
 
-_, err = u.Apply(ctx, update, wmlupdate.ApplyOptions{})
-```
+    Select a version and artifact from [GitHub Releases](github-releases.md) or a [static feed](self-hosting.md).
 
-Continue with the [Go SDK guide](sdk.md), [configuration](configuration.md), or
-[take the sidecar path](integration.md) for Python, Node.js, C#, Java or shell.
+- :material-shield-check-outline: **Verify the bytes**
+
+    Match the checked SHA-256 and [verify signatures](release-signing.md) before installing.
+
+- :material-layers-triple-outline: **Apply safely**
+
+    Stage file or directory swaps with [backups and recovery](architecture.md). Defer installation until exit on Windows.
+
+</div>
+
+<div class="ownership-link" markdown>
+
+## Distributed by a package manager?
+
+See which installations WML Update recognizes and how to leave updates to the package owner.
+
+[Package manager compatibility :material-arrow-right:](package-managers.md)
+
+</div>
 
 ## Release tooling
 

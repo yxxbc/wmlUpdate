@@ -31,6 +31,7 @@ theme:
         icon: material/weather-night
         name: Switch to dark mode
   features:
+    - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.footer
@@ -41,7 +42,8 @@ theme:
     - announce.dismiss
 
 plugins:
-  - search
+  - search:
+      lang: [en, zh]
 
 markdown_extensions:
   - admonition
@@ -65,29 +67,33 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
+extra_javascript:
+  - javascripts/docs.js
+
 extra_css:
   - stylesheets/extra.css
 
 nav:
   - Home: index.md
-  - Go SDK: sdk.md
-  - API reference: https://pkg.go.dev/github.com/yxxbc/wmlUpdate
-  - Integration: integration.md
+  - Get started:
+      - Go SDK: sdk.md
+      - Other languages: integration.md
+      - Integration cookbook: cookbook.md
+      - Testing: testing.md
   - Package managers: package-managers.md
-  - Integration cookbook: cookbook.md
-  - Testing: testing.md
-  - Configuration: configuration.md
-  - Versioning: versioning.md
-  - Roadmap (中文): roadmap.md
-  - Migration (中文): migration.md
-  - Manifests: manifest.md
-  - GitHub Releases: github-releases.md
-  - Self-hosting: self-hosting.md
-  - Frequent releases: frequent-releases.md
-  - Optional delta updates: delta.md
+  - Reference:
+      - Configuration: configuration.md
+      - Go API ↗: https://pkg.go.dev/github.com/yxxbc/wmlUpdate
+      - Versioning: versioning.md
+      - Troubleshooting: troubleshooting.md
+  - Publishing:
+      - GitHub Releases: github-releases.md
+      - Self-hosting: self-hosting.md
+      - Manifests: manifest.md
+      - Release signing: release-signing.md
+      - Frequent releases: frequent-releases.md
+      - Optional delta updates: delta.md
   - Security: security.md
-  - Release signing: release-signing.md
-  - Troubleshooting: troubleshooting.md
   - Architecture:
       - Overview: architecture.md
       - Decisions: adr/index.md
@@ -98,6 +104,12 @@ nav:
       - 0005 SDK-first API: adr/0005-sdk-first-public-api.md
       - 0006 Source chains: adr/0006-source-chains.md
       - 0007 Optional signed deltas: adr/0007-optional-signed-deltas.md
+  - 中文指南:
+      - 首页: zh/index.md
+      - 快速接入: zh/start.md
+      - 包管理器: zh/package-managers.md
+      - 迁移指南: migration.md
+      - 工程路线图: roadmap.md
 
 extra:
   version:
