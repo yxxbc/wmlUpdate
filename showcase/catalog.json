@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "title": "WML Showcase",
+  "updated": "2026-12-17",
+  "version_line": "v1.4.0",
+  "results": "showcase/results.json",
+  "scenarios": [
+    {
+      "id": "go-host-directory-update",
+      "title": "Go host · transactional directory update",
+      "summary": "A minimal Go host runs Check and Apply against a signed self-hosted feed. The installer stages the archive, swaps directories atomically and records a rollback backup.",
+      "language": "go",
+      "surface": "go-sdk",
+      "status": "verified",
+      "proves": [
+        "Check selects the signed 2.0.0 release and reports it available",
+        "Apply installs exactly that release into a directory target",
+        "updater state records 2.0.0 and keeps one rollback backup"
+      ],
+      "files": ["showcase/hosts/go/main.go"],
+      "command": "go run ./cmd/wml-showcase --only go-host-directory-update"
+    },
+    {
+      "id": "python-sidecar-self-update",
+      "title": "Python host · zero-dependency sidecar adapter",
+      "summary": "A Python host uses the NDJSON sidecar adapter to check and apply the same signed release without importing Go.",
+      "language": "python",
+      "surface": "ndjson",
+      "status": "verified",
+      "proves": [
+        "Python adapter streams NDJSON events and returns the terminal result",
+        "The same engine installs the release and verifies the SHA-256",
+        "Host code stays a thin wrapper around Check and Apply"
+      ],
+      "files": [
+        "showcase/hosts/python/app.py",
+        "ecosystem/python/wml_update/__init__.py"
+      ],
+      "command": "go run ./cmd/wml-showcase --only python-sidecar-self-update"
+    },
+    {
+      "id": "node-sidecar-self-update",
+      "title": "Node.js host · ESM sidecar adapter",
+      "summary": "A Node.js host uses the ESM adapter to check and apply the same release over the argv-based sidecar protocol.",
+      "language": "javascript",
+      "surface": "ndjson",
+      "status": "verified",
+      "proves": [
+        "Node.js adapter parses NDJSON line-by-line and checks the exit code",
+        "The sidecar verifies and installs the signed artifact",
+        "Typed errors carry the stable updater error code"
+      ],
+      "files": [
+        "showcase/hosts/node/app.mjs",
+        "ecosystem/node/wml-update.mjs"
+      ],
+      "command": "go run ./cmd/wml-showcase --only node-sidecar-self-update"
+    },
+    {
+      "id": "rollback-drill",
+      "title": "Release rollback · restore the previous tree",
+      "summary": "After installing 2.0.0, the CLI restores the retained 1.0.0 backup and records the rollback in durable state.",
+      "language": "cli",
+      "surface": "ndjson",
+      "status": "verified",
+      "proves": [
+        "update installs 2.0.0 and retains a 1.0.0 backup",
+        "rollback restores 1.0.0 content",
+        "state reports the restored version and clears the backup"
+      ],
+      "files": ["cmd/wml-update"],
+      "command": "go run ./cmd/wml-showcase --only rollback-drill"
+    },
+    {
+      "id": "snapshot-integrity",
+      "title": "Checked snapshot · source changes after Check",
+      "summary": "The SDK checks 2.0.0, the feed is then replaced with 3.0.0, and Apply still installs the original checked 2.0.0 snapshot.",
+      "language": "go",
+      "surface": "go-sdk",
+      "status": "verified",
+      "proves": [
+        "Apply does not re-fetch metadata for a checked update",
+        "The 3.0.0 artifact is never downloaded",
+        "The installed version and state both remain 2.0.0"
+      ],
+      "files": ["sdk.go"],
+      "command": "go run ./cmd/wml-showcase --only snapshot-integrity"
+    },
+    {
+      "id": "http-api-update-job",
+      "title": "Long-lived shell · loopback HTTP job and SSE",
+      "summary": "A supervised serve process accepts an authenticated update job, streams SSE events and exposes the terminal result.",
+      "language": "any",
+      "surface": "http-api",
+      "status": "verified",
+      "proves": [
+        "serve emits a ready line with a generated token",
+        "POST /v1/update returns a job id and SSE delivers the terminal result",
+        "GET /v1/jobs/{id} reports succeeded with the updated result"
+      ],
+      "files": ["internal/api/api.go"],
+      "command": "go run ./cmd/wml-showcase --only http-api-update-job"
+    }
+  ]
+}

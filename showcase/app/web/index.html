@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WML Showcase — WML Kit 五个模块与更新状态机的独立交互演示应用">
+<title>WML Showcase · 独立演示应用</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M15 18l7 28 10-22 10 22 7-28' fill='none' stroke='%2322d3ee' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f8; --card:#ffffff; --ink:#15181d; --muted:#69707d; --line:#e5e7eb;
+  --accent:#0891b2; --accent-soft:#ecfeff; --accent-ink:#155e75;
+  --ok:#15803d; --ok-soft:#f0fdf4; --warn:#b45309; --warn-soft:#fffbeb;
+  --danger:#b91c1c; --danger-soft:#fef2f2; --violet:#6d28d9; --violet-soft:#f5f3ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--accent-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(246,247,248,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#0b1220,#164e63);display:grid;place-items:center;flex:0 0 auto}
+.brand-logo svg{width:22px;height:22px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:.01em}
+.brand-sub{color:var(--muted);font-size:12px;margin-left:2px}
+.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.tag strong{color:var(--ink);font-weight:600}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+.conn-dot.offline{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+main{padding:28px 0 40px}
+.banner{margin:0 0 16px;border:1px solid #fecaca;background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 14px;font-size:13px}
+.hero{padding:8px 0 26px;max-width:920px}
+.eyebrow{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+h1{margin:0 0 10px;font-size:34px;line-height:1.18;letter-spacing:-.02em}
+.lede{margin:0 0 16px;color:var(--muted);font-size:15px;max-width:760px}
+.quote{border-left:3px solid var(--accent);background:linear-gradient(90deg,var(--accent-soft),transparent 80%);border-radius:0 10px 10px 0;padding:10px 14px;color:#0e4c5c;font-size:13.5px;margin:0 0 14px}
+.quote p{margin:0}
+.quote p+p{margin-top:4px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.pill b{color:var(--ink);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.9fr);gap:20px;align-items:start}
+.col-main,.col-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.sub{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+.head-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inline-field{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;white-space:nowrap}
+select{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;max-width:100%}
+select:disabled{opacity:.55}
+.run-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.run-chip{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--muted)}
+.run-chip code{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.state-hero{border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:linear-gradient(135deg,#fafcfd,#f4f8fa);margin-bottom:14px}
+.state-hero[data-tone="active"]{border-color:#bae6fd;background:linear-gradient(135deg,#f0fbff,#e7f7fd)}
+.state-hero[data-tone="ok"]{border-color:#bbf7d0;background:linear-gradient(135deg,#f3fff7,#eafbf0)}
+.state-hero[data-tone="warn"]{border-color:#fde68a;background:linear-gradient(135deg,#fffbeb,#fff7dc)}
+.state-hero[data-tone="danger"]{border-color:#fecaca;background:linear-gradient(135deg,#fff6f6,#fef0f0)}
+.state-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.state-badge{font-family:var(--mono);font-weight:700;font-size:14px;background:#0b1220;color:#ecfeff;border-radius:8px;padding:3px 9px}
+.state-title{font-weight:650;font-size:15px}
+.terminal-tag,.count-badge{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.state-desc{margin:7px 0 0;color:#475569;font-size:13px}
+.muted{color:var(--muted)}
+.progress-box{margin:0 0 14px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.progress-track{height:9px;border-radius:999px;background:#e8edf1;overflow:hidden}
+.progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0891b2,#22d3ee);transition:width .12s linear}
+.notice-box{border-radius:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);background:#f8fafc;font-size:13px}
+.notice-box.info{border-color:#bae6fd;background:var(--accent-soft);color:#164e63}
+.notice-box.ok{border-color:#bbf7d0;background:var(--ok-soft);color:#14532d}
+.notice-box.warn{border-color:#fde68a;background:var(--warn-soft);color:#78350f}
+.notice-box.danger{border-color:#fecaca;background:var(--danger-soft);color:#7f1d1d}
+.notice-title{font-weight:650;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notice-meta{color:inherit;opacity:.78;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.notice-notes{margin-top:6px;white-space:pre-wrap;color:inherit}
+.code-chip{font-family:var(--mono);font-size:11.5px;background:rgba(15,23,42,.08);padding:1px 6px;border-radius:5px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:34px;margin-bottom:10px}
+.action-note{color:var(--muted);font-size:12.5px}
+.btn{border:1px solid transparent;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;transition:transform .05s ease,box-shadow .15s ease,background .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:#0b1220;color:#fff;box-shadow:0 4px 14px rgba(11,18,32,.16)}
+.btn.primary:hover:not(:disabled){background:#1c293d}
+.btn.secondary{background:#eef6f8;color:#155e75;border-color:#c8e8ee}
+.btn.secondary:hover:not(:disabled){background:#e2f4f7}
+.btn.ghost{background:#fff;border-color:var(--line);color:#334155}
+.btn.ghost:hover:not(:disabled){background:#f8fafc}
+.btn.danger{background:#fff;border-color:#fecaca;color:#b91c1c}
+.btn.danger:hover:not(:disabled){background:#fff5f5}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid #cbd5e1;border-top-color:#0891b2;display:inline-block;animation:spin .8s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.path-box{border-top:1px dashed var(--line);padding-top:12px;margin-top:2px}
+.label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:5px;row-gap:7px}
+.path-state{font-family:var(--mono);font-size:11.5px;padding:2px 7px;border-radius:7px;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.path-state.current{background:#0b1220;color:#ecfeff;border-color:#0b1220}
+.path-arrow{color:#94a3b8;font-size:11px}
+.state-map{display:flex;flex-direction:column;gap:14px}
+.map-group{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.map-label{flex:0 0 92px;padding-top:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.map-states{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.state-chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:#fff;color:#475569;border-radius:9px;padding:5px 9px;cursor:pointer;transition:all .12s ease}
+.state-chip:hover{border-color:#a5d8e1;color:#155e75}
+.state-chip.terminal{border-style:dashed}
+.state-chip.selected{border-color:#67c6d6;color:#155e75;background:#f0fbfd}
+.state-chip.active{background:#0b1220;border-color:#0b1220;color:#ecfeff;box-shadow:0 4px 12px rgba(11,18,32,.18)}
+.state-chip.active::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#22d3ee;margin-right:5px;vertical-align:1px}
+.state-detail{margin-top:14px;border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:12px 14px}
+.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:650}
+.detail-top code{font-family:var(--mono);background:#0b1220;color:#ecfeff;border-radius:6px;padding:1px 6px;font-size:12px}
+.state-detail p{margin:6px 0;color:#475569;font-size:13px}
+.next-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:12.5px}
+.next-pill{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#334155}
+.log-list{max-height:270px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;padding:6px;font-family:var(--mono);font-size:12px}
+.log-row{display:flex;gap:8px;padding:5px 8px;border-radius:8px;align-items:flex-start;overflow-wrap:anywhere}
+.log-row:hover{background:#f1f5f9}
+.log-time{color:#94a3b8;flex:0 0 auto}
+.log-kind{flex:0 0 auto;border-radius:5px;padding:0 5px;font-size:10.5px;line-height:1.8;background:#eef2f7;color:#475569}
+.log-kind.state{background:#e0f2fe;color:#075985}
+.log-kind.warning{background:#fef3c7;color:#92400e}
+.log-kind.error{background:#fee2e2;color:#991b1b}
+.log-kind.info{background:#dcfce7;color:#166534}
+.log-msg{white-space:pre-wrap;min-width:0}
+.log-empty{padding:16px;text-align:center;color:var(--muted)}
+.modules{display:flex;flex-direction:column;gap:10px}
+.module-item{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #f0f2f5;align-items:flex-start}
+.module-item:last-of-type{border-bottom:0}
+.module-icon{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:#f1f5f9;display:grid;place-items:center;color:#155e75}
+.module-icon svg{width:18px;height:18px}
+.module-body{min-width:0;flex:1}
+.module-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.module-top strong{font-size:13.5px}
+.status-pill{font-size:10.5px;border-radius:10px;padding:1px 8px;background:#eef6f8;color:#155e75;border:1px solid #c8e8ee;white-space:normal;line-height:1.5;max-width:55%;overflow-wrap:anywhere;text-align:center}
+.module-desc{margin:3px 0 0;color:#475569;font-size:12.5px}
+.module-detail{margin:3px 0 0;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+.sched-box{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.sched-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+.sched-row{margin:8px 0}
+.check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#334155;margin:6px 0;cursor:pointer}
+.check input{accent-color:#0b1220}
+.hint{color:var(--muted);font-size:11.5px;margin:8px 0 0;overflow-wrap:anywhere}
+.env{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:12px}
+.env dt{color:var(--muted);white-space:nowrap}
+.env dd{margin:0;min-width:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:#334155}
+.eco-card{margin-top:20px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted);cursor:pointer}
+.filter.active{background:#0b1220;border-color:#0b1220;color:#fff}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.eco-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.eco-table th{text-align:left;padding:10px 12px;background:#f8fafc;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.03em;border-bottom:1px solid var(--line);white-space:nowrap}
+.eco-table td{padding:10px 12px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+.eco-table tr:last-child td{border-bottom:0}
+.eco-table tbody tr:hover{background:#fafcfd}
+.eco-name{font-weight:650}
+.prio{font-family:var(--mono);font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;display:inline-block}
+.prio.P0{background:#0b1220;color:#ecfeff}
+.prio.P1{background:#e0f2fe;color:#075985}
+.prio.P2{background:#f1f5f9;color:#475569}
+.eco-status{font-size:11.5px;border-radius:999px;padding:2px 8px;white-space:nowrap;border:1px solid var(--line)}
+.eco-status.available,.eco-status.verified{background:var(--ok-soft);color:#166534;border-color:#bbf7d0}
+.eco-status.example{background:var(--accent-soft);color:#155e75;border-color:#bae6fd}
+.eco-status.planned{background:#f8fafc;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 8px}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  h1{font-size:28px}
+  .map-label{flex-basis:100%;padding-top:0}
+}
+@media (max-width:620px){
+  .wrap{padding:0 14px}
+  .card{padding:16px}
+  .topbar-inner{min-height:56px}
+  .brand-sub{display:none}
+  .actions .btn{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" aria-label="WML Showcase">
+      <span class="brand-logo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 8l4 16 7-13 7 13 4-16" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span><span class="brand-name">WML Showcase</span><span class="brand-sub">· 独立演示应用</span></span>
+    </a>
+    <div class="top-right">
+      <span class="tag">接入面 <strong>Go 原生 SDK · P0</strong></span>
+      <span class="tag"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">连接中…</span></span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+  <section class="hero">
+    <p class="eyebrow">WML Showcase · WML Kit 参考演示</p>
+    <h1>更新体验，一次看懂。</h1>
+    <p class="lede">这是一个独立的本机演示应用：底层调用真实的 WML Core Go SDK，上层按 WML Kit 五个模块组织，把完整更新状态机、事件日志与生态接入优先级集中呈现在一个页面里。</p>
+    <div class="quote">
+      <p>它不是另一个更新引擎，而是建立在 WML Core 之上的可选集成工具包。</p>
+      <p>开发者不想自己重新设计一套更新流程，只想调用一个接口，就能获得完整的应用更新体验。</p>
+    </div>
+    <div class="pills">
+      <span class="pill"><b>真实 Ed25519</b> 签名清单</span>
+      <span class="pill"><b>真实回环</b> 静态更新源</span>
+      <span class="pill"><b>真实 SDK</b> Check / Apply</span>
+      <span class="pill"><b>临时目录</b> 不触碰真实安装</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col-main">
+      <section class="card">
+        <div class="card-head">
+          <div><h2>实时更新演示</h2><p class="sub">使用真实 WML Core 公共 Go SDK 驱动状态机；临时目标与状态目录退出后清理</p></div>
+          <div class="head-controls">
+            <label class="inline-field">场景
+              <select id="scenario-select" aria-label="演示场景"></select>
+            </label>
+            <button class="btn ghost small" id="reset-btn" hidden>重置演示</button>
+          </div>
+        </div>
+        <div class="run-strip" id="run-strip"></div>
+        <div class="state-hero" id="state-hero" data-tone="idle">
+          <div class="state-line">
+            <span class="state-badge" id="state-badge">Idle</span>
+            <span class="state-title" id="state-title">空闲</span>
+            <span class="terminal-tag" id="terminal-tag" hidden>本次会话结束</span>
+          </div>
+          <p class="state-desc" id="state-desc"></p>
+        </div>
+        <div class="progress-box" id="progress-box" hidden>
+          <div class="progress-head"><span id="progress-phase">下载制品</span><span id="progress-text">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+        <div id="update-box" class="notice-box info" hidden></div>
+        <div id="result-box" class="notice-box" hidden></div>
+        <div id="action-area" class="actions"></div>
+        <div id="action-error" class="notice-box danger" hidden></div>
+        <div class="path-box">
+          <div class="label">状态路径</div>
+          <div class="path" id="state-path"></div>
+        </div>
+        <noscript><p>需要启用 JavaScript 才能运行交互演示。</p></noscript>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>更新状态机</h2><p class="sub">亮起的节点是当前状态；点击任意状态查看含义与可前往状态。</p></div>
+        </div>
+        <div id="state-map" class="state-map"></div>
+        <div id="state-detail" class="state-detail"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>事件与日志</h2><p class="sub">状态转换与 SDK 事件按时间顺序记录</p></div>
+          <span class="count-badge" id="log-count">0</span>
+        </div>
+        <div id="log-list" class="log-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="card">
+        <div class="card-head">
+          <div><h2>WML Kit 五个模块</h2><p class="sub">可选的宿主集成工具包，不是另一个更新引擎</p></div>
+        </div>
+        <div id="modules-list" class="modules"></div>
+        <div class="sched-box">
+          <div class="sched-head"><strong>Scheduler 控制</strong><span class="muted" id="sched-state">默认关闭</span></div>
+          <label class="check"><input type="checkbox" id="sched-enabled"> <span>启用定时检查</span></label>
+          <div class="sched-row">
+            <label class="inline-field">间隔
+              <select id="sched-interval">
+                <option value="10">10 秒（演示）</option>
+                <option value="30">30 秒</option>
+                <option value="60">1 分钟</option>
+                <option value="1800">30 分钟</option>
+                <option value="21600">6 小时</option>
+              </select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="sched-startup"> <span>启用时立即执行一次启动检查</span></label>
+          <button class="btn secondary small" id="sched-apply">应用调度设置</button>
+          <p class="hint" id="sched-hint">默认关闭；仅在控制器处于 Idle 时触发。通道：stable。</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>运行环境</h2><p class="sub">全部位于临时目录，不触碰真实安装</p></div>
+        </div>
+        <dl class="env" id="env-list"></dl>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card eco-card">
+    <div class="card-head">
+      <div><h2>生态接入优先级</h2><p class="sub">P0/P1/P2 表示接入顺序，不代表发布日期或兼容承诺；当前状态以仓库实现与目录为准。</p></div>
+      <div class="filters" id="eco-filters">
+        <button data-p="all" class="filter active">全部</button>
+        <button data-p="P0" class="filter">P0</button>
+        <button data-p="P1" class="filter">P1</button>
+        <button data-p="P2" class="filter">P2</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="eco-table">
+        <thead><tr><th>生态</th><th>接入方式</th><th>优先级</th><th>当前状态</th><th>说明</th></tr></thead>
+        <tbody id="eco-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">WML Showcase · 独立演示应用 · 仅使用 WML Core 公共 Go SDK · 本机回环 + 会话令牌 · 临时目录退出后自动清理</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const token = new URLSearchParams(location.search).get('token') || '';
+  const $ = (id) => document.getElementById(id);
+
+  const ui = {
+    meta: null,
+    snap: null,
+    stateMap: new Map(),
+    selectedState: null,
+    lastState: null,
+    logsKey: '',
+    ecoFilter: 'all',
+    schedDirty: false,
+    pending: false,
+  };
+
+  const icons = {
+    controller: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/><path d="M10 7h2.5a2.5 2.5 0 0 1 2.5 2.5V14"/></svg>',
+    scheduler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17"/><path d="M12 13v3l2 1.2"/></svg>',
+    ui: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11" rx="2"/><path d="M9 20h6M12 15.5V20"/></svg>',
+    lifecycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M7.2 6.2a8 8 0 1 0 9.6 0"/></svg>',
+    integration: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v4"/></svg>',
+  };
+
+  const kindLabel = { state: '状态', log: '日志', warning: '警告', error: '错误', info: '信息' };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function headers(extra) {
+    return Object.assign({ 'X-Showcase-Token': token }, extra || {});
+  }
+
+  async function responseError(res) {
+    try {
+      const data = await res.json();
+      if (data && data.error) return (data.error.code || 'error') + '：' + (data.error.message || '');
+    } catch (_) {}
+    return 'HTTP ' + res.status;
+  }
+
+  async function getJSON(path) {
+    const res = await fetch(path, { headers: headers() });
+    if (!res.ok) throw new Error(await responseError(res));
+    return res.json();
+  }
+
+  async function postAction(action, extra) {
+    const body = Object.assign({ action }, extra || {});
+    const res = await fetch('/api/action', {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(await responseError(res));
+    return res.json();
+  }
+
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  function showBanner(message) {
+    const el = $('banner');
+    if (!message) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = message;
+  }
+
+  function flashError(message) {
+    const el = $('action-error');
+    if (!message) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = message;
+  }
+
+  function setConn(ok, text) {
+    $('conn-dot').classList.toggle('offline', !ok);
+    $('conn-text').textContent = text;
+  }
+
+  function renderMeta(meta) {
+    ui.meta = meta;
+    for (const st of meta.states || []) ui.stateMap.set(st.id, st);
+
+    const select = $('scenario-select');
+    select.innerHTML = '';
+    for (const sc of meta.scenarios || []) {
+      const opt = document.createElement('option');
+      opt.value = sc.id;
+      opt.textContent = sc.title;
+      select.appendChild(opt);
+    }
+
+    const map = $('state-map');
+    map.innerHTML = '';
+    for (const group of meta.state_groups || []) {
+      const row = document.createElement('div');
+      row.className = 'map-group';
+      const label = document.createElement('div');
+      label.className = 'map-label';
+      label.textContent = group.label;
+      const states = document.createElement('div');
+      states.className = 'map-states';
+      for (const id of group.states || []) {
+        const info = ui.stateMap.get(id);
+        if (!info) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'state-chip' + (info.terminal ? ' terminal' : '');
+        btn.dataset.state = id;
+        btn.textContent = id;
+        btn.title = info.summary;
+        btn.addEventListener('click', () => {
+          ui.selectedState = id;
+          renderStateMapAndDetail();
+        });
+        states.appendChild(btn);
+      }
+      row.appendChild(label);
+      row.appendChild(states);
+      map.appendChild(row);
+    }
+
+    const body = $('eco-body');
+    body.innerHTML = '';
+    for (const row of meta.ecosystems || []) {
+      const tr = document.createElement('tr');
+      tr.dataset.priority = row.priority;
+      tr.innerHTML =
+        '<td class="eco-name">' + esc(row.ecosystem) + '</td>' +
+        '<td>' + esc(row.integration) + '</td>' +
+        '<td><span class="prio ' + esc(row.priority) + '">' + esc(row.priority) + '</span></td>' +
+        '<td><span class="eco-status ' + esc(row.status) + '">' + esc(row.status_label) + '</span></td>' +
+        '<td class="sub">' + esc(row.note || '') + '</td>';
+      body.appendChild(tr);
+    }
+    applyEcoFilter();
+  }
+
+  function applyEcoFilter() {
+    const rows = $('eco-body').querySelectorAll('tr');
+    rows.forEach((tr) => {
+      tr.hidden = ui.ecoFilter !== 'all' && tr.dataset.priority !== ui.ecoFilter;
+    });
+  }
+
+  function renderStateMapAndDetail() {
+    const snap = ui.snap;
+    if (!snap) return;
+    $('state-map').querySelectorAll('.state-chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.state === snap.state);
+      chip.classList.toggle('selected', chip.dataset.state === ui.selectedState);
+    });
+    const info = ui.stateMap.get(ui.selectedState) || ui.stateMap.get(snap.state);
+    if (!info) { $('state-detail').innerHTML = ''; return; }
+    const next = info.next && info.next.length
+      ? info.next.map((n) => '<span class="next-pill">' + esc(n) + '</span>').join('')
+      : '<span class="next-pill">[*]</span>';
+    $('state-detail').innerHTML =
+      '<div class="detail-top"><code>' + esc(info.id) + '</code><span>' + esc(info.title) + '</span>' +
+      (info.terminal ? '<span class="terminal-tag">终止状态</span>' : '') + '</div>' +
+      '<p>' + esc(info.summary) + '</p>' +
+      '<div class="next-list"><span>' + (info.terminal ? '会话结束 →' : '可前往 →') + '</span>' + next + '</div>';
+  }
+
+  function renderActions(snap) {
+    const area = $('action-area');
+    area.innerHTML = '';
+    const a = snap.actions || {};
+
+    const add = (label, cls, action, extra, note) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ' + cls;
+      btn.textContent = label;
+      btn.disabled = !!ui.pending;
+      btn.addEventListener('click', async () => {
+        if (ui.pending) return;
+        ui.pending = true;
+        flashError('');
+        renderActions(ui.snap);
+        try {
+          const next = await postAction(action, extra);
+          ui.pending = false;
+          ui.schedDirty = false;
+          render(next);
+        } catch (err) {
+          ui.pending = false;
+          flashError(String(err.message || err));
+          renderActions(ui.snap);
+        }
+      });
+      area.appendChild(btn);
+      if (note) {
+        const span = document.createElement('span');
+        span.className = 'action-note';
+        span.textContent = note;
+        area.appendChild(span);
+      }
+      return btn;
+    };
+
+    const busyNote = (text) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'action-note';
+      wrap.innerHTML = '<span class="spinner"></span> ' + esc(text);
+      area.appendChild(wrap);
+    };
+
+    if (a.check) {
+      add('检查更新', 'primary', 'check', null, 'Check 只读：不下载，不修改目标目录');
+    }
+    if (a.consent) {
+      const ver = snap.update ? ' v' + snap.update.version : '';
+      add('同意并下载' + ver, 'primary', 'consent', { approve: true });
+      add('稍后再说', 'ghost', 'consent', { approve: false });
+      const note = document.createElement('span');
+      note.className = 'action-note';
+      note.textContent = 'AwaitingConsent：拒绝会回到 Idle，不产生错误';
+      area.appendChild(note);
+    }
+    if (a.cancel) {
+      busyNote(snap.state === 'Checking' ? '正在检查更新…' : '正在下载或校验…');
+      add('取消当前任务', 'danger', 'cancel', null);
+    }
+    if (a.install_now || a.wait_exit) {
+      add('立即安装', 'primary', 'install_now', null);
+      add('等待退出后安装', 'secondary', 'wait_exit', null);
+      const note = document.createElement('span');
+      note.className = 'action-note';
+      note.textContent = 'ReadyToInstall：选择生命周期路径';
+      area.appendChild(note);
+    }
+    if (a.simulate_exit) {
+      add('模拟应用退出并安装', 'primary', 'simulate_exit', null, 'WaitingForExit：真实宿主等待应用退出，这里点击模拟');
+    }
+    if (snap.state === 'Installing' || snap.state === 'Recovering') {
+      busyNote(snap.state === 'Installing' ? '正在安装并确认新版本…' : '正在恢复并确认版本…');
+    }
+    if (a.reset) {
+      const cls = snap.terminal ? 'primary' : 'ghost';
+      add(snap.terminal ? '开始新演示' : '重置演示', cls, 'reset', { scenario: snap.scenario });
+    }
+    if (snap.state === 'Idle' && !a.check) {
+      const note = document.createElement('span');
+      note.className = 'action-note';
+      note.textContent = '空闲：等待检查请求';
+      area.appendChild(note);
+    }
+  }
+
+  function renderUpdateBox(snap) {
+    const box = $('update-box');
+    if (!snap.update) { box.hidden = true; box.innerHTML = ''; return; }
+    const u = snap.update;
+    const shortSha = u.asset && u.asset.sha256 ? u.asset.sha256.slice(0, 12) + '…' : '';
+    const label = ['ReadyToInstall', 'WaitingForExit', 'Installing', 'Recovering', 'Completed', 'RolledBack', 'Failed'].includes(snap.state)
+      ? '本次更新' : '发现新版本';
+    box.hidden = false;
+    box.className = 'notice-box info';
+    box.innerHTML =
+      '<div class="notice-title">' + label + ' <code class="code-chip">v' + esc(u.version) + '</code>' +
+      '<span class="code-chip">' + esc(u.channel || snap.channel) + '</span>' +
+      (u.mandatory ? '<span class="code-chip">mandatory</span>' : '') + '</div>' +
+      (u.notes ? '<div class="notice-notes">' + esc(u.notes) + '</div>' : '') +
+      '<div class="notice-meta">制品：' + esc(u.asset && u.asset.name) +
+      ' · ' + fmtBytes(u.asset && u.asset.size) +
+      (shortSha ? ' · sha256 ' + esc(shortSha) : '') +
+      ' · 平台 ' + esc((u.asset && u.asset.os) + '/' + (u.asset && u.asset.arch)) + '</div>';
+  }
+
+  function renderResultBox(snap) {
+    const box = $('result-box');
+    if (!snap.result && !snap.failure) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    if (snap.failure) {
+      box.className = 'notice-box danger';
+      box.innerHTML =
+        '<div class="notice-title">更新失败 <span class="code-chip">' + esc(snap.failure.code) + '</span></div>' +
+        '<div class="notice-notes">' + esc(snap.failure.message) + '</div>';
+      return;
+    }
+    const r = snap.result;
+    let tone = 'info';
+    let title = '结果';
+    if (r.status === 'updated') { tone = 'ok'; title = '更新完成'; }
+    else if (r.status === 'rolled_back') { tone = 'warn'; title = '已确认旧版本可用'; }
+    else if (r.status === 'up_to_date') { tone = 'ok'; title = '已是最新版本'; }
+    box.className = 'notice-box ' + tone;
+    box.innerHTML =
+      '<div class="notice-title">' + esc(title) +
+      (r.version ? ' <code class="code-chip">v' + esc(r.version) + '</code>' : '') + '</div>' +
+      '<div class="notice-notes">' + esc(r.message || '') + '</div>' +
+      (r.previous_version && r.version && r.previous_version !== r.version
+        ? '<div class="notice-meta">版本变化：' + esc(r.previous_version) + ' → ' + esc(r.version) + '</div>' : '');
+  }
+
+  function renderProgress(snap) {
+    const box = $('progress-box');
+    const p = snap.progress || { active: false, bytes: 0, total: 0, percent: 0 };
+    const show = !!p.active || ((p.percent || 0) > 0 && !snap.terminal) ||
+      ['Downloading', 'Verifying', 'Installing', 'Recovering'].includes(snap.state);
+    box.hidden = !show;
+    if (!show) return;
+    const labels = { download: '下载制品', verify: '校验制品', install: '安装', recover: '恢复确认' };
+    $('progress-phase').textContent = labels[p.phase] || (p.active ? '处理中' : '等待生命周期决策');
+    const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+    $('progress-fill').style.width = pct + '%';
+    let text = Math.round(pct) + '%';
+    if (p.total > 0) text += ' · ' + fmtBytes(p.bytes || 0) + ' / ' + fmtBytes(p.total);
+    $('progress-text').textContent = text;
+  }
+
+  function renderPath(snap) {
+    const el = $('state-path');
+    el.innerHTML = '';
+    const seq = ['Idle'];
+    for (const tr of snap.transitions || []) seq.push(tr.to);
+    seq.forEach((st, i) => {
+      if (i > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'path-arrow';
+        arrow.textContent = '→';
+        el.appendChild(arrow);
+      }
+      const chip = document.createElement('span');
+      chip.className = 'path-state' + (i === seq.length - 1 && st === snap.state ? ' current' : '');
+      chip.textContent = st;
+      el.appendChild(chip);
+    });
+  }
+
+  function renderModules(snap) {
+    const host = $('modules-list');
+    host.innerHTML = '';
+    for (const m of snap.modules || []) {
+      const item = document.createElement('div');
+      item.className = 'module-item';
+      item.innerHTML =
+        '<div class="module-icon">' + (icons[m.id] || '') + '</div>' +
+        '<div class="module-body">' +
+        '<div class="module-top"><strong>' + esc(m.name) + '</strong>' +
+        '<span class="status-pill" title="' + esc(m.status) + '">' + esc(m.status) + '</span></div>' +
+        '<p class="module-desc">' + esc(m.description) + '</p>' +
+        '<p class="module-detail">' + esc(m.detail) + '</p>' +
+        '</div>';
+      host.appendChild(item);
+    }
+  }
+
+  function renderScheduler(snap) {
+    const s = snap.scheduler || { enabled: false, interval_seconds: 30, startup_check: false, channel: 'stable' };
+    $('sched-state').textContent = s.enabled ? '已启用' : '默认关闭';
+    if (!ui.schedDirty) {
+      $('sched-enabled').checked = !!s.enabled;
+      $('sched-startup').checked = !!s.startup_check;
+      const sel = $('sched-interval');
+      const want = String(s.interval_seconds || 30);
+      if (!Array.from(sel.options).some((o) => o.value === want)) {
+        const opt = document.createElement('option');
+        opt.value = want;
+        opt.textContent = want + ' 秒';
+        sel.appendChild(opt);
+      }
+      sel.value = want;
+    }
+    let hint = '默认关闭；仅在控制器处于 Idle 时触发。通道：' + (s.channel || 'stable') + '。';
+    if (s.enabled) {
+      hint = '已启用：每 ' + (s.interval_seconds || 0) + ' 秒；通道 ' + (s.channel || 'stable') +
+        (s.next_check ? '；下次 ' + fmtTime(s.next_check) : '') + '。';
+    }
+    $('sched-hint').textContent = hint;
+  }
+
+  function renderEnv(snap) {
+    const rows = [
+      ['当前版本', snap.current_version || '-'],
+      ['已安装版本', snap.installed_version || '-'],
+      ['目标版本', snap.target_version || '-'],
+      ['通道', snap.channel || '-'],
+      ['更新源', snap.feed_url || '-'],
+      ['目标目录', snap.target_path || '-'],
+      ['状态目录', snap.state_dir || '-'],
+    ];
+    $('env-list').innerHTML = rows.map(([k, v]) =>
+      '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('');
+  }
+
+  function renderLogs(snap) {
+    const logs = snap.logs || [];
+    $('log-count').textContent = String(logs.length);
+    const last = logs.length ? logs[logs.length - 1].time : '';
+    const key = snap.run_id + '|' + logs.length + '|' + last;
+    if (key === ui.logsKey) return;
+    ui.logsKey = key;
+    const list = $('log-list');
+    const stick = list.scrollHeight - list.scrollTop - list.clientHeight < 48;
+    if (!logs.length) {
+      list.innerHTML = '<div class="log-empty">暂无日志</div>';
+      return;
+    }
+    list.innerHTML = logs.map((e) => {
+      const kind = e.kind || 'log';
+      const label = kindLabel[kind] || kind;
+      const phase = e.phase ? '[' + esc(e.phase) + '] ' : '';
+      return '<div class="log-row">' +
+        '<span class="log-time">' + esc(fmtTime(e.time)) + '</span>' +
+        '<span class="log-kind ' + esc(kind) + '">' + esc(label) + '</span>' +
+        '<span class="log-msg">' + phase + esc(e.message) + '</span>' +
+        '</div>';
+    }).join('');
+    if (stick) list.scrollTop = list.scrollHeight;
+  }
+
+  function render(snap) {
+    if (!snap) return;
+    ui.snap = snap;
+    showBanner('');
+
+    const stateChanged = snap.state !== ui.lastState;
+    if (stateChanged || !ui.selectedState) {
+      ui.selectedState = snap.state;
+      ui.lastState = snap.state;
+    }
+
+    const info = ui.stateMap.get(snap.state) || { title: snap.state, summary: '' };
+    $('state-badge').textContent = snap.state;
+    $('state-title').textContent = info.title || snap.state;
+    $('state-desc').textContent = info.summary || '';
+    $('terminal-tag').hidden = !snap.terminal;
+    $('state-hero').dataset.tone = info.tone || 'idle';
+
+    const sel = $('scenario-select');
+    if (sel.options.length) {
+      sel.value = snap.scenario;
+      sel.disabled = !(snap.actions && snap.actions.reset);
+    }
+    const resetBtn = $('reset-btn');
+    resetBtn.hidden = !(snap.actions && snap.actions.reset);
+    resetBtn.disabled = !!ui.pending;
+
+    $('run-strip').innerHTML = [
+      ['当前', 'v' + (snap.current_version || '-')],
+      ['目标', 'v' + (snap.target_version || '-')],
+      ['通道', snap.channel || '-'],
+      ['状态转换', String((snap.transitions || []).length) + ' 次'],
+    ].map(([k, v]) => '<span class="run-chip">' + esc(k) + ' <code>' + esc(v) + '</code></span>').join('');
+
+    renderProgress(snap);
+    renderUpdateBox(snap);
+    renderResultBox(snap);
+    renderActions(snap);
+    renderPath(snap);
+    renderStateMapAndDetail();
+    renderModules(snap);
+    renderScheduler(snap);
+    renderEnv(snap);
+    renderLogs(snap);
+  }
+
+  async function doReset() {
+    if (!ui.snap || !ui.snap.actions || !ui.snap.actions.reset) return;
+    await actReset(ui.snap.scenario);
+  }
+
+  async function actReset(scenario) {
+    ui.pending = true;
+    flashError('');
+    try {
+      const next = await postAction('reset', { scenario });
+      ui.pending = false;
+      ui.schedDirty = false;
+      ui.selectedState = null;
+      ui.lastState = null;
+      ui.logsKey = '';
+      render(next);
+    } catch (err) {
+      ui.pending = false;
+      flashError(String(err.message || err));
+      renderActions(ui.snap);
+    }
+  }
+
+  function wire() {
+    $('scenario-select').addEventListener('change', (ev) => {
+      const scenario = ev.target.value;
+      if (ui.snap && scenario === ui.snap.scenario) return;
+      actReset(scenario);
+    });
+    $('reset-btn').addEventListener('click', doReset);
+
+    $('eco-filters').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.filter');
+      if (!btn) return;
+      ui.ecoFilter = btn.dataset.p;
+      $('eco-filters').querySelectorAll('.filter').forEach((b) => b.classList.toggle('active', b === btn));
+      applyEcoFilter();
+    });
+
+    ['sched-enabled', 'sched-interval', 'sched-startup'].forEach((id) => {
+      $(id).addEventListener('change', () => { ui.schedDirty = true; });
+    });
+    $('sched-apply').addEventListener('click', async () => {
+      const enabled = $('sched-enabled').checked;
+      const interval = Number($('sched-interval').value) || 30;
+      const startup = $('sched-startup').checked;
+      ui.pending = true;
+      flashError('');
+      $('sched-apply').disabled = true;
+      try {
+        const next = await postAction('scheduler', {
+          enabled: enabled,
+          interval_seconds: interval,
+          startup_check: startup,
+        });
+        ui.pending = false;
+        ui.schedDirty = false;
+        $('sched-apply').disabled = false;
+        render(next);
+      } catch (err) {
+        ui.pending = false;
+        $('sched-apply').disabled = false;
+        flashError(String(err.message || err));
+      }
+    });
+
+    $('state-map').addEventListener('click', (ev) => {
+      const chip = ev.target.closest('.state-chip');
+      if (!chip) return;
+      ui.selectedState = chip.dataset.state;
+      renderStateMapAndDetail();
+    });
+  }
+
+  async function start() {
+    wire();
+    if (!token) {
+      setConn(false, '缺少令牌');
+      showBanner('缺少会话令牌，请使用终端打印的带 token 的本机地址打开页面。');
+      return;
+    }
+    try {
+      const meta = await getJSON('/api/meta');
+      renderMeta(meta);
+    } catch (err) {
+      setConn(false, '无法读取元数据');
+      showBanner('无法读取演示元数据：' + (err.message || err));
+      return;
+    }
+    try {
+      const snap = await getJSON('/api/state');
+      render(snap);
+    } catch (err) {
+      setConn(false, '无法读取状态');
+      showBanner('无法读取演示状态：' + (err.message || err));
+      return;
+    }
+
+    const es = new EventSource('/api/events?token=' + encodeURIComponent(token));
+    es.onopen = () => setConn(true, '实时连接');
+    es.onerror = () => setConn(false, '连接中断，重连中…');
+    es.addEventListener('state', (ev) => {
+      try {
+        render(JSON.parse(ev.data));
+        setConn(true, '实时连接');
+      } catch (err) {
+        showBanner('解析状态事件失败：' + (err.message || err));
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

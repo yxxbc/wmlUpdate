@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "showcase": "WML Showcase",
+  "generated_at": "2026-12-17T13:09:52Z",
+  "platform": "darwin/arm64",
+  "go_version": "go1.27.5",
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "scenarios": [
+    {
+      "id": "go-host-directory-update",
+      "title": "Go host · transactional directory update",
+      "summary": "A minimal Go host runs Check and Apply against a signed self-hosted feed. The installer stages the archive, swaps directories atomically and records a rollback backup.",
+      "language": "go",
+      "surface": "go-sdk",
+      "command": "go run ./cmd/wml-showcase --only go-host-directory-update",
+      "status": "verified",
+      "duration_ms": 369,
+      "verified": [
+        "Check selected the signed 2.0.0 release",
+        "Apply installed 2.0.0 into a directory target",
+        "state records 2.0.0 with one retained 1.0.0 backup"
+      ],
+      "output": [
+        "check: 1.0.0 -> 2.0.0 (available=true)",
+        "apply: 1.0.0 -> 2.0.0 (updated)",
+        "installed: 2.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-2.0.0.zip",
+        "artifact_sha256": "0854860b189b068d0bce9cca32480eb809eee15a44337a28cecfa8aee3de261f",
+        "artifact_size": 553,
+        "backups": 1,
+        "release": "2.0.0"
+      }
+    },
+    {
+      "id": "python-sidecar-self-update",
+      "title": "Python host · zero-dependency sidecar adapter",
+      "summary": "A Python host uses the NDJSON sidecar adapter to check and apply the same signed release without importing Go.",
+      "language": "python",
+      "surface": "ndjson",
+      "command": "go run ./cmd/wml-showcase --only python-sidecar-self-update",
+      "status": "verified",
+      "duration_ms": 678,
+      "verified": [
+        "Python adapter streamed NDJSON events from the real CLI",
+        "the signed artifact was verified and installed",
+        "host code stayed a thin wrapper around Check and Apply"
+      ],
+      "output": [
+        "$ /opt/homebrew/bin/python3 showcase/hosts/python/app.py",
+        "check: 1.0.0 -> 2.0.0 (update_available)",
+        "apply: 1.0.0 -> 2.0.0 (updated)",
+        "installed: 2.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-2.0.0.zip",
+        "artifact_sha256": "0854860b189b068d0bce9cca32480eb809eee15a44337a28cecfa8aee3de261f",
+        "artifact_size": 553,
+        "backups": 1,
+        "release": "2.0.0"
+      }
+    },
+    {
+      "id": "node-sidecar-self-update",
+      "title": "Node.js host · ESM sidecar adapter",
+      "summary": "A Node.js host uses the ESM adapter to check and apply the same release over the argv-based sidecar protocol.",
+      "language": "javascript",
+      "surface": "ndjson",
+      "command": "go run ./cmd/wml-showcase --only node-sidecar-self-update",
+      "status": "verified",
+      "duration_ms": 150,
+      "verified": [
+        "Node.js adapter parsed NDJSON line by line",
+        "the sidecar verified and installed the signed artifact",
+        "the host saw the terminal result through a typed API"
+      ],
+      "output": [
+        "$ /opt/homebrew/bin/node showcase/hosts/node/app.mjs",
+        "check: 1.0.0 -> 2.0.0 (update_available)",
+        "apply: 1.0.0 -> 2.0.0 (updated)",
+        "installed: 2.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-2.0.0.zip",
+        "artifact_sha256": "0d19039dd2fcee9f0137de39fb994472c3015ab6076064af9a5694c8195f6aaf",
+        "artifact_size": 553,
+        "backups": 1,
+        "release": "2.0.0"
+      }
+    },
+    {
+      "id": "rollback-drill",
+      "title": "Release rollback · restore the previous tree",
+      "summary": "After installing 2.0.0, the CLI restores the retained 1.0.0 backup and records the rollback in durable state.",
+      "language": "cli",
+      "surface": "ndjson",
+      "command": "go run ./cmd/wml-showcase --only rollback-drill",
+      "status": "verified",
+      "duration_ms": 82,
+      "verified": [
+        "update installed 2.0.0 and retained a 1.0.0 backup",
+        "rollback restored the 1.0.0 directory tree",
+        "state records 1.0.0 with no remaining backup"
+      ],
+      "output": [
+        "update: 1.0.0 -> 2.0.0 (updated)",
+        "rollback: 2.0.0 -> 1.0.0 (rolled_back)",
+        "installed content: 1.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-2.0.0.zip",
+        "artifact_sha256": "0d19039dd2fcee9f0137de39fb994472c3015ab6076064af9a5694c8195f6aaf",
+        "artifact_size": 553,
+        "backups": 0,
+        "release": "1.0.0",
+        "rolled_back_version": "1.0.0",
+        "updated_version": "2.0.0"
+      }
+    },
+    {
+      "id": "snapshot-integrity",
+      "title": "Checked snapshot · source changes after Check",
+      "summary": "The SDK checks 2.0.0, the feed is then replaced with 3.0.0, and Apply still installs the original checked 2.0.0 snapshot.",
+      "language": "go",
+      "surface": "go-sdk",
+      "command": "go run ./cmd/wml-showcase --only snapshot-integrity",
+      "status": "verified",
+      "duration_ms": 71,
+      "verified": [
+        "Check captured 2.0.0 before the feed changed",
+        "the manifest was replaced with 3.0.0 in the meantime",
+        "Apply installed the original 2.0.0 snapshot without fetching 3.0.0"
+      ],
+      "output": [
+        "check: 1.0.0 -> 2.0.0 (update_available)",
+        "feed replaced with 3.0.0 after check",
+        "apply: 1.0.0 -> 2.0.0 (updated)",
+        "3.0.0 artifact requests: 0",
+        "installed content: 2.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-3.0.0.zip",
+        "artifact_sha256": "d356914fb00e9e79a597111da8e11e1a42cca6159f8a213b191980f9780e0bb8",
+        "artifact_size": 553,
+        "backups": 1,
+        "release": "2.0.0",
+        "v3_artifact_fetches": 0
+      }
+    },
+    {
+      "id": "http-api-update-job",
+      "title": "Long-lived shell · loopback HTTP job and SSE",
+      "summary": "A supervised serve process accepts an authenticated update job, streams SSE events and exposes the terminal result.",
+      "language": "any",
+      "surface": "http-api",
+      "command": "go run ./cmd/wml-showcase --only http-api-update-job",
+      "status": "verified",
+      "duration_ms": 288,
+      "verified": [
+        "serve emitted a ready line with a generated token",
+        "POST /v1/update returned 202 with a job id",
+        "SSE delivered 6 events with a terminal result",
+        "GET /v1/jobs/{id} reported succeeded with the updated result"
+      ],
+      "output": [
+        "POST /v1/check -> 200 update_available",
+        "POST /v1/update -> 202 job 81b453539b197fed585bb5d1",
+        "GET /v1/jobs/81b453539b197fed585bb5d1/events -> 6 events, terminal result",
+        "GET /v1/jobs/81b453539b197fed585bb5d1 -> succeeded (1.0.0 -> 2.0.0)",
+        "installed content: 2.0.0"
+      ],
+      "observed": {
+        "artifact_name": "app-2.0.0.zip",
+        "artifact_sha256": "0d19039dd2fcee9f0137de39fb994472c3015ab6076064af9a5694c8195f6aaf",
+        "artifact_size": 553,
+        "backups": 1,
+        "job_id": "81b453539b197fed585bb5d1",
+        "release": "2.0.0",
+        "sse_events": 6
+      }
+    }
+  ]
+}
