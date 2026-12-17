@@ -11,7 +11,9 @@
   <a href="https://github.com/yxxbc/wmlUpdate/releases/latest"><img src="https://img.shields.io/github/v/release/yxxbc/wmlUpdate?label=release" alt="Release"></a>
 </p>
 
-面向 Go 应用的轻量更新**库**，附带发版 CLI，以及供其他语言使用的可选 sidecar。
+轻量的跨平台软件更新组件：提供原生 **Go SDK**、发版 CLI，以及供其他语言使用的可选 sidecar 与多语言适配器。
+
+**WML** 最初取自 Windows、macOS、Linux 的首字母，如今是独立的开源软件品牌，专注于跨平台软件维护与更新工具；它不局限于这些平台，也不局限于 Go——**WML Update** 诞生于 Go，并通过 SDK、发布 CLI、Sidecar 与多语言适配器服务更广泛的宿主生态。**WML Update** 是目前的核心产品。
 
 将它作为依赖嵌入，只向应用暴露两个操作：
 
@@ -61,14 +63,19 @@ result, err := u.Apply(ctx, update, wmlupdate.ApplyOptions{})
 - **Go 库**：公开 API 只有 `Check` 和 `Apply`。
 - **低侵入**：无守护进程、无服务、无 UI 框架、无事件循环绑定。
 - **Windows / macOS / Linux**，`amd64` / `arm64`；可选 sidecar 为单个 CGO-free 二进制。
-- **GitHub Releases 或自托管静态清单**两种更新源，支持有序**多源链**与同版本/
-  同 SHA-256 的镜像故障切换。
+- **GitHub Releases 或自托管静态清单**两种更新源，支持有序**多源链**、并发选新、
+  带健康评分的自适应镜像池与同版本/同 SHA-256 的镜像故障切换。
 - **所有安装包强制 SHA-256**，可选 **Ed25519 分离签名**、HTTPS 与域名白名单。
 - **目录/单文件事务化安装**，保留备份、崩溃恢复和回滚数据。
 - **安全解压**：路径穿越、符号链接逃逸、硬链接、特殊文件、条目/膨胀限制。
 - **断点续传**、有界重试、大文件并行 Range 下载、停滞检测与显式代理配置。
 - **Windows 延迟应用**：应用仍在运行时也可替换；可选 macOS 签名连续性、隔离清理与 ad-hoc 签名。
 - **发版工具**：归档、哈希、签名、清单和校验文件生成。
+- **可选外部包管理器适配器（WUAP v1）**：将 `managed`/`auto` 安装路由给本机适配器，使用受限的检查计划，失败时不会回退到 WML 覆盖安装（[包管理器适配器指南](docs/zh/adapters.md)）。
+- **接入生态**：Python、Node.js、Rust、Ruby、Java、Deno、Perl、Swift、C#、PHP 零依赖适配器与机器可读目录（[生态文档](docs/zh/ecosystem.md)）；WML Update 诞生于 Go，但更新引擎不绑定 Go，可持续扩展更多宿主语言。
+- **可复现案例**：[WML Showcase](https://wml.yxxbc.bid/showcase/)，`go run ./cmd/wml-showcase` 运行真实宿主与签名源并记录证据；交互演示应用 `go run ./showcase/app`（[WML Kit 设计](docs/zh/kit.md) · [Showcase 演示](docs/zh/showcase.md)）。
+- **稳定性实验室**：真实子进程中断矩阵、网络故障注入、并发写入与长循环，`go run ./cmd/wml-lab --quick`（[说明](docs/stability-lab.md)）。
+- **WML Identity（设计草案）**：[单设备优先的身份与恢复设计](docs/zh/identity.md)，目前仅为文档，不是 WML Update 的运行依赖。
 
 ## 平台范围
 

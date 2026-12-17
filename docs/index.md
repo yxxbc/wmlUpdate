@@ -34,3 +34,14 @@ Check with a build older than your release. Verify the selected version and arti
 - [Understand verification and rollback safeguards](security.md)
 - [Diagnose a failed update](troubleshooting.md)
 - [Check package manager compatibility](package-managers.md)
+- [Route updates through an external package-manager adapter](adapters.md)
+
+## About WML
+
+WML originated as the initials of Windows, macOS and Linux and is now an
+independent open-source software brand focused on cross-platform maintenance
+and update tooling. It is not limited to those platforms or to Go: WML Update
+was born in Go and reaches other languages through its SDK, release CLI,
+sidecar and adapters. WML Update is the current core product.
+
+- [WML Identity design draft](https://github.com/yxxbc/wmlUpdate/blob/main/docs/identity.md) — repository design document, documentation only.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="WML Update — 为 Windows、macOS 和 Linux 应用提供校验、安装和回滚能力的轻量 Go 更新库。">
+<meta name="description" content="WML Update — WML 品牌下的轻量跨平台软件更新组件，提供 Go SDK、发版 CLI 与多语言 Sidecar/适配器。">
 <title>WML Update · 跨平台应用更新</title>
 <link rel="icon" href="/brand/favicon.png">
 <link rel="stylesheet" href="/brand/home.css">
@@ -15,6 +15,7 @@
 <a class="logo" href="/"><img src="/brand/logo.png" width="40" height="40" alt="">WML Update</a>
 <a data-en="Docs" href="/latest/zh/" data-href="/latest/">使用文档</a>
 <a data-en="Releases" href="https://github.com/yxxbc/wmlUpdate/releases">版本下载</a>
+<a data-en="Showcase" href="/showcase/">案例展示</a>
 <a href="https://github.com/yxxbc/wmlUpdate">GitHub ↗</a>
 <button id="lang" type="button">English</button>
 </nav>
@@ -24,7 +25,7 @@
 <div>
 <a class="version" href="https://github.com/yxxbc/wmlUpdate/releases/tag/v@VERSION@"><i></i> v@VERSION@ <span data-en="Stable release">稳定版</span> ↗</a>
 <h1><span data-en="Ship updates.">交付更新，</span><br><span data-en="Keep control.">不接管应用。</span></h1>
-<p data-en="A lightweight Go library for Windows, macOS and Linux. WML Update verifies and installs each release. Your app decides when to check, ask and restart.">为 Windows、macOS 和 Linux 构建的轻量 Go 更新库。WML Update 负责校验与安装，何时检查、如何提示、是否重启，由你的应用决定。</p>
+<p data-en="A lightweight cross-platform update component with a native Go SDK, release CLI and sidecar/adapters for other languages. WML Update verifies and installs each release. Your app decides when to check, ask and restart.">轻量的跨平台软件更新组件，提供原生 Go SDK、发版 CLI 以及面向其他语言的 Sidecar/适配器。WML Update 负责校验与安装，何时检查、如何提示、是否重启，由你的应用决定。</p>
 <div class="actions">
 <a class="primary" href="/latest/zh/start/" data-href="/latest/sdk/" data-en="Get started →">快速接入 →</a>
 <a href="/latest/integration/" data-en="Other languages">其他语言接入</a>
@@ -70,15 +71,21 @@ wml-update --config updater.json --json <b>update</b></code></pre>
 </section>
 <section class="wrap guides">
 <h2 data-en="Integration guides">接入指南</h2>
+<a href="/showcase/" data-en="Showcase: reproducible integration runs">WML Showcase · 可复现的接入案例</a>
+<a href="/latest/zh/ecosystem/" data-href="/latest/ecosystem/" data-en="Integration Ecosystem and adapters">接入生态与适配器</a>
 <a href="/latest/github-releases/" data-en="Publish with GitHub Releases">通过 GitHub Releases 发布</a>
 <a href="/latest/self-hosting/" data-en="Host a signed update feed">自托管签名更新源</a>
 <a href="/latest/security/" data-en="Verify downloads and protect installations">下载校验与安装安全</a>
 <a href="/latest/zh/package-managers/" data-href="/latest/package-managers/" data-en="Package manager support">包管理器兼容性</a>
 </section>
+<section class="wrap brand-note">
+<p data-en="WML originated as the initials of Windows, macOS and Linux and is now an independent open-source brand for cross-platform maintenance and update tooling. It is not limited to those platforms or to Go: WML Update was born in Go and reaches other languages through its SDK, CLI, sidecar and adapters. WML Update is the current core product.">WML 最初取自 Windows、macOS、Linux 的首字母，如今是独立的开源软件品牌，专注于跨平台软件维护与更新工具；它不局限于这些平台，也不局限于 Go——WML Update 诞生于 Go，并通过 SDK、CLI、Sidecar 和多语言适配器服务更广泛的宿主生态。WML Update 是目前的核心产品。</p>
+</section>
 </main>
 <footer class="wrap"><span>WML Update · Apache-2.0</span>
 <a href="/latest/zh/" data-href="/latest/" data-en="Stable docs">稳定版手册</a>
 <a href="/dev/zh/" data-href="/dev/" data-en="Development docs">开发版手册</a>
+<a href="/showcase/" data-en="Showcase">案例展示</a>
 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/docs/PROJECT.md" data-en="Project files ↗">项目资料 ↗</a></footer>
 </body>
 </html>

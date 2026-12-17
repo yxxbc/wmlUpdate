@@ -30,8 +30,15 @@
 
 ## 常用任务
 
+- [WML Identity 设计草案](https://github.com/yxxbc/wmlUpdate/blob/main/docs/zh/identity.md)（仓库设计文档，仅文档）
+- [接入生态](ecosystem.md)
 - [查询包管理器兼容性](package-managers.md)
+- [通过外部包管理器适配器路由更新](adapters.md)
 - [迁移到其他更新器](../migration.md)
 - [配置字段（英文）](../configuration.md)
 - [安装安全（英文）](../security.md)
 - [故障排查（英文）](../troubleshooting.md)
+
+## 关于 WML
+
+WML 最初取自 Windows、macOS、Linux 的首字母，如今是独立的开源软件品牌，专注于跨平台软件维护与更新工具；它不局限于这些平台，也不局限于 Go——WML Update 诞生于 Go，并通过 SDK、发布 CLI、Sidecar 与多语言适配器服务更广泛的宿主生态。WML Update 是目前的核心产品。

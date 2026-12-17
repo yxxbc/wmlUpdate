@@ -6,6 +6,55 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `source.type: mirrors`, an additive health-scored pool of leaf GitHub/static
+  sources with failure penalties, cooldown/recovery probes and persisted
+  best-effort health state under the metadata cache. Selection changes
+  availability only; version and SHA-256 remain checked contracts.
+- Spark Store / APTSS reference adapter (WUAP v1) under
+  `examples/adapters/spark_aptss/`, using verified `apt list --upgradable`,
+  `apt download --print-uris`, SHA512 verification and Spark's
+  `pkexec shell-caller ssinstall` entry point. Live-validated with an actual
+  `fastfetch` upgrade and package-level restore on Linux Mint 27 / Spark Store
+  5.3.9; APM, rollback and non-SemVer Debian versions are explicitly unsupported.
+- Integration ecosystem catalog (`ecosystem/catalog.json`) with zero-dependency
+  Python and Node.js adapters for NDJSON and the loopback HTTP/SSE API, plus
+  real-CLI conformance tests and a Chinese ecosystem guide.
+- Rust, Ruby, Java, Deno, Perl, Swift, C# and PHP adapters in `ecosystem/` with
+  real-CLI conformance tests; Rust, Java, Perl, Swift, C# and PHP wrap the
+  NDJSON sidecar, while Ruby and Deno also cover the loopback HTTP/SSE API. The
+  lab ecosystem suite now runs all official adapters.
+- WML Showcase (`cmd/wml-showcase`, `showcase/`) with runnable Go, Python and
+  Node.js hosts, rollback, snapshot-integrity and HTTP job scenarios, recorded
+  evidence in `showcase/results.json`, and a generated website page at
+  `/showcase/`.
+- Stability lab (`cmd/wml-lab`, `internal/lab`) with real child processes killed
+  at `wmlab`-tagged transaction boundaries, injectable HTTP faults, concurrent
+  writer and coalesced-check scenarios, update/rollback and backup-retention
+  soak runs, and structured JSON reports.
+- Documentation for the integration ecosystem, showcase and stability lab.
+- WML external package-manager adapter protocol (WUAP v1) specification:
+  additive `manager_adapters` configuration Schema, adapter protocol JSON Schema,
+  ADR 0008, example configuration and English/Chinese adapter guides for routing
+  managed installations to native package-manager adapters.
+- Clarified WML branding across READMEs, the manual and the website: WML
+  originated as the initials of Windows, macOS and Linux, is now an independent
+  brand not limited to those platforms or to Go, and WML Update—born in Go—is
+  extending beyond Go through its language-neutral engine and adapters. Added
+  the single-device-first WML Identity design draft in English and Chinese;
+  Identity remains documentation only and does not change SDK/CLI behavior.
+- `wml-update keygen` now reports the SHA-256 public-key fingerprint and an
+  explicit local-only (L0) recovery reminder in human and JSON output; `sign`
+  and `publish` warn when a POSIX private key file is group/other accessible.
+
+### Fixed
+
+- Recovery recognizes an activated first install whose committed journal write
+  was interrupted, using a backward-compatible `target_existed` journal field,
+  and records the installed version instead of leaving the new target
+  unrecorded.
+
 ## [1.4.0] - 2026-12-17
 
 ### Fixed

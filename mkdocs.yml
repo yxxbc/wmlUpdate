@@ -15,6 +15,12 @@ exclude_docs: |
   /versioning.md
   /roadmap.md
   /release-signing.md
+  /documentation-split.md
+  /adapters/spark-research.md
+  /identity.md
+  /zh/identity.md
+  /zh/kit.md
+  /zh/showcase.md
 
 theme:
   name: material
@@ -85,10 +91,14 @@ nav:
   - Get started:
       - Go SDK: sdk.md
       - Other languages: integration.md
+      - Integration Ecosystem: ecosystem.md
       - Integration cookbook: cookbook.md
+  - Showcase: showcase.md
   - Package managers: package-managers.md
+  - Package manager adapters: adapters.md
   - Reference:
       - Configuration: configuration.md
+      - Stability lab: stability-lab.md
       - Go API ↗: https://pkg.go.dev/github.com/yxxbc/wmlUpdate
       - Troubleshooting: troubleshooting.md
   - Publishing:
@@ -101,7 +111,9 @@ nav:
   - 中文指南:
       - 首页: zh/index.md
       - 快速接入: zh/start.md
+      - 生态接入: zh/ecosystem.md
       - 包管理器: zh/package-managers.md
+      - 包管理器适配器: zh/adapters.md
       - 迁移指南: migration.md
 
 extra:

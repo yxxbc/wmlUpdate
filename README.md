@@ -11,8 +11,14 @@
   <a href="https://github.com/yxxbc/wmlUpdate/releases/latest"><img src="https://img.shields.io/github/v/release/yxxbc/wmlUpdate?label=release" alt="Release"></a>
 </p>
 
-A lightweight update **library** for Go applications, with a release CLI and an
-optional sidecar for other languages.
+A lightweight cross-platform update component: a native **Go SDK**, a release
+CLI and an optional sidecar with adapters for other languages.
+
+**WML** originated as the initials of Windows, macOS and Linux and is now an
+independent open-source software brand focused on cross-platform maintenance
+and update tooling. It is not limited to those platforms or to Go: **WML Update**
+was born in Go and reaches other host languages through its SDK, release CLI,
+sidecar and language adapters. **WML Update** is the current core product.
 
 Embed it as a dependency and expose only two operations to your app:
 
@@ -71,7 +77,8 @@ The same engine is exposed as:
 - **Windows, macOS and Linux**, `amd64` and `arm64`, using one CGO-free binary
   for the optional sidecar.
 - **GitHub Releases or self-hosted static manifests**, with an ordered **source
-  chain**, opt-in concurrent newest discovery and same-version/SHA-256 mirror failover.
+  chain**, opt-in concurrent newest discovery, health-scored adaptive mirror
+  pools and same-version/SHA-256 mirror failover.
 - **SHA-256 for every artifact**, optional **Ed25519 detached signatures**,
   TLS enforcement and host allowlists.
 - **Transactional directory/file installs** with backups, crash recovery and
@@ -84,6 +91,10 @@ The same engine is exposed as:
 - **Deferred apply** for Windows when the application is still running, plus
   optional macOS signer continuity, quarantine removal and ad-hoc signing.
 - **Release tooling**: archive, hash, sign, manifest and checksum generation.
+- **Optional external package-manager adapters (WUAP v1)**: route `managed`/`auto`
+  installations to a local adapter using scoped checked plans, with no fallback to
+  WML overwrite installation. See the
+  [package manager adapter guide](docs/adapters.md).
 
 ## Platform scope
 
@@ -260,6 +271,31 @@ which provides a token-authenticated loopback HTTP API with jobs and SSE. See
 [integration](docs/integration.md), the [integration cookbook](docs/cookbook.md)
 and the [examples index](examples/README.md) for Python, Node.js, C#, shell, Go
 SDK and Go CLI examples, including the host lifecycle pattern and HTTP/SSE client.
+
+The [integration ecosystem](docs/ecosystem.md) adds zero-dependency Python,
+Node.js, Rust, Ruby, Java, Deno, Perl, Swift, C# and PHP adapters (`ecosystem/`),
+a machine-readable [`catalog.json`](ecosystem/catalog.json), and adapter
+conformance tests against the real CLI. WML Update was born in Go, but the
+update engine is language-neutral: more host languages can be added without
+changing the Core protocol.
+
+## Showcase and stability lab
+
+- **[WML Showcase](https://wml.yxxbc.bid/showcase/)** — curated, runnable host
+  journeys (Go, Python, Node.js, rollback, snapshot integrity, HTTP jobs) with
+  recorded evidence. Run locally with `go run ./cmd/wml-showcase`.
+- **Interactive demo app** — `go run ./showcase/app` serves a loopback web UI
+  that drives the WML Kit modules and update state machine against a signed
+  temporary feed using only the public Go SDK. See the
+  [WML Kit design guide (中文)](docs/zh/kit.md) and
+  [Showcase demo guide (中文)](docs/zh/showcase.md).
+- **Stability lab** — real child processes killed at transaction boundaries,
+  injectable network faults, concurrent writers, coalesced checks and soak
+  cycles. Run `go run ./cmd/wml-lab --quick`; see the
+  [stability lab guide](docs/stability-lab.md).
+- **WML Identity (design draft)** — future optional
+  [single-device-first identity and recovery design](docs/identity.md).
+  Documentation only: not implemented and not a dependency of WML Update.
 
 ## CLI commands
 
