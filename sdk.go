@@ -34,7 +34,8 @@ import (
 // Options configures an Updater.
 type Options struct {
 	// DetectManager runs in auto mode before mutations. Return an empty name
-	// to continue built-in detection. Errors prevent the operation.
+	// to continue built-in detection. Errors prevent the operation. A returned
+	// string is also matched against enabled adapter manager_ids.
 	DetectManager func(ctx context.Context, target string) (string, error)
 	// ConfigPath loads a complete updater.json configuration, including
 	// environment references and $schema support.
@@ -138,9 +139,56 @@ type Update struct {
 	Mandatory      bool      `json:"mandatory,omitempty"`
 	Prerelease     bool      `json:"prerelease,omitempty"`
 	Asset          Asset     `json:"asset"`
+	// Additive fields for package-manager adapter updates.
+	Backend *BackendInfo `json:"backend,omitempty"`
+	Target  *TargetInfo  `json:"target,omitempty"`
+	Plan    *PlanInfo    `json:"plan,omitempty"`
 
 	owner   *Updater
 	checked *engine.Check
+}
+
+// BackendInfo identifies the backend that handled an update.
+type BackendInfo struct {
+	Type      string `json:"type"`
+	ID        string `json:"id"`
+	ManagerID string `json:"manager_id,omitempty"`
+}
+
+// TargetInfo describes the native package target of an adapter update.
+type TargetInfo struct {
+	TargetID  string `json:"target_id,omitempty"`
+	PackageID string `json:"package_id"`
+	Version   string `json:"version,omitempty"`
+}
+
+// PlanTarget is one target in a validated adapter plan.
+type PlanTarget struct {
+	TargetID         string `json:"target_id"`
+	PackageID        string `json:"package_id"`
+	CurrentVersion   string `json:"current_version,omitempty"`
+	AvailableVersion string `json:"available_version"`
+}
+
+// PlanChange is one change in a validated adapter plan.
+type PlanChange struct {
+	PackageID  string   `json:"package_id"`
+	Action     string   `json:"action"`
+	From       string   `json:"from,omitempty"`
+	To         string   `json:"to,omitempty"`
+	RequiredBy []string `json:"required_by,omitempty"`
+	Reason     string   `json:"reason,omitempty"`
+}
+
+// PlanInfo is the validated native update plan exposed to hosts.
+type PlanInfo struct {
+	PlanID            string       `json:"plan_id"`
+	ExpiresAt         string       `json:"expires_at"`
+	Targets           []PlanTarget `json:"targets"`
+	Changes           []PlanChange `json:"changes"`
+	DownloadSize      int64        `json:"download_size"`
+	RequiresPrivilege bool         `json:"requires_privilege"`
+	Warnings          []string     `json:"warnings"`
 }
 
 // Asset describes the selected platform artifact.
@@ -200,6 +248,11 @@ type Result struct {
 	ArtifactPath    string `json:"artifact_path,omitempty"`
 	PlanID          string `json:"plan_id,omitempty"`
 	HelperPID       int    `json:"helper_pid,omitempty"`
+	// Additive fields for package-manager adapter updates.
+	Backend     *BackendInfo `json:"backend,omitempty"`
+	Target      *TargetInfo  `json:"target,omitempty"`
+	Plan        *PlanInfo    `json:"plan,omitempty"`
+	OperationID string       `json:"operation_id,omitempty"`
 }
 
 // Apply installs a release returned by Check. The exact checked release is
@@ -239,6 +292,10 @@ func (u *Updater) Apply(ctx context.Context, update *Update, opts ApplyOptions) 
 		ArtifactPath:    res.ArtifactPath,
 		PlanID:          res.PlanID,
 		HelperPID:       res.HelperPID,
+		Backend:         publicBackend(res.Backend),
+		Target:          publicTarget(res.Target),
+		Plan:            publicPlan(res.Plan),
+		OperationID:     res.OperationID,
 	}
 	if out.Status == engine.StatusUpdated && out.Version != "" {
 		u.mu.Lock()
@@ -258,6 +315,12 @@ type ManagedError = engine.ManagedError
 type Error struct {
 	Code string
 	Err  error
+
+	// Additive adapter failure metadata.
+	AdapterID     string
+	AdapterCode   string
+	Retryable     bool
+	StateModified string
 }
 
 func (e *Error) Error() string { return e.Err.Error() }
@@ -287,6 +350,9 @@ func (u *Updater) publicUpdate(chk *engine.Check) *Update {
 		Notes:          r.Notes,
 		Mandatory:      r.Mandatory,
 		Prerelease:     r.Prerelease,
+		Backend:        publicBackend(r.Backend),
+		Target:         publicTarget(r.Target),
+		Plan:           publicPlan(r.Plan),
 		owner:          u,
 		checked:        chk,
 	}
@@ -330,7 +396,56 @@ func publicError(err error) error {
 	if errors.As(err, &sdkErr) {
 		return err
 	}
-	return &Error{Code: engine.CodeOf(err), Err: err}
+	out := &Error{Code: engine.CodeOf(err), Err: err}
+	if details, ok := engine.AdapterErrorDetailsOf(err); ok {
+		out.AdapterID = details.AdapterID
+		out.AdapterCode = details.AdapterCode
+		out.Retryable = details.Retryable
+		out.StateModified = details.StateModified
+	}
+	return out
+}
+
+func publicBackend(b *engine.BackendInfo) *BackendInfo {
+	if b == nil {
+		return nil
+	}
+	v := *b
+	return &BackendInfo{Type: v.Type, ID: v.ID, ManagerID: v.ManagerID}
+}
+
+func publicTarget(t *engine.TargetInfo) *TargetInfo {
+	if t == nil {
+		return nil
+	}
+	v := *t
+	return &TargetInfo{TargetID: v.TargetID, PackageID: v.PackageID, Version: v.Version}
+}
+
+func publicPlan(p *engine.PlanInfo) *PlanInfo {
+	if p == nil {
+		return nil
+	}
+	out := &PlanInfo{
+		PlanID: p.PlanID, ExpiresAt: p.ExpiresAt,
+		DownloadSize: p.DownloadSize, RequiresPrivilege: p.RequiresPrivilege,
+		Warnings: append([]string{}, p.Warnings...),
+	}
+	out.Targets = make([]PlanTarget, 0, len(p.Targets))
+	for _, t := range p.Targets {
+		out.Targets = append(out.Targets, PlanTarget{
+			TargetID: t.TargetID, PackageID: t.PackageID,
+			CurrentVersion: t.CurrentVersion, AvailableVersion: t.AvailableVersion,
+		})
+	}
+	out.Changes = make([]PlanChange, 0, len(p.Changes))
+	for _, c := range p.Changes {
+		out.Changes = append(out.Changes, PlanChange{
+			PackageID: c.PackageID, Action: c.Action, From: c.From, To: c.To,
+			RequiredBy: append([]string(nil), c.RequiredBy...), Reason: c.Reason,
+		})
+	}
+	return out
 }
 
 func wrapError(code string, err error) error {

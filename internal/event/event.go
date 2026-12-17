@@ -39,6 +39,12 @@ type Error struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 	Detail  string `json:"detail,omitempty"`
+
+	// Additive adapter error metadata.
+	AdapterID     string `json:"adapter_id,omitempty"`
+	AdapterCode   string `json:"adapter_code,omitempty"`
+	Retryable     bool   `json:"retryable,omitempty"`
+	StateModified string `json:"state_modified,omitempty"`
 }
 
 // Sink receives events.

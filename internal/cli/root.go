@@ -104,11 +104,14 @@ func exitCode(err error) int {
 	switch engine.CodeOf(err) {
 	case "config":
 		return 2
-	case "source", "source_incomplete", "network", "no_release", "no_asset":
+	case "source", "source_incomplete", "network", "no_release", "no_asset",
+		"adapter_unavailable", "adapter_protocol", "adapter_timeout",
+		"adapter_unsupported", "adapter_conflict",
+		"plan_expired", "plan_consumed", "plan_invalid":
 		return 3
 	case "integrity":
 		return 4
-	case "install", "rollback":
+	case "install", "rollback", "adapter_failed":
 		return 5
 	case "locked", "state", "io":
 		return 6
@@ -131,10 +134,14 @@ func (a *app) sink() event.Sink {
 func (a *app) emitError(err error) {
 	code := engine.CodeOf(err)
 	if a.jsonOut {
-		e := event.Event{
-			Type:  event.TypeError,
-			Error: &event.Error{Code: code, Message: err.Error()},
+		evErr := &event.Error{Code: code, Message: err.Error()}
+		if details, ok := engine.AdapterErrorDetailsOf(err); ok {
+			evErr.AdapterID = details.AdapterID
+			evErr.AdapterCode = details.AdapterCode
+			evErr.Retryable = details.Retryable
+			evErr.StateModified = details.StateModified
 		}
+		e := event.Event{Type: event.TypeError, Error: evErr}
 		a.sink().Emit(e)
 		return
 	}
@@ -198,6 +205,49 @@ func (h *humanSink) Emit(e event.Event) {
 func printResult(w io.Writer, r *engine.Result) {
 	if r == nil {
 		return
+	}
+	if r.Backend != nil {
+		line := fmt.Sprintf("Backend: %s (%s)", r.Backend.ID, r.Backend.Type)
+		if r.Backend.ManagerID != "" {
+			line += " manager " + r.Backend.ManagerID
+		}
+		fmt.Fprintln(w, line)
+	}
+	if r.Target != nil {
+		fmt.Fprintf(w, "Target: %s", r.Target.PackageID)
+		if r.Target.TargetID != "" {
+			fmt.Fprintf(w, " (target %s)", r.Target.TargetID)
+		}
+		if r.Target.Version != "" {
+			fmt.Fprintf(w, " -> %s", r.Target.Version)
+		}
+		fmt.Fprintln(w)
+	}
+	if r.Plan != nil {
+		fmt.Fprintf(w, "Plan: %s (expires %s, %d change(s)", r.Plan.PlanID, r.Plan.ExpiresAt, len(r.Plan.Changes))
+		if r.Plan.DownloadSize > 0 {
+			fmt.Fprintf(w, ", download %s", humanBytes(r.Plan.DownloadSize))
+		}
+		if r.Plan.RequiresPrivilege {
+			fmt.Fprint(w, ", requires privilege")
+		}
+		fmt.Fprintln(w, ")")
+		for _, change := range r.Plan.Changes {
+			line := fmt.Sprintf("  - %s %s", change.Action, change.PackageID)
+			if change.From != "" || change.To != "" {
+				line += fmt.Sprintf(" %s -> %s", change.From, change.To)
+			}
+			if len(change.RequiredBy) > 0 {
+				line += fmt.Sprintf(" (required by %s)", strings.Join(change.RequiredBy, ", "))
+			}
+			fmt.Fprintln(w, line)
+		}
+		for _, warning := range r.Plan.Warnings {
+			fmt.Fprintf(w, "  warning: %s\n", warning)
+		}
+	}
+	if r.OperationID != "" {
+		fmt.Fprintf(w, "Operation: %s\n", r.OperationID)
 	}
 	switch r.Status {
 	case engine.StatusUpToDate:

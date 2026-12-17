@@ -16,51 +16,87 @@ func (e *ManagedError) Error() string {
 	return fmt.Sprintf("installation managed by %s; update through that manager", e.Manager)
 }
 
+// ManagerInfo separates the stable matching ID from the existing display name.
+type ManagerInfo struct {
+	ID   string
+	Name string
+}
+
+var canonicalManagerIDs = map[string]string{
+	"Homebrew":                "homebrew",
+	"Snap":                    "snap",
+	"Flatpak":                 "flatpak",
+	"Nix":                     "nix",
+	"MacPorts":                "macports",
+	"Fink":                    "fink",
+	"Guix":                    "guix",
+	"Termux":                  "termux",
+	"Mac App Store":           "mac-app-store",
+	"Conda":                   "conda",
+	"MSYS2":                   "msys2",
+	"Cygwin":                  "cygwin",
+	"Scoop":                   "scoop",
+	"Chocolatey":              "chocolatey",
+	"WinGet":                  "winget",
+	"WindowsApps":             "windowsapps",
+	"Node.js package manager": "node-package-manager",
+	"Cargo":                   "cargo",
+	"pipx":                    "pipx",
+	"uv":                      "uv",
+	"asdf":                    "asdf",
+	"mise":                    "mise",
+	"SDKMAN!":                 "sdkman",
+	"dpkg":                    "dpkg",
+	"RPM":                     "rpm",
+	"pacman":                  "pacman",
+	"apk":                     "apk",
+	"XBPS":                    "xbps",
+}
+
+func managerInfoFor(name string) ManagerInfo {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return ManagerInfo{}
+	}
+	if id, ok := canonicalManagerIDs[name]; ok {
+		return ManagerInfo{ID: id, Name: name}
+	}
+	return ManagerInfo{ID: name, Name: name}
+}
+
 // Gate writes before lock acquisition: even transaction recovery can change the target.
 func (e *Engine) authorize(ctx context.Context, mutation bool) error {
+	_, err := e.selectRoute(ctx, mutation)
+	return err
+}
+
+func (e *Engine) detectOwnershipInfo(ctx context.Context) (ManagerInfo, error) {
 	i := e.cfg.Install
-	if i.UpdatePolicy == "disabled" {
-		return fail("updates_disabled", "updates disabled by install policy")
-	}
-	if !mutation {
-		return nil
+	target, err := e.cfg.ResolveInstallPath(e.platform)
+	if err != nil && (i.Type == "file" || i.Type == "directory") {
+		return ManagerInfo{}, wrap("config", err)
 	}
 	var owner string
-	switch i.UpdatePolicy {
-	case "managed":
-		owner = strings.TrimSpace(i.Manager)
-		if owner == "" {
-			owner = "external package manager"
+	if e.DetectManager != nil {
+		owner, err = e.DetectManager(ctx, target)
+		if ctx.Err() != nil {
+			return ManagerInfo{}, wrap("cancelled", ctx.Err())
 		}
-	case "auto":
-		target, err := e.cfg.ResolveInstallPath(e.platform)
-		if err != nil && (i.Type == "file" || i.Type == "directory") {
-			return wrap("config", err)
+		if err != nil {
+			return ManagerInfo{}, wrap("manager_detection", err)
 		}
-		if e.DetectManager != nil {
-			owner, err = e.DetectManager(ctx, target)
-			if ctx.Err() != nil {
-				return wrap("cancelled", ctx.Err())
-			}
-			if err != nil {
-				return wrap("manager_detection", err)
-			}
-			owner = strings.TrimSpace(owner)
+		owner = strings.TrimSpace(owner)
+	}
+	if owner == "" && target != "" {
+		owner, err = detectOwner(ctx, e.platform.OS, target)
+		if ctx.Err() != nil {
+			return ManagerInfo{}, wrap("cancelled", ctx.Err())
 		}
-		if owner == "" && target != "" {
-			owner, err = detectOwner(ctx, e.platform.OS, target)
-			if ctx.Err() != nil {
-				return wrap("cancelled", ctx.Err())
-			}
-			if err != nil {
-				return wrap("manager_detection", err)
-			}
+		if err != nil {
+			return ManagerInfo{}, wrap("manager_detection", err)
 		}
 	}
-	if owner != "" {
-		return wrap("package_managed", &ManagedError{Manager: owner})
-	}
-	return nil
+	return managerInfoFor(owner), nil
 }
 
 func detectOwner(ctx context.Context, osName, target string) (string, error) {

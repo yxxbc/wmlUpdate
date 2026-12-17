@@ -84,6 +84,49 @@ type AssetInfo struct {
 	Size   int64  `json:"size,omitempty"`
 }
 
+// BackendInfo identifies the backend that handled an update.
+type BackendInfo struct {
+	Type      string `json:"type"`
+	ID        string `json:"id"`
+	ManagerID string `json:"manager_id,omitempty"`
+}
+
+// TargetInfo describes the native package target of an adapter update.
+type TargetInfo struct {
+	TargetID  string `json:"target_id,omitempty"`
+	PackageID string `json:"package_id"`
+	Version   string `json:"version,omitempty"`
+}
+
+// PlanTarget is one target in a validated adapter plan.
+type PlanTarget struct {
+	TargetID         string `json:"target_id"`
+	PackageID        string `json:"package_id"`
+	CurrentVersion   string `json:"current_version,omitempty"`
+	AvailableVersion string `json:"available_version"`
+}
+
+// PlanChange is one change in a validated adapter plan.
+type PlanChange struct {
+	PackageID  string   `json:"package_id"`
+	Action     string   `json:"action"`
+	From       string   `json:"from,omitempty"`
+	To         string   `json:"to,omitempty"`
+	RequiredBy []string `json:"required_by,omitempty"`
+	Reason     string   `json:"reason,omitempty"`
+}
+
+// PlanInfo is the validated native update plan exposed to hosts.
+type PlanInfo struct {
+	PlanID            string       `json:"plan_id"`
+	ExpiresAt         string       `json:"expires_at"`
+	Targets           []PlanTarget `json:"targets"`
+	Changes           []PlanChange `json:"changes"`
+	DownloadSize      int64        `json:"download_size"`
+	RequiresPrivilege bool         `json:"requires_privilege"`
+	Warnings          []string     `json:"warnings"`
+}
+
 // Result is returned by check, update, fetch, rollback and mark operations.
 type Result struct {
 	Status          string     `json:"status"`
@@ -101,6 +144,12 @@ type Result struct {
 	ArtifactPath    string     `json:"artifact_path,omitempty"`
 	PlanID          string     `json:"plan_id,omitempty"`
 	HelperPID       int        `json:"helper_pid,omitempty"`
+
+	// Additive fields for package-manager adapter routes.
+	Backend     *BackendInfo `json:"backend,omitempty"`
+	Target      *TargetInfo  `json:"target,omitempty"`
+	Plan        *PlanInfo    `json:"plan,omitempty"`
+	OperationID string       `json:"operation_id,omitempty"`
 }
 
 // UpdateOptions controls an update.
@@ -127,6 +176,8 @@ type Engine struct {
 	provider      source.Provider
 	client        *http.Client
 	lockWait      time.Duration
+	adapters      *adapterRegistry
+	now           func() time.Time
 }
 
 // New constructs an engine.
@@ -152,6 +203,11 @@ func New(cfg *config.Config, p platform.Platform, sink event.Sink) (*Engine, err
 	if err != nil {
 		return nil, wrap("config", err)
 	}
+	adapters, err := newAdapterRegistry(cfg.ManagerAdapters)
+	if err != nil {
+		client.CloseIdleConnections()
+		return nil, wrap("config", err)
+	}
 	return &Engine{
 		cfg:      cfg,
 		platform: p,
@@ -160,11 +216,18 @@ func New(cfg *config.Config, p platform.Platform, sink event.Sink) (*Engine, err
 		provider: provider,
 		client:   client,
 		lockWait: 2 * time.Minute,
+		adapters: adapters,
+		now:      time.Now,
 	}, nil
 }
 
-// Close releases idle HTTP connections.
-func (e *Engine) Close() { e.client.CloseIdleConnections() }
+// Close releases adapter processes and idle HTTP connections.
+func (e *Engine) Close() {
+	if e.adapters != nil {
+		e.adapters.Close()
+	}
+	e.client.CloseIdleConnections()
+}
 
 // Check is an internal release candidate with the resolved asset. It is
 // exported only inside the module so the public SDK can apply a checked release
@@ -175,6 +238,8 @@ type Check struct {
 	Release *release.Release
 	Asset   release.Asset
 	Mirrors []release.Asset
+
+	adapter *adapterSnapshot
 }
 
 // Check reports whether a newer release exists without downloading it.
@@ -189,7 +254,8 @@ func (e *Engine) Check(ctx context.Context, currentVersion string) (*Result, err
 // CheckDetailed resolves the current version, fetches the latest release and
 // selects a platform asset.
 func (e *Engine) CheckDetailed(ctx context.Context, currentVersion string) (*Check, error) {
-	if err := e.authorize(ctx, false); err != nil {
+	r, err := e.selectRoute(ctx, false)
+	if err != nil {
 		return nil, err
 	}
 	st, err := e.store.Load(e.cfg.AppID)
@@ -199,6 +265,9 @@ func (e *Engine) CheckDetailed(ctx context.Context, currentVersion string) (*Che
 	current, err := e.resolveCurrent(currentVersion, st)
 	if err != nil {
 		return nil, err
+	}
+	if r.kind == backendAdapter {
+		return e.checkAdapter(ctx, r.adapterRoute, current)
 	}
 	return e.checkWith(ctx, current)
 }
@@ -363,8 +432,12 @@ func (e *Engine) checkedAsset(rel *release.Release) (release.Asset, error) {
 
 // Update checks, downloads, verifies and installs the latest release.
 func (e *Engine) Update(ctx context.Context, opts UpdateOptions) (*Result, error) {
-	if err := e.authorize(ctx, true); err != nil {
+	r, err := e.selectRoute(ctx, true)
+	if err != nil {
 		return nil, err
+	}
+	if r.kind == backendAdapter {
+		return e.updateAdapter(ctx, r.adapterRoute, opts)
 	}
 	if opts.Defer && e.cfg.Install.Type == "external" {
 		return nil, fail("config", "--defer cannot be used with install.type external")
@@ -405,14 +478,42 @@ func (e *Engine) Update(ctx context.Context, opts UpdateOptions) (*Result, error
 // not re-fetch metadata: the source release and selected asset are retained in
 // the Check value and the artifact is still downloaded and verified.
 func (e *Engine) ApplyChecked(ctx context.Context, chk *Check, opts UpdateOptions) (*Result, error) {
-	if err := e.authorize(ctx, true); err != nil {
+	r, err := e.selectRoute(ctx, true)
+	if err != nil {
 		return nil, err
 	}
-	if chk == nil || chk.Result == nil || chk.Release == nil {
+	if chk == nil || chk.Result == nil {
 		return nil, fail("no_update", "no checked update was supplied")
 	}
 	if chk.Result.Status != StatusUpdateAvailable {
 		return nil, fail("no_update", "release %s is not newer than the current version", chk.Result.LatestVersion)
+	}
+	if chk.adapter != nil {
+		if r.kind != backendAdapter {
+			return nil, adapterConflictFailure(chk.adapter.adapterID, "backend changed between check and apply")
+		}
+		if opts.Defer || len(opts.WaitPIDs) > 0 {
+			return nil, adapterUnsupportedFailure(chk.adapter.adapterID, "deferred apply is not supported by package manager adapters")
+		}
+		lk, err := e.acquire(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer lk.Release()
+		st, mgr, err := e.loadForWrite()
+		if err != nil {
+			return nil, err
+		}
+		if err := e.recover(mgr); err != nil {
+			return nil, err
+		}
+		return e.applyAdapterLocked(ctx, r.adapterRoute, chk, st)
+	}
+	if chk.Release == nil {
+		return nil, fail("no_update", "no checked update was supplied")
+	}
+	if r.kind == backendAdapter {
+		return nil, adapterConflictFailure(r.entry.cfg.ID, "backend changed between check and apply")
 	}
 	if opts.Defer && e.cfg.Install.Type == "external" {
 		return nil, fail("config", "--defer cannot be used with install.type external")
@@ -501,8 +602,12 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 
 // Fetch downloads and verifies an artifact without installing it.
 func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) {
-	if err := e.authorize(ctx, false); err != nil {
+	r, err := e.selectRoute(ctx, false)
+	if err != nil {
 		return nil, err
+	}
+	if r.kind == backendAdapter {
+		return nil, adapterUnsupportedFailure(r.entry.cfg.ID, "fetch is not supported for package manager adapters")
 	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
@@ -552,8 +657,12 @@ func (e *Engine) Fetch(ctx context.Context, opts FetchOptions) (*Result, error) 
 
 // Rollback restores the latest retained backup.
 func (e *Engine) Rollback(ctx context.Context) (*Result, error) {
-	if err := e.authorize(ctx, true); err != nil {
+	r, err := e.selectRoute(ctx, true)
+	if err != nil {
 		return nil, err
+	}
+	if r.kind == backendAdapter {
+		return e.rollbackAdapter(ctx, r.adapterRoute)
 	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
@@ -582,8 +691,12 @@ func (e *Engine) Rollback(ctx context.Context) (*Result, error) {
 
 // MarkInstalled records a version installed outside the built-in installer.
 func (e *Engine) MarkInstalled(ctx context.Context, versionString, digest string) (*Result, error) {
-	if err := e.authorize(ctx, true); err != nil {
+	r, err := e.selectRoute(ctx, true)
+	if err != nil {
 		return nil, err
+	}
+	if r.kind == backendAdapter {
+		return nil, adapterUnsupportedFailure(r.entry.cfg.ID, "mark is not supported for package manager adapters")
 	}
 	lk, err := e.acquire(ctx)
 	if err != nil {
@@ -1015,6 +1128,25 @@ func cloneResult(r *Result) *Result {
 	if r.PublishedAt != nil {
 		t := *r.PublishedAt
 		c.PublishedAt = &t
+	}
+	if r.Backend != nil {
+		b := *r.Backend
+		c.Backend = &b
+	}
+	if r.Target != nil {
+		t := *r.Target
+		c.Target = &t
+	}
+	if r.Plan != nil {
+		p := *r.Plan
+		p.Targets = append([]PlanTarget(nil), r.Plan.Targets...)
+		p.Warnings = append([]string(nil), r.Plan.Warnings...)
+		p.Changes = make([]PlanChange, 0, len(r.Plan.Changes))
+		for _, ch := range r.Plan.Changes {
+			ch.RequiredBy = append([]string(nil), ch.RequiredBy...)
+			p.Changes = append(p.Changes, ch)
+		}
+		c.Plan = &p
 	}
 	return &c
 }

@@ -34,6 +34,14 @@ type Record struct {
 	Strategy        string    `json:"strategy"`
 	Artifact        string    `json:"artifact,omitempty"`
 	SHA256          string    `json:"sha256,omitempty"`
+
+	// Adapter metadata for Strategy == "package_manager" (additive).
+	BackendType string `json:"backend_type,omitempty"`
+	AdapterID   string `json:"adapter_id,omitempty"`
+	ManagerID   string `json:"manager_id,omitempty"`
+	TargetID    string `json:"target_id,omitempty"`
+	PackageID   string `json:"package_id,omitempty"`
+	OperationID string `json:"operation_id,omitempty"`
 }
 
 // Backup describes a retained previous installation used by rollback.
@@ -57,6 +65,10 @@ type Pending struct {
 	Strategy string    `json:"strategy"`
 	Phase    string    `json:"phase"`
 	Started  time.Time `json:"started_at"`
+	// TargetExisted records whether the target was present before this
+	// transaction. It is a pointer so journals written by older versions stay
+	// distinguishable from a recorded "no target" first install.
+	TargetExisted *bool `json:"target_existed,omitempty"`
 }
 
 // Store owns the state directory.

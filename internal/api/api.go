@@ -398,12 +398,33 @@ func writeEngineError(w http.ResponseWriter, err error) {
 		status = http.StatusNotFound
 	case "source", "source_incomplete", "network":
 		status = http.StatusBadGateway
+	case "adapter_unavailable", "adapter_protocol", "adapter_failed":
+		status = http.StatusBadGateway
+	case "adapter_timeout":
+		status = http.StatusGatewayTimeout
+	case "adapter_unsupported":
+		status = http.StatusBadRequest
+	case "adapter_conflict", "plan_expired", "plan_consumed", "plan_invalid":
+		status = http.StatusConflict
 	case "locked":
 		status = http.StatusConflict
 	case "cancelled":
 		status = http.StatusRequestTimeout
 	}
-	writeError(w, status, code, err.Error())
+	detail := map[string]any{"code": code, "message": err.Error()}
+	if d, ok := engine.AdapterErrorDetailsOf(err); ok {
+		if d.AdapterID != "" {
+			detail["adapter_id"] = d.AdapterID
+		}
+		if d.AdapterCode != "" {
+			detail["adapter_code"] = d.AdapterCode
+		}
+		detail["retryable"] = d.Retryable
+		if d.StateModified != "" {
+			detail["state_modified"] = d.StateModified
+		}
+	}
+	writeJSON(w, status, map[string]any{"error": detail})
 }
 
 type jobStatus string
@@ -431,8 +452,12 @@ type Job struct {
 }
 
 type jobError struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code          string `json:"code"`
+	Message       string `json:"message"`
+	AdapterID     string `json:"adapter_id,omitempty"`
+	AdapterCode   string `json:"adapter_code,omitempty"`
+	Retryable     bool   `json:"retryable,omitempty"`
+	StateModified string `json:"state_modified,omitempty"`
 }
 
 type jobSnapshot struct {
@@ -545,7 +570,20 @@ func (m *jobManager) start(kind string, mutating bool, fn func(context.Context, 
 				j.Status = jobFailed
 			}
 			j.Error = &jobError{Code: engine.CodeOf(err), Message: err.Error()}
-			terminal = event.Event{Type: event.TypeError, Error: &event.Error{Code: j.Error.Code, Message: j.Error.Message}}
+			var evErr event.Error
+			evErr.Code = j.Error.Code
+			evErr.Message = j.Error.Message
+			if d, ok := engine.AdapterErrorDetailsOf(err); ok {
+				j.Error.AdapterID = d.AdapterID
+				j.Error.AdapterCode = d.AdapterCode
+				j.Error.Retryable = d.Retryable
+				j.Error.StateModified = d.StateModified
+				evErr.AdapterID = d.AdapterID
+				evErr.AdapterCode = d.AdapterCode
+				evErr.Retryable = d.Retryable
+				evErr.StateModified = d.StateModified
+			}
+			terminal = event.Event{Type: event.TypeError, Error: &evErr}
 		} else {
 			j.Status = jobSucceeded
 			j.Result = result
