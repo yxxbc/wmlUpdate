@@ -374,6 +374,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package managers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cookbook/" class="md-nav__link">
         
   
@@ -642,6 +669,17 @@
   
     <nav class="md-nav" aria-label="install">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#package-ownership-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package ownership (unreleased)
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#directory" class="md-nav__link">
@@ -1094,10 +1132,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_20" >
         
           
-          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+          <label class="md-nav__link" for="__nav_20" id="__nav_20_label" tabindex="">
             
   
   
@@ -1115,8 +1153,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_19">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_20">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1566,6 +1604,17 @@
   
     <nav class="md-nav" aria-label="install">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#package-ownership-unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package ownership (unreleased)
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#directory" class="md-nav__link">
@@ -2154,6 +2203,23 @@ asset name after replacing:</p>
 <p>Supported formats: <code>zip</code>, <code>tar.gz</code>, <code>tar</code>, <code>gz</code>, <code>raw</code>, <code>bin</code>, <code>exe</code>, <code>msi</code>,
 <code>pkg</code>, <code>dmg</code>.</p>
 <h2 id="install"><code>install</code><a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<h3 id="package-ownership-unreleased">Package ownership (unreleased)<a class="headerlink" href="#package-ownership-unreleased" title="Permanent link">&para;</a></h3>
+<p>Set <code>install.update_policy</code> independently of the install type:</p>
+<ul>
+<li><code>self</code> (default): keep existing behavior.</li>
+<li><code>managed</code>: allow check and explicit fetch, but reject update, apply (including
+  external and deferred), rollback and mark-installed with <code>package_managed</code>.
+  Set <code>install.manager</code> to a display name such as <code>apt</code>. It is never executed.</li>
+<li><code>auto</code>: apply the same restrictions when the SDK detector, local layout or
+  native Linux ownership queries indicate a manager. Unknown paths allow
+  self-update. See <a href="../package-managers/">package managers</a> for exact rules,
+  subprocesses and limitations. Prefer <code>managed</code> in distribution packages.</li>
+<li><code>disabled</code>: also block check and fetch with <code>updates_disabled</code>. Status remains
+  available. Policy changes do not cancel previously scheduled helpers.</li>
+</ul>
+<p>For example, a distribution can ship
+<code>"install": {"type":"file","path":"/usr/bin/myapp","update_policy":"managed","manager":"apt"}</code>.
+The host decides how to present instructions; no upgrade command is launched.</p>
 <h3 id="directory"><code>directory</code><a class="headerlink" href="#directory" title="Permanent link">&para;</a></h3>
 <p>Replaces an entire application directory with the contents of a verified
 archive.</p>

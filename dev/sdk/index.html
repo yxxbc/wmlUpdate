@@ -598,6 +598,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package managers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cookbook/" class="md-nav__link">
         
   
@@ -989,10 +1016,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_20" >
         
           
-          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="">
+          <label class="md-nav__link" for="__nav_20" id="__nav_20_label" tabindex="">
             
   
   
@@ -1010,8 +1037,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_19">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_20">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1694,6 +1721,15 @@ itself:</p>
 listed PIDs, applies the journaled transaction and optionally relaunches via
 <code>Config.Install.RelaunchPath</code>.</p>
 <h3 id="external-installation">External installation<a class="headerlink" href="#external-installation" title="Permanent link">&para;</a></h3>
+<p>For package-owned targets, use the <a href="../configuration/#package-ownership-unreleased">ownership policy</a>
+instead of relying on external installation to suppress downloads.
+With <code>InstallConfig.UpdatePolicy</code> set to <code>"auto"</code>, set <code>Options.DetectManager</code> to a
+function taking <code>(context.Context, string)</code> and returning <code>(string, error)</code>.
+The path is the configured platform target (empty if absent). Return the
+manager name to block, an empty name to continue path detection, or an error
+to stop with <code>manager_detection</code>. The callback may run concurrently.
+Use <code>var owner *wmlupdate.ManagedError</code> and <code>errors.As(err, &amp;owner)</code> to read
+<code>owner.Manager</code> on a blocked apply.</p>
 <p>With <code>InstallExternal</code>, <code>Apply</code> downloads and verifies the artifact and returns
 <code>ArtifactPath</code>; your application installs it. This keeps custom native
 installers, package managers or platform-specific logic outside the library.</p>
