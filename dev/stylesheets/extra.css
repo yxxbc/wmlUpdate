@@ -45,6 +45,6 @@ body[data-md-color-scheme] :is(.md-header,.md-tabs) {background: var(--ink); col
   .md-header__title {margin-left:0}
 }
 @media(max-width:30rem) {
-  .md-header__title .md-header__ellipsis {visibility:hidden}
+  .md-header__topic:has(.md-version) > .md-ellipsis {display:none}
   .md-typeset pre>code {font-size:.64rem}
 }
