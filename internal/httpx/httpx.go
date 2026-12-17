@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
+	"github.com/yxxbc/wmlUpdate/internal/diskspace"
 )
 
 // Policy constrains outbound requests.
@@ -62,9 +63,12 @@ func NewClient(timeout time.Duration, policy Policy) *http.Client {
 }
 
 type policyTransport struct {
-	base   http.RoundTripper
+	base   *http.Transport
 	policy Policy
 }
+
+// http.Client only calls this optional method on its outer transport.
+func (t *policyTransport) CloseIdleConnections() { t.base.CloseIdleConnections() }
 
 func (t *policyTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if err := CheckURL(req.URL, t.policy); err != nil {
@@ -373,6 +377,9 @@ const (
 // Download fetches URL to Dest, resuming a .part file when possible. The final
 // file is only visible after size and SHA-256 verification succeed.
 func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (int64, error) {
+	if opts.ExpectedSize < 0 {
+		return 0, errors.New("negative artifact size")
+	}
 	if opts.Dest == "" {
 		return 0, errors.New("download destination is empty")
 	}
@@ -451,6 +458,15 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		partInfo, _ := os.Stat(part)
 		var n int64
 		var err error
+		if opts.ExpectedSize > 0 {
+			var existing int64
+			if partInfo != nil && partInfo.Size() <= opts.ExpectedSize {
+				existing = partInfo.Size()
+			}
+			if err := diskspace.Check(filepath.Dir(part), uint64(opts.ExpectedSize-existing)); err != nil {
+				return existing, err
+			}
+		}
 		if useParallel {
 			n, err = downloadParallel(ctx, client, opts, part)
 			if err != nil {
@@ -639,6 +655,11 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 		return offset, fmt.Errorf("artifact size %d exceeds max_bytes %d", total, opts.MaxBytes)
 	}
 
+	if opts.ExpectedSize == 0 && total > offset {
+		if err := diskspace.Check(filepath.Dir(part), uint64(total-offset)); err != nil {
+			return offset, err
+		}
+	}
 	flags := os.O_CREATE | os.O_WRONLY
 	if offset > 0 {
 		flags |= os.O_APPEND

@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Release idle HTTP connections on SDK close, avoid overflow in large range
+  downloads and reduce scratch allocations for delta application.
+- Check available space before known-size writes. Preserve the installation
+  journal when recovery cannot safely identify the live or backup files.
+
 - Avoid rewriting identical HTTP metadata, bound cache directory scans and
   reuse a small extraction buffer across archive entries. Honor cancellation
   while staging and preserving files. Reject mismatched entry sizes and

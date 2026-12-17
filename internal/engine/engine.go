@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
@@ -804,7 +805,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 			if !verified {
 				_ = os.Remove(dest + ".part")
 			}
-			if ctx.Err() != nil {
+			if ctx.Err() != nil || errors.Is(err, syscall.ENOSPC) {
 				return false
 			}
 			e.sink.Emit(event.Event{
@@ -827,7 +828,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 		return finish()
 	}
 	for _, mirror := range chk.Mirrors {
-		if ctx.Err() != nil {
+		if ctx.Err() != nil || errors.Is(lastErr, syscall.ENOSPC) {
 			break
 		}
 		if tryAsset(mirror) {
@@ -838,6 +839,9 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 		return "", "", wrap("cancelled", err)
 	}
 
+	if errors.Is(lastErr, syscall.ENOSPC) {
+		return "", "", wrap("download", lastErr)
+	}
 	// A source chain can provide the same version from another mirror after
 	// metadata succeeded but the artifact host is unreachable. The fallback
 	// must have the same SHA-256 as the checked release.
@@ -845,6 +849,9 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 		e.emitLog("download", "primary artifact failed; checking fallback sources")
 		fallbacks, fallbackErr := fp.FallbackReleases(ctx, rel.Version)
 		for _, fallbackRelease := range fallbacks {
+			if errors.Is(lastErr, syscall.ENOSPC) {
+				break
+			}
 			fallbackAsset, err := selectAsset(fallbackRelease, e.cfg, e.platform)
 			if err != nil || fallbackRelease.Version.String() != rel.Version.String() || !sameArtifact(asset, fallbackAsset) {
 				continue

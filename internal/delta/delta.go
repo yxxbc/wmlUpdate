@@ -22,7 +22,7 @@ const (
 	opCopy      = 1
 	opLiteral   = 2
 	maxOps      = 1 << 20
-	scratchSize = 256 << 10
+	scratchSize = 64 << 10
 )
 
 // Apply reconstructs an artifact into caller-owned scratch storage. The caller
@@ -55,7 +55,7 @@ func Apply(ctx context.Context, base io.ReaderAt, baseSize int64, patch io.Reade
 	digest := sha256.New()
 	var written int64
 	var copySection io.SectionReader
-	buf := make([]byte, scratchSize)
+	buf := make([]byte, min(targetSize, scratchSize))
 	for count := 0; ; count++ {
 		if err := ctx.Err(); err != nil {
 			return err

@@ -252,3 +252,15 @@ wml-update --config updater.json --json update --current-version 1.0.0 2>stderr.
 Every progress/log/warning is a JSON line on stdout; `stderr.log` contains any
 human diagnostics. The terminal `error` object has a stable code suitable for
 support tickets.
+
+## Insufficient disk space
+
+Check both the download directory and the installation volume. On Linux,
+macOS and Windows the updater checks known additional download bytes (excluding
+resumable bytes), patch plus reconstructed output, file staging and archive
+entries as they are extracted. A skipped patch may still allow a full download.
+These checks do not reserve space. Concurrent writes, filesystem overhead or
+unavailable capacity information can still lead to a write failure.
+
+If recovery reports inconsistent paths, preserve the journal, target, stage
+and backup. Verify which copy is usable before attempting manual repair.

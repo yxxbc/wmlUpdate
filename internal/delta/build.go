@@ -46,7 +46,10 @@ func Build(ctx context.Context, base, target io.ReaderAt, baseSize, targetSize i
 		return err
 	}
 	var h [17]byte
-	t := newChunker(target, targetSize)
+	// Base and target are scanned sequentially; reuse both chunk buffers.
+	t := b
+	t.r.Reset(io.NewSectionReader(target, 0, targetSize))
+	t.left = targetSize
 	for count := 0; t.left != 0; count++ {
 		if err := ctx.Err(); err != nil {
 			return err

@@ -22,6 +22,7 @@ import (
 	"github.com/yxxbc/wmlUpdate/internal/archive"
 	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/config"
+	"github.com/yxxbc/wmlUpdate/internal/diskspace"
 	"github.com/yxxbc/wmlUpdate/internal/event"
 	"github.com/yxxbc/wmlUpdate/internal/platform"
 	"github.com/yxxbc/wmlUpdate/internal/release"
@@ -77,7 +78,13 @@ func renameRetry(ctx context.Context, from, to string) error {
 	deadline := time.Now().Add(30 * time.Second)
 	for {
 		err := os.Rename(from, to)
-		if err == nil || !retryableRenameError(err) {
+		if err == nil {
+			// All installation swaps are sibling renames. Flush the directory
+			// before advancing the journal on a possibly different volume.
+			state.SyncDir(filepath.Dir(to))
+			return nil
+		}
+		if !retryableRenameError(err) {
 			return err
 		}
 		if time.Now().Add(delay).After(deadline) {
@@ -257,6 +264,11 @@ func (p *Plan) prepareFile(ctx context.Context, cfg *config.Config) error {
 		return fmt.Errorf("open artifact: %w", err)
 	}
 	defer src.Close()
+	if info, err := src.Stat(); err == nil {
+		if err := diskspace.Check(parent, uint64(info.Size())); err != nil {
+			return err
+		}
+	}
 	dst, err := os.OpenFile(stage, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return fmt.Errorf("create staged file: %w", err)
@@ -492,7 +504,9 @@ func (m *Manager) Apply(ctx context.Context, plan *Plan) error {
 	committed := false
 	defer func() {
 		if !committed && (plan.Strategy == "directory" || plan.Strategy == "file") {
-			m.restorePending()
+			if err := m.restorePending(); err != nil {
+				m.warn("installation recovery pending: %v", err)
+			}
 		}
 	}()
 
@@ -532,6 +546,8 @@ func (m *Manager) applyReplace(ctx context.Context, plan *Plan) error {
 	if targetExists {
 		if _, err := os.Lstat(plan.Backup); err == nil {
 			return fmt.Errorf("backup path already exists: %s", plan.Backup)
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("inspect backup: %w", err)
 		}
 		if plan.Strategy == "directory" {
 			if err := verifyMacOSSigner(ctx, plan.Target, plan.Stage, plan.MacOS); err != nil {
@@ -543,27 +559,29 @@ func (m *Manager) applyReplace(ctx context.Context, plan *Plan) error {
 		}
 		m.Data.Pending.Phase = "backed_up"
 		if err := m.Store.Save(m.Data); err != nil {
-			_ = renameRetry(context.Background(), plan.Backup, plan.Target)
 			return fmt.Errorf("write install journal: %w", err)
 		}
 	}
 	if err := renameRetry(ctx, plan.Stage, plan.Target); err != nil {
-		if targetExists {
-			_ = renameRetry(context.Background(), plan.Backup, plan.Target)
-		}
 		return fmt.Errorf("activate staged installation: %w", err)
 	}
 	if plan.Strategy == "directory" {
 		if err := m.applyMacOSPostInstall(ctx, plan); err != nil {
-			_ = os.RemoveAll(plan.Target)
-			if targetExists {
-				_ = renameRetry(context.Background(), plan.Backup, plan.Target)
+			if !targetExists {
+				_ = os.RemoveAll(plan.Target)
 			}
 			return err
 		}
 	}
 	m.Data.Pending.Phase = "committed"
 	if err := m.Store.Save(m.Data); err != nil {
+		// The previous on-disk phase must remain recoverable, even if the
+		// state volume filled up after activation.
+		if targetExists {
+			m.Data.Pending.Phase = "backed_up"
+		} else {
+			_ = os.RemoveAll(plan.Target)
+		}
 		return fmt.Errorf("record committed installation: %w", err)
 	}
 	return nil
@@ -669,25 +687,40 @@ func (m *Manager) trimBackups(keep int) {
 	}
 }
 
-func (m *Manager) restorePending() {
+func (m *Manager) restorePending() error {
 	p := m.Data.Pending
 	if p == nil {
-		return
+		return nil
 	}
-	switch p.Phase {
-	case "backed_up":
-		if _, err := os.Stat(p.Backup); err == nil {
-			if _, err := os.Lstat(p.Target); err == nil {
-				_ = os.RemoveAll(p.Target)
+	if p.Phase == "backed_up" {
+		target, backup, stage, err := inspectSwap(p, m.Store.Dir)
+		if err != nil {
+			return err
+		}
+		if !backup || (target && stage) {
+			return errors.New("cannot safely restore interrupted swap")
+		}
+		// Keep the failed tree intact until the backup has been restored.
+		if target {
+			if err := renameRetry(context.Background(), p.Target, p.Stage); err != nil {
+				return fmt.Errorf("move failed installation aside: %w", err)
 			}
-			_ = renameRetry(context.Background(), p.Backup, p.Target)
+		}
+		if err := renameRetry(context.Background(), p.Backup, p.Target); err != nil {
+			return fmt.Errorf("restore backup: %w", err)
 		}
 	}
 	if p.Stage != "" {
-		_ = os.RemoveAll(p.Stage)
+		if err := os.RemoveAll(p.Stage); err != nil {
+			return err
+		}
 	}
 	m.Data.Pending = nil
-	_ = m.Store.Save(m.Data)
+	if err := m.Store.Save(m.Data); err != nil {
+		m.Data.Pending = p
+		return err
+	}
+	return nil
 }
 
 func (m *Manager) launch(plan *Plan) {
@@ -905,58 +938,111 @@ func (m *Manager) Recover() ([]string, error) {
 	if p == nil {
 		return nil, nil
 	}
+	next := *m.Data
 	var warnings []string
 	switch p.Strategy {
 	case "directory", "file":
-		backupExists := p.Backup != "" && pathExists(p.Backup)
-		targetExists := p.Target != "" && pathExists(p.Target)
-		stageExists := p.Stage != "" && pathExists(p.Stage)
+		if p.Phase != "prepared" && p.Phase != "backed_up" && p.Phase != "committed" {
+			return nil, fmt.Errorf("recover: unknown phase %q", p.Phase)
+		}
+		targetExists, backupExists, stageExists, err := inspectSwap(p, m.Store.Dir)
+		if err != nil {
+			return nil, err
+		}
 		switch {
 		// Restoring the old target consumes the backup. If recovery itself
 		// crashed after stage cleanup, only a completed swap still has both.
-		case p.Phase == "committed" || (p.Phase == "backed_up" && backupExists && targetExists && !stageExists):
-			m.Data.InstalledVersion = p.Version
-			m.Data.LastUpdate = &state.Record{
+		case targetExists && !stageExists && (p.Phase == "committed" || (p.Phase == "backed_up" && backupExists)):
+			next.InstalledVersion = p.Version
+			next.LastUpdate = &state.Record{
 				Version:         p.Version,
 				PreviousVersion: p.Previous,
 				InstalledAt:     time.Now().UTC(),
 				Strategy:        p.Strategy,
 			}
 			if backupExists {
-				m.Data.Backups = append(m.Data.Backups, state.Backup{
+				next.Backups = append(next.Backups, state.Backup{
 					ID: p.ID, Path: p.Backup, Target: p.Target, Version: p.Previous, Strategy: p.Strategy, CreatedAt: time.Now().UTC(),
 				})
 			}
-			warnings = append(warnings, "completed an interrupted installation and kept the previous version for rollback")
-		case backupExists:
-			if targetExists {
-				if err := os.RemoveAll(p.Target); err != nil {
-					return nil, fmt.Errorf("recover: remove partial installation: %w", err)
+			warnings = append(warnings, "completed an interrupted installation")
+		case backupExists && !targetExists:
+			if p.Phase == "committed" {
+				// If interrupted again after restoring the old target, do not
+				// mistake it for the committed new version.
+				p.Phase = "backed_up"
+				if err := m.Store.Save(m.Data); err != nil {
+					p.Phase = "committed"
+					return nil, fmt.Errorf("recover: record restore intent: %w", err)
 				}
 			}
 			if err := renameRetry(context.Background(), p.Backup, p.Target); err != nil {
 				return nil, fmt.Errorf("recover: restore backup: %w", err)
 			}
 			warnings = append(warnings, "restored the previous version after an interrupted installation")
+		case backupExists || p.Phase == "committed" || (p.Phase == "backed_up" && !targetExists):
+			return nil, errors.New("recover: inconsistent installation paths; retaining journal for manual recovery")
 		default:
 			warnings = append(warnings, "cleared an incomplete installation with no backup")
 		}
 		if stageExists {
-			_ = os.RemoveAll(p.Stage)
+			if err := os.RemoveAll(p.Stage); err != nil {
+				return nil, fmt.Errorf("recover: remove stage: %w", err)
+			}
 		}
 	case "command":
 		warnings = append(warnings, "cleared an interrupted command installer journal; verify the application manually")
+	default:
+		return nil, fmt.Errorf("recover: unknown strategy %q", p.Strategy)
 	}
-	m.Data.Pending = nil
-	if err := m.Store.Save(m.Data); err != nil {
+	next.Pending = nil
+	if err := m.Store.Save(&next); err != nil {
 		return warnings, err
 	}
+	*m.Data = next
 	return warnings, nil
 }
 
-func pathExists(p string) bool {
-	_, err := os.Lstat(p)
-	return err == nil
+// Never interpret access errors, aliases or unexpected file types as
+// missing transaction paths: cleanup could otherwise destroy a usable copy.
+func inspectSwap(p *state.Pending, stateDir string) (target, backup, stage bool, err error) {
+	var seen []os.FileInfo
+	for i, path := range []string{p.Target, p.Backup, p.Stage} {
+		if path == "" && i != 0 {
+			continue
+		}
+		if !filepath.IsAbs(path) || filepath.Clean(path) != path || filepath.Dir(path) != filepath.Dir(p.Target) {
+			return false, false, false, fmt.Errorf("recover: invalid transaction path %q", path)
+		}
+		if err := ensureSafeTarget(path, stateDir); err != nil {
+			return false, false, false, fmt.Errorf("recover: %w", err)
+		}
+		info, err := os.Lstat(path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return false, false, false, fmt.Errorf("recover: inspect path: %w", err)
+		}
+		if (p.Strategy == "file" && !info.Mode().IsRegular()) || (p.Strategy == "directory" && !info.IsDir()) {
+			return false, false, false, fmt.Errorf("recover: unexpected type at %s", path)
+		}
+		for _, prev := range seen {
+			if os.SameFile(prev, info) {
+				return false, false, false, errors.New("recover: transaction paths alias each other")
+			}
+		}
+		seen = append(seen, info)
+		switch i {
+		case 0:
+			target = true
+		case 1:
+			backup = true
+		case 2:
+			stage = true
+		}
+	}
+	return target, backup, stage, nil
 }
 
 // WritePlan atomically writes a plan for the detached helper.

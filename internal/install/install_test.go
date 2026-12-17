@@ -427,3 +427,69 @@ func TestCancelledStagingRemovesTemporaryFiles(t *testing.T) {
 		t.Fatalf("partial copy: %v", err)
 	}
 }
+
+func TestInterruptedSwapJournal(t *testing.T) {
+	for _, mode := range []string{"restore", "missing", "alias", "rollback", "lost-backup"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			store, err := state.Open(filepath.Join(dir, "state"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := &state.Pending{ID: "swap", Strategy: "file", Target: filepath.Join(dir, "app"), Stage: filepath.Join(dir, "stage"), Backup: filepath.Join(dir, "backup"), Previous: "1.0.0", Version: "2.0.0", Phase: "committed"}
+			write := func(path, data string) {
+				t.Helper()
+				if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			rollback := mode == "rollback" || mode == "lost-backup"
+			if rollback {
+				p.Phase = "backed_up"
+				write(p.Target, "new")
+			}
+			if mode == "restore" || mode == "rollback" {
+				write(p.Backup, "old")
+			}
+			if mode == "alias" {
+				p.Stage = p.Target
+				write(p.Target, "old")
+			}
+			m := Manager{Store: store, Data: &state.State{AppID: "test", InstalledVersion: p.Previous, Pending: p}}
+			if err := store.Save(m.Data); err != nil {
+				t.Fatal(err)
+			}
+			if rollback {
+				err = m.restorePending()
+			} else {
+				_, err = m.Recover()
+			}
+			wantErr := mode == "missing" || mode == "alias" || mode == "lost-backup"
+			if (err != nil) != wantErr {
+				t.Fatalf("unexpected result: %v", err)
+			}
+			m.Data, err = store.Load("test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (m.Data.Pending != nil) != wantErr || m.Data.InstalledVersion != p.Previous {
+				t.Fatal("incorrect persisted journal or version")
+			}
+			if !wantErr {
+				if warnings, err := m.Recover(); err != nil || len(warnings) != 0 {
+					t.Fatalf("repeated recovery: %v %v", warnings, err)
+				}
+			}
+			if mode != "missing" {
+				want := "old"
+				if mode == "lost-backup" {
+					want = "new"
+				}
+				got, err := os.ReadFile(p.Target)
+				if err != nil || string(got) != want {
+					t.Fatalf("target: %q %v", got, err)
+				}
+			}
+		})
+	}
+}

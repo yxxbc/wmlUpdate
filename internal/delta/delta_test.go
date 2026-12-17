@@ -180,3 +180,38 @@ func noise(size int) []byte {
 	_, _ = rand.New(rand.NewSource(42)).Read(b)
 	return b
 }
+
+// Generate the base on demand so benchmark RSS does not include a 1 GiB fixture.
+type zeroBase struct{}
+
+func (zeroBase) ReadAt(p []byte, _ int64) (int, error) { clear(p); return len(p), nil }
+
+func BenchmarkApplyGiB(b *testing.B) {
+	const size = 1 << 30
+	const digest = "49bc20df15e412a64472421e13fe86ff1c5165e18b2afccf160d4dc19fe68a14"
+	patch := makePatch(copyOp(0, size), []byte{opEnd})
+	b.SetBytes(size)
+	b.ReportAllocs()
+	for b.Loop() {
+		if err := Apply(b.Context(), zeroBase{}, size, bytes.NewReader(patch), io.Discard, size, digest); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+type offsetBase struct{ t *testing.T }
+
+func (b offsetBase) ReadAt(p []byte, off int64) (int, error) {
+	if off != 1<<32+123 {
+		b.t.Fatalf("wrong offset: %d", off)
+	}
+	return copy(p, "data"), nil
+}
+
+func TestApplyBeyondFourGiB(t *testing.T) {
+	patch := makePatch(copyOp(1<<32+123, 4), []byte{opEnd})
+	var out bytes.Buffer
+	if err := Apply(t.Context(), offsetBase{t}, 1<<32+127, bytes.NewReader(patch), &out, 4, hash([]byte("data"))); err != nil || out.String() != "data" {
+		t.Fatalf("got %q: %v", out.String(), err)
+	}
+}

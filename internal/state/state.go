@@ -150,11 +150,12 @@ func (s *Store) Save(st *State) error {
 	if err := os.Rename(tmpName, s.Path()); err != nil {
 		return fmt.Errorf("replace state: %w", err)
 	}
-	syncDir(s.Dir)
+	SyncDir(s.Dir)
 	return nil
 }
 
-func syncDir(dir string) {
+// SyncDir requests durable directory entries where supported.
+func SyncDir(dir string) {
 	f, err := os.Open(dir)
 	if err != nil {
 		return

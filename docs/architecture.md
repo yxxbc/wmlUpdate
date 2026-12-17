@@ -173,7 +173,11 @@ inspects the journal:
 - `backed_up` with both target and backup present and stage gone: finalize the swap.
 - `backed_up` with target present but backup and stage gone: recovery may have
   already restored the old target. Keep the recorded version and clear the journal.
-- Otherwise: restore the backup and remove partial staged data.
+- A committed swap requires a live target and no stage. If the target is
+  missing, record restore intent before moving the backup back. If neither
+  copy exists, retain the journal and report an error.
+- Reject aliased paths and unexpected file types before cleanup. After swap
+  renames, parent directory sync is best effort, not a power-loss guarantee.
 - Command installers are not recoverable; the journal is cleared with a warning
   telling the operator to verify the application manually.
 

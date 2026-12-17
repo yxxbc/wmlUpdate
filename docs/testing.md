@@ -229,3 +229,15 @@ loaded from disk. The ZIP contains 10,000 small stored files under 100
 subdirectories. The download scan uses 10,000 recent files to keep the input
 stable across iterations. Fixture creation and cleanup are outside measured
 Go time but are included in process peak RSS.
+
+## Large files and resource lifetime
+
+```bash
+go test . -run TestSDKCloseReleasesIdleConnections -count=10
+go test ./internal/install -run TestInterruptedSwapJournal
+go test ./internal/delta -run '^$' -bench '^BenchmarkApplyGiB$' -benchmem -benchtime=1x
+```
+
+The benchmark reconstructs a synthetic GiB into a discard sink. B/op measures
+Go allocations, not peak RSS or physical disk traffic. Journal tests recreate
+interrupted on-disk states rather than cutting power to a machine.

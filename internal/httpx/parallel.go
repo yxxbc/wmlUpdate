@@ -104,20 +104,21 @@ type byteRange struct {
 func (r byteRange) length() int64 { return r.end - r.start + 1 }
 
 func splitRanges(size int64, chunks int) []byteRange {
+	if size <= 0 {
+		return nil
+	}
 	if chunks < 1 {
 		chunks = 1
 	}
 	if size < int64(chunks) {
 		chunks = int(size)
 	}
-	chunk := (size + int64(chunks) - 1) / int64(chunks)
+	chunk := 1 + (size-1)/int64(chunks)
 	out := make([]byteRange, 0, chunks)
-	for start := int64(0); start < size; start += chunk {
-		end := start + chunk - 1
-		if end >= size {
-			end = size - 1
-		}
-		out = append(out, byteRange{start: start, end: end})
+	for start := int64(0); start < size; {
+		next := start + min(chunk, size-start)
+		out = append(out, byteRange{start: start, end: next - 1})
+		start = next
 	}
 	return out
 }
@@ -443,7 +444,7 @@ func parseContentRange(value string) (start, end, total int64, err error) {
 	total = -1
 	if totalText != "*" {
 		total, err = strconv.ParseInt(totalText, 10, 64)
-		if err != nil || total < end+1 {
+		if err != nil || total <= end {
 			return 0, 0, 0, fmt.Errorf("%w: malformed Content-Range %q", errRangeResponse, value)
 		}
 	}

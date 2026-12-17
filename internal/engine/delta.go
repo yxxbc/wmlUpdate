@@ -15,6 +15,7 @@ import (
 	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
 	"github.com/yxxbc/wmlUpdate/internal/delta"
 	"github.com/yxxbc/wmlUpdate/internal/deltaindex"
+	"github.com/yxxbc/wmlUpdate/internal/diskspace"
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
 	"github.com/yxxbc/wmlUpdate/internal/manifest"
 )
@@ -89,6 +90,11 @@ func (e *Engine) reconstructDelta(ctx context.Context, basePath, dest, rawURL st
 	fi, err := os.Lstat(basePath)
 	if err != nil || !fi.Mode().IsRegular() || fi.Size() <= 0 || fi.Size() > e.cfg.Download.MaxBytes {
 		return errors.New("invalid cached delta base")
+	}
+	// The patch and reconstructed target coexist. Let the normal full
+	// download path retry with its smaller requirement if this cannot fit.
+	if err := diskspace.Check(filepath.Dir(dest), uint64(targetSize)+uint64(p.Size)); err != nil {
+		return err
 	}
 	base, err := os.Open(basePath)
 	if err != nil {

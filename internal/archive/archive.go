@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/yxxbc/wmlUpdate/internal/bufcopy"
+	"github.com/yxxbc/wmlUpdate/internal/diskspace"
 )
 
 const (
@@ -163,6 +164,7 @@ func ensureEmptyDir(dest string) error {
 }
 
 type extractState struct {
+	space    diskspace.Budget
 	ctx      context.Context
 	dest     string
 	opts     ExtractOptions
@@ -282,8 +284,11 @@ func (s *extractState) addFile(target string, mode os.FileMode, size int64, r io
 	if err := s.countEntry(); err != nil {
 		return err
 	}
-	if size > s.opts.MaxBytes-s.bytes {
+	if size < 0 || size > s.opts.MaxBytes-s.bytes {
 		return fmt.Errorf("archive expands beyond %d bytes", s.opts.MaxBytes)
+	}
+	if err := s.space.Consume(s.dest, uint64(size)); err != nil {
+		return err
 	}
 	if err := s.mkdirParents(target); err != nil {
 		return err

@@ -8,11 +8,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -203,7 +206,7 @@ func TestParseContentRange(t *testing.T) {
 }
 
 func TestSplitRangesCoversFile(t *testing.T) {
-	for _, size := range []int64{8, 1000, 5 << 20, 5<<20 + 7} {
+	for _, size := range []int64{1, 8, 1000, 5 << 20, 5<<20 + 7, 1<<32 + 1, math.MaxInt64} {
 		ranges := splitRanges(size, 4)
 		if ranges[0].start != 0 || ranges[len(ranges)-1].end != size-1 {
 			t.Fatalf("size %d: ranges %v do not cover the file", size, ranges)
@@ -213,5 +216,28 @@ func TestSplitRangesCoversFile(t *testing.T) {
 				t.Fatalf("size %d: gap between %v and %v", size, ranges[i-1], ranges[i])
 			}
 		}
+	}
+}
+
+func TestPreflightPreservesResumeBeforeNetwork(t *testing.T) {
+	if runtime.GOOS != "windows" && runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("capacity unavailable")
+	}
+	dest := filepath.Join(t.TempDir(), "artifact")
+	if err := os.WriteFile(dest+".part", []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { requests.Add(1) }))
+	defer srv.Close()
+	n, err := Download(t.Context(), srv.Client(), DownloadOptions{URL: srv.URL, Dest: dest, ExpectedSHA256: digestOf([]byte("test")), ExpectedSize: math.MaxInt64, MaxBytes: math.MaxInt64, Concurrency: 8})
+	if !errors.Is(err, syscall.ENOSPC) || requests.Load() != 0 || n != 4 {
+		t.Fatalf("download %d requests %d: %v", n, requests.Load(), err)
+	}
+	if got, err := os.ReadFile(dest + ".part"); err != nil || string(got) != "keep" {
+		t.Fatalf("resume bytes %q: %v", got, err)
+	}
+	if _, _, _, err := parseContentRange("bytes 0-9223372036854775807/1"); !errors.Is(err, errRangeResponse) {
+		t.Fatal("accepted overflowing range")
 	}
 }

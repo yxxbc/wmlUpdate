@@ -6,10 +6,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -402,5 +404,40 @@ func TestUpdateOwnership(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSDKCloseReleasesIdleConnections(t *testing.T) {
+	root, target, _, raw := sdkFixture(t)
+	var open atomic.Int64
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(raw) }))
+	srv.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		switch s {
+		case http.StateNew:
+			open.Add(1)
+		case http.StateClosed:
+			open.Add(-1)
+		}
+	}
+	srv.Start()
+	defer srv.Close()
+	cfg := &Config{AppID: "com.example.sdk", Channel: "stable", Source: SourceConfig{Type: SourceStatic, ManifestURL: srv.URL + "/manifest.json"}, Install: InstallConfig{Type: InstallDirectory, Path: target}, StateDir: filepath.Join(root, "state")}
+	for range 32 {
+		u, err := New(Options{Config: cfg, CurrentVersion: "2.0.0"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = u.Check(t.Context())
+		u.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for open.Load() != 0 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if n := open.Load(); n != 0 {
+		t.Fatalf("%d connections still open after Close", n)
 	}
 }
