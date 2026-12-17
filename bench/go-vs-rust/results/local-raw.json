@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T14:40:58+00:00",
+  "host": {
+    "hostname": "macdeMacBook-Air.local",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_model": "Apple M2",
+    "cpu_count": 8,
+    "mem_total_kb": 16777216
+  },
+  "binaries": {
+    "go": {
+      "path": "wml-bench-go-local",
+      "bytes": 10389858
+    },
+    "rust": {
+      "path": "wml-bench-rust-local",
+      "bytes": 618992
+    }
+  },
+  "cases": [
+    "sha256",
+    "json_parse",
+    "ndjson_parse",
+    "file_copy",
+    "archive_extract",
+    "http_check",
+    "parallel_hash"
+  ],
+  "repetitions": 3,
+  "results": [
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 129.828,
+      "ops_per_sec": 38.51238221228603,
+      "throughput_mb_s": 2464.7924615863058,
+      "peak_rss_kb": 76592,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 886.377458,
+      "ops_per_sec": 5.640937678268438,
+      "throughput_mb_s": 361.02001140918003,
+      "peak_rss_kb": 67504,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 632.686,
+      "ops_per_sec": 31611.25115553941,
+      "throughput_mb_s": 284.9177691183118,
+      "peak_rss_kb": 18208,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 276.160417,
+      "ops_per_sec": 72421.67511645958,
+      "throughput_mb_s": 652.749301458034,
+      "peak_rss_kb": 2288,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 155.381,
+      "ops_per_sec": 6435.788130636845,
+      "throughput_mb_s": 238.5702940348188,
+      "peak_rss_kb": 17664,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 55.139334,
+      "ops_per_sec": 18135.873748493228,
+      "throughput_mb_s": 672.2845197715109,
+      "peak_rss_kb": 2336,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 168.955,
+      "ops_per_sec": 17.75616344991176,
+      "throughput_mb_s": 1136.3944607943527,
+      "peak_rss_kb": 10480,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 103.368708,
+      "ops_per_sec": 29.022322693633743,
+      "throughput_mb_s": 1857.4286523925596,
+      "peak_rss_kb": 2192,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 85.949,
+      "ops_per_sec": 34.90431853681096,
+      "throughput_mb_s": 54.53799771376713,
+      "peak_rss_kb": 16864,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 85.09233400000001,
+      "ops_per_sec": 35.25581987209329,
+      "throughput_mb_s": 55.08721855014577,
+      "peak_rss_kb": 2688,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 51.596,
+      "ops_per_sec": 581.4399484363548,
+      "throughput_mb_s": 581.6013092008535,
+      "peak_rss_kb": 20368,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 128.981375,
+      "ops_per_sec": 232.59172109151416,
+      "throughput_mb_s": 232.65626976594274,
+      "peak_rss_kb": 8256,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 43.254,
+      "ops_per_sec": 69.35634422709579,
+      "throughput_mb_s": 8877.612061068261,
+      "peak_rss_kb": 142304,
+      "language": "go",
+      "rep": 0
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 287.175458,
+      "ops_per_sec": 10.446575138743228,
+      "throughput_mb_s": 1337.1616177591332,
+      "peak_rss_kb": 133152,
+      "language": "rust",
+      "rep": 0
+    },
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 140.856,
+      "ops_per_sec": 35.49705640659748,
+      "throughput_mb_s": 2271.8116100222387,
+      "peak_rss_kb": 76640,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 889.012375,
+      "ops_per_sec": 5.6242186729965375,
+      "throughput_mb_s": 359.9499950717784,
+      "peak_rss_kb": 67504,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 629.228,
+      "ops_per_sec": 31784.94726782688,
+      "throughput_mb_s": 286.48332274268324,
+      "peak_rss_kb": 18176,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 276.079458,
+      "ops_per_sec": 72442.9124313914,
+      "throughput_mb_s": 652.940717114525,
+      "peak_rss_kb": 2288,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 149.366,
+      "ops_per_sec": 6694.949122169318,
+      "throughput_mb_s": 248.17721593734873,
+      "peak_rss_kb": 17440,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 54.317542,
+      "ops_per_sec": 18410.25869690495,
+      "throughput_mb_s": 682.4557834135966,
+      "peak_rss_kb": 2336,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 54.991,
+      "ops_per_sec": 54.553679256516276,
+      "throughput_mb_s": 3491.4354724170416,
+      "peak_rss_kb": 10464,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 59.588207999999995,
+      "ops_per_sec": 50.345531451457646,
+      "throughput_mb_s": 3222.1140128932893,
+      "peak_rss_kb": 2192,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 122.929,
+      "ops_per_sec": 24.404322617270537,
+      "throughput_mb_s": 38.13175408948521,
+      "peak_rss_kb": 16368,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 94.3025,
+      "ops_per_sec": 31.812518225921902,
+      "throughput_mb_s": 49.70705972800297,
+      "peak_rss_kb": 2688,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 57.902,
+      "ops_per_sec": 518.108988543315,
+      "throughput_mb_s": 518.2527737488376,
+      "peak_rss_kb": 20464,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 127.187542,
+      "ops_per_sec": 235.8721579822653,
+      "throughput_mb_s": 235.937617041001,
+      "peak_rss_kb": 8224,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 42.702,
+      "ops_per_sec": 70.25377114047208,
+      "throughput_mb_s": 8992.482705980427,
+      "peak_rss_kb": 142272,
+      "language": "go",
+      "rep": 1
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 287.713083,
+      "ops_per_sec": 10.427054511108208,
+      "throughput_mb_s": 1334.6629774218507,
+      "peak_rss_kb": 133152,
+      "language": "rust",
+      "rep": 1
+    },
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 129.342,
+      "ops_per_sec": 38.65692931604442,
+      "throughput_mb_s": 2474.043476226843,
+      "peak_rss_kb": 76640,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "sha256",
+      "iterations": 5,
+      "bytes": 335544320,
+      "elapsed_ms": 886.759291,
+      "ops_per_sec": 5.638508725813847,
+      "throughput_mb_s": 360.8645584520862,
+      "peak_rss_kb": 67504,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 626.357,
+      "ops_per_sec": 31930.638122132226,
+      "throughput_mb_s": 287.7964600489346,
+      "peak_rss_kb": 19280,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "json_parse",
+      "iterations": 20000,
+      "bytes": 189020000,
+      "elapsed_ms": 273.71975,
+      "ops_per_sec": 73067.43484896504,
+      "throughput_mb_s": 658.569647557801,
+      "peak_rss_kb": 2304,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 151.526,
+      "ops_per_sec": 6599.49659435948,
+      "throughput_mb_s": 244.6388555743723,
+      "peak_rss_kb": 17728,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "ndjson_parse",
+      "iterations": 1000,
+      "bytes": 38870000,
+      "elapsed_ms": 55.011542,
+      "ops_per_sec": 18178.003445167928,
+      "throughput_mb_s": 673.8462390076421,
+      "peak_rss_kb": 2336,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 62.727,
+      "ops_per_sec": 47.82562776118272,
+      "throughput_mb_s": 3060.8401767156943,
+      "peak_rss_kb": 10496,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "file_copy",
+      "iterations": 3,
+      "bytes": 201326592,
+      "elapsed_ms": 67.98887500000001,
+      "ops_per_sec": 44.12486601668287,
+      "throughput_mb_s": 2823.991425067704,
+      "peak_rss_kb": 2192,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 85.599,
+      "ops_per_sec": 35.04695047196501,
+      "throughput_mb_s": 54.760860112445336,
+      "peak_rss_kb": 16464,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "archive_extract",
+      "iterations": 3,
+      "bytes": 4915200,
+      "elapsed_ms": 80.662791,
+      "ops_per_sec": 37.19186954490578,
+      "throughput_mb_s": 58.11229616391528,
+      "peak_rss_kb": 2672,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 54.316,
+      "ops_per_sec": 552.3179292231084,
+      "throughput_mb_s": 552.4712080673734,
+      "peak_rss_kb": 20544,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "http_check",
+      "iterations": 30,
+      "bytes": 31466010,
+      "elapsed_ms": 120.84725,
+      "ops_per_sec": 248.24727083156628,
+      "throughput_mb_s": 248.3161642220425,
+      "peak_rss_kb": 10336,
+      "language": "rust",
+      "rep": 2
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 43.68,
+      "ops_per_sec": 68.68125264165268,
+      "throughput_mb_s": 8791.200338131543,
+      "peak_rss_kb": 142304,
+      "language": "go",
+      "rep": 2
+    },
+    {
+      "case": "parallel_hash",
+      "iterations": 3,
+      "bytes": 402653184,
+      "elapsed_ms": 287.519959,
+      "ops_per_sec": 10.434058249152715,
+      "throughput_mb_s": 1335.5594558915475,
+      "peak_rss_kb": 133152,
+      "language": "rust",
+      "rep": 2
+    }
+  ],
+  "build": {
+    "go_version": "go version go1.27.5 darwin/arm64",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "go_binary_bytes": 10389858,
+    "rust_binary_bytes": 618992
+  }
+}
