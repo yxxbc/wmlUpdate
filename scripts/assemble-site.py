@@ -103,6 +103,9 @@ LEGACY_REQUIRED_ROUTES = (
     "zh",
     "zh/start",
 )
+# A published stable manual only contains routes that existed at release time;
+# new guide pages may exist only in dev until the next release.
+PUBLISHED_REQUIRED_ROUTES = LEGACY_REQUIRED_ROUTES
 ONLINE_FORBIDDEN_ROUTES = (
     "zh/kit",
     "zh/showcase",
@@ -410,6 +413,28 @@ def validate_internal_links(site, page_path):
             )
 
 
+def _rewrite_unpublished_manual_links(site, page):
+    """Point links to dev while a new guide has not reached the published release."""
+    text = page.read_text()
+    link_re = re.compile(r'((?:href|data-href)=")(/latest/[^"?#]*)([^"]*)(")')
+
+    def exists(channel, rel):
+        route = rel.strip("/")
+        target = site / channel / route / "index.html" if route else site / channel / "index.html"
+        return target.is_file()
+
+    def replace(match):
+        prefix, path, suffix, quote = match.groups()
+        rel = path[len("/latest/"):]
+        if not exists("latest", rel) and exists("dev", rel):
+            path = "/dev/" + rel
+        return prefix + path + suffix + quote
+
+    updated = link_re.sub(replace, text)
+    if updated != text:
+        page.write_text(updated)
+
+
 def assemble(site):
     versions = json.loads((site / "versions.json").read_text())
     version, = [v["version"] for v in versions if "latest" in v["aliases"]]
@@ -421,7 +446,9 @@ def assemble(site):
     for channel in ("latest", "dev"):
         manual = site / channel
         legacy_channel = legacy_latest and channel == "latest"
-        routes = LEGACY_REQUIRED_ROUTES if legacy_channel else ONLINE_REQUIRED_ROUTES
+        routes = LEGACY_REQUIRED_ROUTES if legacy_channel else (
+            ONLINE_REQUIRED_ROUTES if channel == "dev" else PUBLISHED_REQUIRED_ROUTES
+        )
         for route in routes:
             if not (manual / route / "index.html").is_file():
                 raise ValueError(f"Missing {channel} manual page: {route}")
@@ -450,8 +477,12 @@ def assemble(site):
     page = (ROOT / "website/index.html").read_text().replace("@VERSION@", version)
     (site / "index.html").write_text(page)
     render_showcase(site)
-    validate_internal_links(site, site / "index.html")
-    validate_internal_links(site, site / "showcase" / "index.html")
+    homepage = site / "index.html"
+    showcase_page = site / "showcase" / "index.html"
+    _rewrite_unpublished_manual_links(site, homepage)
+    _rewrite_unpublished_manual_links(site, showcase_page)
+    validate_internal_links(site, homepage)
+    validate_internal_links(site, showcase_page)
 
 
 if __name__ == "__main__":

@@ -99,6 +99,48 @@ class AssemblyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ASSEMBLE.assemble(site)
 
+    def test_published_latest_may_lack_new_dev_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "versions.json").write_text(json.dumps([{"version": "1.4.0", "aliases": ["latest"]}]))
+            for channel, routes in (
+                ("latest", ASSEMBLE.PUBLISHED_REQUIRED_ROUTES),
+                ("dev", ASSEMBLE.ONLINE_REQUIRED_ROUTES),
+            ):
+                for route in routes:
+                    d = site / channel / route
+                    d.mkdir(parents=True, exist_ok=True)
+                    (d / "index.html").write_text("x")
+                (site / channel / "search").mkdir(exist_ok=True)
+                (site / channel / "search" / "search_index.json").write_text(
+                    json.dumps({"docs": [{"location": "sdk/"}]})
+                )
+            ASSEMBLE.assemble(site)
+            homepage = (site / "index.html").read_text()
+            self.assertIn("/dev/zh/ecosystem/", homepage)
+            self.assertIn("/dev/ecosystem/", homepage)
+            self.assertNotIn("/latest/zh/ecosystem/", homepage)
+            showcase = (site / "showcase" / "index.html").read_text()
+            self.assertIn("/dev/ecosystem/", showcase)
+            self.assertIn("/dev/stability-lab/", showcase)
+
+    def test_dev_missing_new_page_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "versions.json").write_text(json.dumps([{"version": "1.4.0", "aliases": ["latest"]}]))
+            for channel in ("latest", "dev"):
+                routes = ASSEMBLE.PUBLISHED_REQUIRED_ROUTES if channel == "latest" else ASSEMBLE.ONLINE_REQUIRED_ROUTES
+                for route in routes:
+                    if channel == "dev" and route == "ecosystem":
+                        continue
+                    d = site / channel / route
+                    d.mkdir(parents=True, exist_ok=True)
+                    (d / "index.html").write_text("x")
+                (site / channel / "search").mkdir(exist_ok=True)
+                (site / channel / "search" / "search_index.json").write_text(json.dumps({"docs": []}))
+            with self.assertRaisesRegex(ValueError, "Missing dev manual page: ecosystem"):
+                ASSEMBLE.assemble(site)
+
     def test_assemble_synthetic_site(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)
