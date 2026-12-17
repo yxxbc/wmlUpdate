@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "name": "WML Integration Ecosystem",
+  "updated": "2026-12-17",
+  "version_line": "v1.4.0",
+  "surfaces": [
+    {
+      "id": "go-sdk",
+      "name": "Go SDK",
+      "kind": "library",
+      "status": "stable",
+      "languages": ["go"],
+      "docs": "docs/sdk.md",
+      "entrypoint": "sdk.go",
+      "examples": [
+        "examples/go",
+        "examples/go-host",
+        "examples/playground"
+      ]
+    },
+    {
+      "id": "ndjson",
+      "name": "Sidecar NDJSON",
+      "kind": "protocol",
+      "status": "stable",
+      "languages": ["any"],
+      "docs": "docs/integration.md",
+      "entrypoint": "cmd/wml-update",
+      "examples": [
+        "examples/python/update.py",
+        "examples/node/update.js",
+        "examples/csharp/Update.cs",
+        "examples/shell/update.sh",
+        "examples/go-cli/main.go"
+      ]
+    },
+    {
+      "id": "http-api",
+      "name": "Loopback HTTP API",
+      "kind": "api",
+      "status": "stable",
+      "languages": ["any"],
+      "docs": "docs/integration.md",
+      "entrypoint": "cmd/wml-update",
+      "examples": [
+        "examples/python/http_client.py"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "Portable handoff JSON",
+      "kind": "protocol",
+      "status": "stable",
+      "languages": ["any"],
+      "docs": "docs/migration.md",
+      "entrypoint": "handoff.go",
+      "examples": [
+        "examples/python/adopt.py",
+        "examples/python/test_adopt.py"
+      ]
+    },
+    {
+      "id": "release-tooling",
+      "name": "Release CLI",
+      "kind": "toolchain",
+      "status": "stable",
+      "languages": ["any"],
+      "docs": "docs/self-hosting.md",
+      "entrypoint": "cmd/wml-update",
+      "examples": [
+        "examples/config/publish.json",
+        "examples/config/README.md"
+      ]
+    }
+  ],
+  "adapters": [
+    {
+      "id": "python",
+      "name": "Python adapter",
+      "language": "python",
+      "surfaces": ["ndjson", "http-api"],
+      "status": "verified",
+      "package": "ecosystem/python/wml_update/__init__.py",
+      "tests": "ecosystem/python/test_wml_update.py",
+      "runner": "python3 -m unittest discover -s ecosystem/python -q",
+      "minimum": "Python 3.9+",
+      "description": "Zero-dependency subprocess NDJSON supervisor and loopback HTTP/SSE client using only the standard library."
+    },
+    {
+      "id": "node",
+      "name": "Node.js adapter",
+      "language": "javascript",
+      "surfaces": ["ndjson", "http-api"],
+      "status": "verified",
+      "package": "ecosystem/node/wml-update.mjs",
+      "tests": "ecosystem/node/test.mjs",
+      "runner": "node ecosystem/node/test.mjs",
+      "minimum": "Node.js 18+",
+      "description": "Zero-dependency ESM supervisor and loopback HTTP/SSE client built on node:child_process and fetch."
+    },
+    {
+      "id": "rust",
+      "name": "Rust adapter",
+      "language": "rust",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/rust/src/lib.rs",
+      "tests": "ecosystem/rust/tests/conformance.rs",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update cargo test --locked --manifest-path ecosystem/rust/Cargo.toml",
+      "minimum": "Rust 1.70+",
+      "description": "Zero-dependency NDJSON supervisor built on std::process with a minimal JSON parser; HTTP/SSE client planned."
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby adapter",
+      "language": "ruby",
+      "surfaces": ["ndjson", "http-api"],
+      "status": "verified",
+      "package": "ecosystem/ruby/wml_update.rb",
+      "tests": "ecosystem/ruby/test_wml_update.rb",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update ruby ecosystem/ruby/test_wml_update.rb",
+      "minimum": "Ruby 3.0+",
+      "description": "Zero-dependency supervisor and loopback HTTP/SSE client using Ruby standard-library Open3, JSON and Net::HTTP."
+    },
+    {
+      "id": "java",
+      "name": "Java adapter",
+      "language": "java",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/java/WmlUpdate.java",
+      "tests": "ecosystem/java/WmlUpdateTest.java",
+      "runner": "javac -d /tmp/wml-java ecosystem/java/WmlUpdate.java ecosystem/java/WmlUpdateTest.java && WML_UPDATE_BIN=/path/to/wml-update java -cp /tmp/wml-java WmlUpdateTest",
+      "minimum": "Java 17+",
+      "description": "Zero-dependency NDJSON supervisor using java.lang.Process and a minimal JSON parser; HTTP/SSE client planned."
+    },
+    {
+      "id": "deno",
+      "name": "Deno adapter",
+      "language": "typescript",
+      "surfaces": ["ndjson", "http-api"],
+      "status": "verified",
+      "package": "ecosystem/deno/wml_update.mjs",
+      "tests": "ecosystem/deno/test.mjs",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update deno run --allow-run --allow-read --allow-write --allow-env --allow-net ecosystem/deno/test.mjs",
+      "minimum": "Deno 2.0+",
+      "description": "Zero-dependency Deno adapter using Deno.Command, fetch and web streams for NDJSON and loopback HTTP/SSE."
+    },
+    {
+      "id": "perl",
+      "name": "Perl adapter",
+      "language": "perl",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/perl/WmlUpdate.pm",
+      "tests": "ecosystem/perl/test_wml_update.pl",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update perl ecosystem/perl/test_wml_update.pl",
+      "minimum": "Perl 5.20+ (core modules)",
+      "description": "Zero-dependency NDJSON supervisor using IPC::Open3, IO::Select and JSON::PP; HTTP/SSE client planned."
+    },
+    {
+      "id": "swift",
+      "name": "Swift adapter",
+      "language": "swift",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/swift/WmlUpdate.swift",
+      "tests": "ecosystem/swift/WmlUpdateTest.swift",
+      "runner": "swiftc -swift-version 5 ecosystem/swift/WmlUpdate.swift ecosystem/swift/WmlUpdateTest.swift -o /tmp/wml-swift-test && WML_UPDATE_BIN=/path/to/wml-update /tmp/wml-swift-test",
+      "minimum": "Swift 5.9+",
+      "description": "Zero-dependency NDJSON supervisor using Foundation Process/Pipe and JSONSerialization; HTTP/SSE client planned."
+    },
+    {
+      "id": "csharp",
+      "name": "C# adapter",
+      "language": "csharp",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/csharp/WmlUpdate.cs",
+      "tests": "ecosystem/csharp/WmlUpdateTest.cs",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update dotnet run --project ecosystem/csharp/WmlUpdateTest.csproj -c Release",
+      "minimum": ".NET 8+",
+      "description": "Zero-dependency NDJSON supervisor using System.Diagnostics.Process and System.Text.Json; HTTP/SSE client planned."
+    },
+    {
+      "id": "php",
+      "name": "PHP adapter",
+      "language": "php",
+      "surfaces": ["ndjson"],
+      "status": "verified",
+      "package": "ecosystem/php/WmlUpdate.php",
+      "tests": "ecosystem/php/test_wml_update.php",
+      "runner": "WML_UPDATE_BIN=/path/to/wml-update php ecosystem/php/test_wml_update.php",
+      "minimum": "PHP 8.1+",
+      "description": "Zero-dependency NDJSON supervisor using proc_open, non-blocking streams and json_decode; HTTP/SSE client planned."
+    }
+  ],
+  "community": [],
+  "conformance": {
+    "command": "go run ./cmd/wml-lab --suite ecosystem",
+    "catalog": "ecosystem/catalog.json"
+  }
+}
