@@ -46,6 +46,22 @@ jobs:
       - name: Build
         run: go build -trimpath ./cmd/wml-update
 
+  stability-lab:
+    name: stability lab (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Quick stability lab
+        timeout-minutes: 10
+        run: go run ./cmd/wml-lab --quick --report "$RUNNER_TEMP/lab-report.json"
+      - name: Showcase scenarios
+        timeout-minutes: 10
+        run: go run ./cmd/wml-showcase --no-write
+
   cross-build:
     name: cross-build
     runs-on: ubuntu-latest
@@ -122,5 +138,7 @@ jobs:
           cache-dependency-path: requirements-docs.txt
       - name: Install docs dependencies
         run: pip install -r requirements-docs.txt
+      - name: Test site assembler
+        run: python3 -m unittest discover -s scripts -p 'test_assemble_site.py' -v
       - name: Build docs
         run: mkdocs build --strict

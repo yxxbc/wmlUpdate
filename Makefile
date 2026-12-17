@@ -7,7 +7,7 @@ DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w -X $(MODULE)/internal/buildinfo.Version=$(VERSION) -X $(MODULE)/internal/buildinfo.Commit=$(COMMIT) -X $(MODULE)/internal/buildinfo.Date=$(DATE)
 
 .PHONY: all build test e2e race vet check fmt lint clean dist install snapshot \
-        cross-windows cross-darwin cross-linux docs
+        cross-windows cross-darwin cross-linux docs lab lab-quick ecosystem showcase
 
 all: check build
 
@@ -19,6 +19,18 @@ test:
 
 e2e:
 	go run ./examples/playground
+
+lab:
+	go run ./cmd/wml-lab
+
+lab-quick:
+	go run ./cmd/wml-lab --quick
+
+ecosystem:
+	go run ./cmd/wml-lab --suite ecosystem
+
+showcase:
+	go run ./cmd/wml-showcase
 
 race:
 	go test -race ./... -count=1
