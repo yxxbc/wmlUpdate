@@ -61,6 +61,8 @@ func newProvider(cfg *config.Config, sc config.SourceConfig, client *http.Client
 			return &newestProvider{chainProvider: chain}, nil
 		}
 		return chain, nil
+	case "mirrors":
+		return newMirrorsProvider(cfg, sc, common, client, cache)
 	default:
 		return nil, fmt.Errorf("unsupported source type %q", sc.Type)
 	}
