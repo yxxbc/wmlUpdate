@@ -228,7 +228,7 @@ func TestRunHelperAppliesPlan(t *testing.T) {
 		t.Fatal(err)
 	}
 	artifact := release.Asset{Name: "app.zip", Format: "zip", SHA256: strings.Repeat("a", 64)}
-	plan, err := install.Prepare(fx.cfg, fx.p, artifact, zipPath, "2.0.0", "1.0.0", event.NopSink{})
+	plan, err := install.Prepare(t.Context(), fx.cfg, fx.p, artifact, zipPath, "2.0.0", "1.0.0", event.NopSink{})
 	if err != nil {
 		t.Fatal(err)
 	}

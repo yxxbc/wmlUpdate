@@ -209,3 +209,23 @@ The command uses macOS time (RSS in bytes); on Linux use GNU time with
 `-v` (RSS in KiB). Compare medians on the same filesystem. B/op is cumulative
 Go allocation, not peak resident memory. Write calls are not device writes:
 the OS may cache, coalesce or defer I/O.
+
+## Repeated checks, archive extraction and cache maintenance
+
+Run these cases separately so their peak RSS values do not overlap. As above,
+use a fresh test binary process for each sample when collecting RSS.
+
+```sh
+go test ./internal/source -run '^$' -bench '^BenchmarkMetadataRepeated200$' -benchtime=40x -benchmem
+go test ./internal/source -run '^$' -bench '^BenchmarkMetadata304$/warm' -benchtime=20000x -benchmem
+go test ./internal/archive -run '^$' -bench '^BenchmarkExtractSmallFiles$' -benchtime=1x -benchmem
+go test ./internal/engine -run '^$' -bench '^BenchmarkPruneDownloads$' -benchtime=3x -benchmem
+```
+
+The HTTP 200 benchmark repeatedly returns the same 1 MiB body and ETag
+from a loopback server. The rewrite count excludes initial population.
+A zero count does not mean zero disk reads: large cache entries are still
+loaded from disk. The ZIP contains 10,000 small stored files under 100
+subdirectories. The download scan uses 10,000 recent files to keep the input
+stable across iterations. Fixture creation and cleanup are outside measured
+Go time but are included in process peak RSS.

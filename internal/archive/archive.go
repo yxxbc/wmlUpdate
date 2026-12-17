@@ -7,10 +7,12 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -66,7 +68,10 @@ func DetectFormat(path string) string {
 
 // Extract extracts archivePath into dest. dest is created if necessary and
 // must be empty or absent.
-func Extract(archivePath, dest, format string, opts ExtractOptions) error {
+func Extract(ctx context.Context, archivePath, dest, format string, opts ExtractOptions) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if opts.MaxBytes <= 0 {
 		opts.MaxBytes = defaultMaxBytes
 	}
@@ -89,7 +94,7 @@ func Extract(archivePath, dest, format string, opts ExtractOptions) error {
 	if err := ensureEmptyDir(dest); err != nil {
 		return err
 	}
-	state := &extractState{dest: dest, opts: opts, dirModes: make(map[string]os.FileMode)}
+	state := &extractState{ctx: ctx, dest: dest, opts: opts, dirModes: make(map[string]os.FileMode)}
 	var err error
 	switch format {
 	case "zip":
@@ -120,18 +125,29 @@ func Extract(archivePath, dest, format string, opts ExtractOptions) error {
 	// Apply directory modes after all children have been written; a read-only
 	// directory entry earlier in the archive must not block extraction.
 	for dir, mode := range state.dirModes {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		_ = os.Chmod(dir, mode)
 	}
 	return nil
 }
 
 func ensureEmptyDir(dest string) error {
-	info, err := os.Stat(dest)
+	info, err := os.Lstat(dest)
 	if err == nil {
 		if !info.IsDir() {
 			return fmt.Errorf("extraction destination %s is not a directory", dest)
 		}
-		entries, err := os.ReadDir(dest)
+		d, err := os.Open(dest)
+		if err != nil {
+			return err
+		}
+		defer d.Close()
+		entries, err := d.Readdirnames(1)
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
 		if err != nil {
 			return err
 		}
@@ -147,11 +163,13 @@ func ensureEmptyDir(dest string) error {
 }
 
 type extractState struct {
+	ctx      context.Context
 	dest     string
 	opts     ExtractOptions
 	files    int
 	bytes    int64
 	dirModes map[string]os.FileMode
+	small    []byte
 }
 
 func (s *extractState) entryPath(raw string) (string, string, error) {
@@ -220,25 +238,24 @@ func within(root, target string) bool {
 // parents closes the classic "symlink then write through it" archive escape.
 func (s *extractState) mkdirParents(target string) error {
 	parent := filepath.Dir(target)
-	if !within(s.dest, parent) {
-		return errors.New("parent escapes destination")
-	}
 	rel, err := filepath.Rel(s.dest, parent)
-	if err != nil {
-		return err
+	if err != nil || !filepath.IsLocal(rel) {
+		return errors.New("parent escapes destination")
 	}
 	if rel == "." {
 		return nil
 	}
 	cur := s.dest
-	for _, part := range strings.Split(rel, string(filepath.Separator)) {
+	for part := range strings.SplitSeq(rel, string(filepath.Separator)) {
 		cur = filepath.Join(cur, part)
 		info, err := os.Lstat(cur)
 		if errors.Is(err, os.ErrNotExist) {
-			if err := os.Mkdir(cur, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+			if err := os.Mkdir(cur, 0o700); err == nil {
+				continue
+			} else if !errors.Is(err, fs.ErrExist) {
 				return fmt.Errorf("create directory: %w", err)
 			}
-			continue
+			info, err = os.Lstat(cur)
 		}
 		if err != nil {
 			return err
@@ -265,24 +282,33 @@ func (s *extractState) addFile(target string, mode os.FileMode, size int64, r io
 	if err := s.countEntry(); err != nil {
 		return err
 	}
-	if size > 0 && s.bytes+size > s.opts.MaxBytes {
+	if size > s.opts.MaxBytes-s.bytes {
 		return fmt.Errorf("archive expands beyond %d bytes", s.opts.MaxBytes)
 	}
 	if err := s.mkdirParents(target); err != nil {
 		return err
 	}
-	if info, err := os.Lstat(target); err == nil && info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("refusing to replace symlink %s with a file", target)
+	// Exclusive creation avoids a negative stat on every fresh entry and
+	// cannot follow a symlink. Duplicate regular files retain last-entry wins.
+	const flags = os.O_CREATE | os.O_EXCL | os.O_WRONLY
+	f, err := os.OpenFile(target, flags, 0o600)
+	if errors.Is(err, fs.ErrExist) {
+		info, statErr := os.Lstat(target)
+		if statErr != nil {
+			return statErr
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("refusing to replace non-regular file %s", target)
+		}
+		if err := os.Remove(target); err != nil {
+			return err
+		}
+		f, err = os.OpenFile(target, flags, 0o600)
 	}
-	f, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return fmt.Errorf("create file: %w", err)
 	}
-	remaining := s.opts.MaxBytes - s.bytes
-	written, copyErr := bufcopy.Copy(f, io.LimitReader(r, remaining+1))
-	if copyErr == nil && written > remaining {
-		copyErr = fmt.Errorf("archive expands beyond %d bytes", s.opts.MaxBytes)
-	}
+	written, copyErr := s.copyEntry(f, r, size)
 	if closeErr := f.Close(); copyErr == nil {
 		copyErr = closeErr
 	}
@@ -300,6 +326,33 @@ func (s *extractState) addFile(target string, mode os.FileMode, size int64, r io
 	return nil
 }
 
+// ZIP and tar both declare the exact entry size. Read one byte beyond
+// that boundary to detect excess data and force ZIP checksum validation.
+func (s *extractState) copyEntry(f *os.File, r io.Reader, size int64) (int64, error) {
+	const smallLimit = 32 << 10
+	if size < 0 || size == math.MaxInt64 {
+		return 0, errors.New("invalid archive entry size")
+	}
+	src := io.LimitReader(r, size+1)
+	var n int64
+	var err error
+	if size <= smallLimit {
+		if s.small == nil {
+			s.small = make([]byte, smallLimit)
+		}
+		n, err = io.CopyBuffer(struct{ io.Writer }{f}, src, s.small)
+	} else {
+		n, err = bufcopy.CopyContext(s.ctx, f, src)
+	}
+	if err == nil && n != size {
+		return n, fmt.Errorf("archive entry size mismatch: got %d, want %d", n, size)
+	}
+	if err == nil {
+		err = s.ctx.Err()
+	}
+	return n, err
+}
+
 func (s *extractState) addDir(raw string) error {
 	if err := s.countEntry(); err != nil {
 		return err
@@ -314,8 +367,17 @@ func (s *extractState) addDir(raw string) error {
 	if err := s.mkdirParents(target); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(target, 0o700); err != nil {
-		return err
+	if err := os.Mkdir(target, 0o700); err != nil {
+		if !errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		info, statErr := os.Lstat(target)
+		if statErr != nil {
+			return statErr
+		}
+		if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("archive directory %s is not a real directory", target)
+		}
 	}
 	s.dirModes[target] = 0o755
 	return nil
@@ -365,6 +427,9 @@ func extractZip(archivePath string, s *extractState) error {
 	}
 	defer zr.Close()
 	for _, f := range zr.File {
+		if err := s.ctx.Err(); err != nil {
+			return err
+		}
 		mode := f.Mode()
 		if mode&os.ModeSymlink != 0 {
 			rc, err := f.Open()
@@ -425,6 +490,9 @@ func (s *extractState) addFileFromEntry(raw string, mode os.FileMode, size int64
 func extractTar(r io.Reader, s *extractState) error {
 	tr := tar.NewReader(r)
 	for {
+		if err := s.ctx.Err(); err != nil {
+			return err
+		}
 		hdr, err := tr.Next()
 		if err == io.EOF {
 			return nil

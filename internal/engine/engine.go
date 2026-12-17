@@ -13,7 +13,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"sort"
 	"strings"
 	"time"
 
@@ -461,7 +460,10 @@ func (e *Engine) installChecked(ctx context.Context, st *state.State, mgr *insta
 		return res, nil
 	}
 
-	plan, err := install.Prepare(e.cfg, e.platform, asset, artifactPath, rel.Version.String(), current.String(), e.sink)
+	plan, err := install.Prepare(ctx, e.cfg, e.platform, asset, artifactPath, rel.Version.String(), current.String(), e.sink)
+	if err != nil && ctx.Err() != nil {
+		return nil, wrap("cancelled", ctx.Err())
+	}
 	if err != nil {
 		return nil, wrap("install", err)
 	}
@@ -747,7 +749,10 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 	}
 	// Bound the artifact cache only when a new download is about to start; a
 	// cache hit returned above and must not be pruned.
-	pruneDownloads(downloads)
+	pruneDownloads(ctx, downloads)
+	if err := ctx.Err(); err != nil {
+		return "", "", wrap("cancelled", err)
+	}
 	if !verified {
 		e.sink.Emit(event.Event{
 			Type:    event.TypeWarning,
@@ -907,40 +912,55 @@ const (
 // pruneDownloads bounds the artifact cache. The newest few artifacts are kept
 // for delta bases; older ones and stale partial downloads are removed. A fresh
 // .part file is preserved so an interrupted download can still resume.
-func pruneDownloads(dir string) {
-	entries, err := os.ReadDir(dir)
+func pruneDownloads(ctx context.Context, dir string) {
+	d, err := os.Open(dir)
 	if err != nil {
 		return
 	}
+	defer d.Close()
 	type artifact struct {
-		path string
+		name string
 		mod  time.Time
 	}
-	var artifacts []artifact
+	// A candidate displaced from the newest four can never re-enter them,
+	// so a directory with thousands of files still needs just one small batch.
+	var newest [keepDownloadArtifacts]artifact
 	now := time.Now()
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		info, err := entry.Info()
-		if err != nil || !info.Mode().IsRegular() {
-			continue
-		}
-		path := filepath.Join(dir, entry.Name())
-		if strings.HasSuffix(entry.Name(), ".part") {
-			if now.Sub(info.ModTime()) > partialRetention {
-				_ = os.Remove(path)
+	for ctx.Err() == nil {
+		entries, readErr := d.ReadDir(128)
+		for _, entry := range entries {
+			if ctx.Err() != nil {
+				return
 			}
-			continue
+			if entry.IsDir() {
+				continue
+			}
+			info, err := entry.Info()
+			if err != nil || !info.Mode().IsRegular() {
+				continue
+			}
+			item := artifact{entry.Name(), info.ModTime()}
+			if strings.HasSuffix(item.name, ".part") {
+				if now.Sub(item.mod) > partialRetention {
+					_ = os.Remove(filepath.Join(dir, item.name))
+				}
+				continue
+			}
+			for i, kept := range newest {
+				if kept.name == "" || item.mod.After(kept.mod) || (item.mod.Equal(kept.mod) && item.name < kept.name) {
+					newest[i], item = item, kept
+					if item.name == "" {
+						break
+					}
+				}
+			}
+			if item.name != "" && now.Sub(item.mod) > downloadGrace {
+				_ = os.Remove(filepath.Join(dir, item.name))
+			}
 		}
-		artifacts = append(artifacts, artifact{path: path, mod: info.ModTime()})
-	}
-	sort.Slice(artifacts, func(i, j int) bool { return artifacts[i].mod.After(artifacts[j].mod) })
-	for i, artifact := range artifacts {
-		if i < keepDownloadArtifacts || now.Sub(artifact.mod) <= downloadGrace {
-			continue
+		if readErr != nil {
+			return
 		}
-		_ = os.Remove(artifact.path)
 	}
 }
 

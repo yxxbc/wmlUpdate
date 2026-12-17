@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -99,7 +98,10 @@ func renameRetry(ctx context.Context, from, to string) error {
 
 // Prepare stages an artifact for installation. It performs extraction, prefix
 // stripping and preservation before any live files are touched.
-func Prepare(cfg *config.Config, p platform.Platform, artifact release.Asset, artifactPath, versionString, currentVersion string, sink event.Sink) (*Plan, error) {
+func Prepare(ctx context.Context, cfg *config.Config, p platform.Platform, artifact release.Asset, artifactPath, versionString, currentVersion string, sink event.Sink) (*Plan, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if cfg.Install.Type == "external" {
 		return nil, errors.New("install.type external does not prepare a plan")
 	}
@@ -139,11 +141,11 @@ func Prepare(cfg *config.Config, p platform.Platform, artifact release.Asset, ar
 
 	switch plan.Strategy {
 	case "directory":
-		if err := plan.prepareDirectory(cfg, artifact, artifactPath, sink); err != nil {
+		if err := plan.prepareDirectory(ctx, cfg, artifact, artifactPath, sink); err != nil {
 			return nil, err
 		}
 	case "file":
-		if err := plan.prepareFile(cfg); err != nil {
+		if err := plan.prepareFile(ctx, cfg); err != nil {
 			return nil, err
 		}
 	case "command":
@@ -158,7 +160,7 @@ func Prepare(cfg *config.Config, p platform.Platform, artifact release.Asset, ar
 	return plan, nil
 }
 
-func (p *Plan) prepareDirectory(cfg *config.Config, artifact release.Asset, artifactPath string, sink event.Sink) error {
+func (p *Plan) prepareDirectory(ctx context.Context, cfg *config.Config, artifact release.Asset, artifactPath string, sink event.Sink) error {
 	if err := ensureSafeTarget(p.Target, p.StateDir); err != nil {
 		return err
 	}
@@ -190,7 +192,7 @@ func (p *Plan) prepareDirectory(cfg *config.Config, artifact release.Asset, arti
 	if format != "zip" && format != "tar.gz" && format != "tar" {
 		return fmt.Errorf("directory installs require a zip, tar.gz or tar artifact, got %q", format)
 	}
-	if err := archive.Extract(artifactPath, stage, format, archive.ExtractOptions{
+	if err := archive.Extract(ctx, artifactPath, stage, format, archive.ExtractOptions{
 		StripComponents: cfg.Install.StripComponents,
 		MaxBytes:        cfg.Download.MaxBytes,
 		AllowSymlinks:   true,
@@ -199,7 +201,7 @@ func (p *Plan) prepareDirectory(cfg *config.Config, artifact release.Asset, arti
 	}
 	if len(cfg.Install.Preserve) > 0 {
 		if _, err := os.Stat(p.Target); err == nil {
-			if err := preservePaths(p.Target, stage, cfg.Install.Preserve); err != nil {
+			if err := preservePaths(ctx, p.Target, stage, cfg.Install.Preserve); err != nil {
 				return fmt.Errorf("preserve existing files: %w", err)
 			}
 		} else if !errors.Is(err, os.ErrNotExist) {
@@ -220,7 +222,7 @@ func (p *Plan) prepareDirectory(cfg *config.Config, artifact release.Asset, arti
 	return nil
 }
 
-func (p *Plan) prepareFile(cfg *config.Config) error {
+func (p *Plan) prepareFile(ctx context.Context, cfg *config.Config) error {
 	if err := ensureSafeTarget(p.Target, p.StateDir); err != nil {
 		return err
 	}
@@ -259,7 +261,7 @@ func (p *Plan) prepareFile(cfg *config.Config) error {
 	if err != nil {
 		return fmt.Errorf("create staged file: %w", err)
 	}
-	_, copyErr := io.Copy(dst, src)
+	_, copyErr := bufcopy.CopyContext(ctx, dst, src)
 	if copyErr == nil {
 		copyErr = dst.Sync()
 	}
@@ -318,8 +320,11 @@ func withinPath(child, parent string) bool {
 	return rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)))
 }
 
-func preservePaths(target, stage string, patterns []string) error {
+func preservePaths(ctx context.Context, target, stage string, patterns []string) error {
 	return filepath.WalkDir(target, func(p string, d fs.DirEntry, err error) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		if err != nil {
 			return err
 		}
@@ -341,7 +346,7 @@ func preservePaths(target, stage string, patterns []string) error {
 		if !matched {
 			return nil
 		}
-		if err := copyPreserved(p, filepath.Join(stage, rel), d.IsDir()); err != nil {
+		if err := copyPreserved(ctx, p, filepath.Join(stage, rel), d.IsDir()); err != nil {
 			return err
 		}
 		if d.IsDir() {
@@ -351,7 +356,7 @@ func preservePaths(target, stage string, patterns []string) error {
 	})
 }
 
-func copyPreserved(src, dst string, isDir bool) error {
+func copyPreserved(ctx context.Context, src, dst string, isDir bool) error {
 	info, err := os.Lstat(src)
 	if err != nil {
 		return err
@@ -371,20 +376,23 @@ func copyPreserved(src, dst string, isDir bool) error {
 		if err := os.RemoveAll(dst); err != nil {
 			return err
 		}
-		return copyTree(src, dst)
+		return copyTree(ctx, src, dst)
 	case info.Mode().IsRegular():
 		if err := os.RemoveAll(dst); err != nil {
 			return err
 		}
-		return copyFile(src, dst, info.Mode().Perm())
+		return copyFile(ctx, src, dst, info.Mode().Perm())
 	default:
 		return fmt.Errorf("cannot preserve unsupported file type %s", src)
 	}
 }
 
-func copyTree(src, dst string) error {
+func copyTree(ctx context.Context, src, dst string) error {
 	dirModes := make(map[string]os.FileMode)
 	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		if err != nil {
 			return err
 		}
@@ -412,7 +420,7 @@ func copyTree(src, dst string) error {
 			_ = os.Remove(target)
 			return os.Symlink(link, target)
 		case info.Mode().IsRegular():
-			return copyFile(p, target, info.Mode().Perm())
+			return copyFile(ctx, p, target, info.Mode().Perm())
 		default:
 			return fmt.Errorf("cannot copy unsupported file type %s", p)
 		}
@@ -429,7 +437,7 @@ func copyTree(src, dst string) error {
 	return nil
 }
 
-func copyFile(src, dst string, mode os.FileMode) error {
+func copyFile(ctx context.Context, src, dst string, mode os.FileMode) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
@@ -439,7 +447,7 @@ func copyFile(src, dst string, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
-	_, copyErr := bufcopy.Copy(out, in)
+	_, copyErr := bufcopy.CopyContext(ctx, out, in)
 	if copyErr == nil {
 		copyErr = out.Sync()
 	}

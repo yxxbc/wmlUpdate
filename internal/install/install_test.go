@@ -2,6 +2,7 @@ package install
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -81,7 +82,7 @@ func TestDirectoryInstallPreserveRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 	mgr := &Manager{Store: store, Data: st, KeepBackups: 1, Sink: event.NopSink{}}
-	plan, err := Prepare(cfg, platform.Current(), release.Asset{Name: "app.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
+	plan, err := Prepare(t.Context(), cfg, platform.Current(), release.Asset{Name: "app.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +141,7 @@ func TestFileInstallRollback(t *testing.T) {
 	store, _ := state.Open(cfg.StateDir)
 	st, _ := store.Load(cfg.AppID)
 	mgr := &Manager{Store: store, Data: st, KeepBackups: 1, Sink: event.NopSink{}}
-	plan, err := Prepare(cfg, platform.Current(), release.Asset{Name: "new.bin", Format: "raw"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
+	plan, err := Prepare(t.Context(), cfg, platform.Current(), release.Asset{Name: "new.bin", Format: "raw"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +168,7 @@ func TestPrepareRejectsRootTarget(t *testing.T) {
 		StateDir: t.TempDir(),
 	}
 	artifact := newArchive(t, map[string]string{"app": "x"})
-	if _, err := Prepare(cfg, platform.Current(), release.Asset{Name: "a.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{}); err == nil {
+	if _, err := Prepare(t.Context(), cfg, platform.Current(), release.Asset{Name: "a.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{}); err == nil {
 		t.Fatal("root install target was accepted")
 	}
 }
@@ -230,7 +231,7 @@ func TestMacOSAppBundleUpdateSigns(t *testing.T) {
 		t.Fatal(err)
 	}
 	mgr := &Manager{Store: store, Data: st, KeepBackups: 1, Sink: event.NopSink{}}
-	plan, err := Prepare(cfg, platform.Current(), release.Asset{Name: "app.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
+	plan, err := Prepare(t.Context(), cfg, platform.Current(), release.Asset{Name: "app.zip", Format: "zip"}, artifact, "2.0.0", "1.0.0", event.NopSink{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -396,5 +397,33 @@ func TestRecoverInterruptedRestore(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCancelledStagingRemovesTemporaryFiles(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "app")
+	cfg := loadConfig(t, target, "")
+	artifact := newArchive(t, map[string]string{"app": "new"})
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	p := Plan{Target: target, StateDir: cfg.StateDir}
+	err := p.prepareDirectory(ctx, cfg, release.Asset{Format: "zip"}, artifact, event.NopSink{})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if p.Stage == "" {
+		t.Fatal("expected temporary stage")
+	}
+	for _, path := range []string{target, p.Stage} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatalf("unexpected path %s: %v", path, err)
+		}
+	}
+	if err := copyFile(ctx, artifact, target, 0600); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(target); !os.IsNotExist(err) {
+		t.Fatalf("partial copy: %v", err)
 	}
 }

@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Avoid rewriting identical HTTP metadata, bound cache directory scans and
+  reuse a small extraction buffer across archive entries. Honor cancellation
+  while staging and preserving files. Reject mismatched entry sizes and
+  symlinked extraction destinations.
+
 - Give Linux package ownership probes up to 15 seconds in total on cold
   package databases, without overriding a shorter caller deadline.
 - Coalesce fragmented writes with a 64 KiB block per download worker. Preserve

@@ -3,7 +3,6 @@
 package httpx
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -258,15 +257,14 @@ func (k *kickReader) Read(p []byte) (int, error) {
 }
 
 func readLimited(r io.Reader, limit int64) ([]byte, error) {
-	var b bytes.Buffer
-	n, err := io.Copy(&b, io.LimitReader(r, limit+1))
+	body, err := io.ReadAll(io.LimitReader(r, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if n > limit {
+	if int64(len(body)) > limit {
 		return nil, fmt.Errorf("response exceeds %d bytes", limit)
 	}
-	return b.Bytes(), nil
+	return body, nil
 }
 
 func retryableStatus(err error) bool {

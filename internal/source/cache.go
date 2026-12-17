@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -78,6 +77,10 @@ func (c *metadataCache) path(key string) string {
 }
 
 func (c *metadataCache) remember(key string, response cachedResponse) {
+	// A short slice can otherwise pin a much larger HTTP backing array.
+	if len(response.Body) <= memoryCacheMaxEntry && cap(response.Body) > memoryCacheMaxEntry {
+		response.Body = slices.Clone(response.Body)
+	}
 	for i := range c.warm {
 		if c.warm[i].key == key {
 			if len(response.Body) <= memoryCacheMaxEntry {
@@ -173,10 +176,6 @@ func (c *metadataCache) put(key string, entry cachedResponse) error {
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
 		return err
 	}
-	data, err := json.Marshal(entry)
-	if err != nil {
-		return err
-	}
 	path := c.path(key)
 	tmp, err := os.CreateTemp(c.dir, ".http-*.tmp")
 	if err != nil {
@@ -188,7 +187,7 @@ func (c *metadataCache) put(key string, entry cachedResponse) error {
 		_ = tmp.Close()
 		return err
 	}
-	if _, err := tmp.Write(data); err != nil {
+	if err := json.NewEncoder(tmp).Encode(entry); err != nil {
 		_ = tmp.Close()
 		return err
 	}
@@ -221,42 +220,69 @@ func (c *metadataCache) maybePrune() {
 // prune keeps the newest entries within both the file and byte budget and
 // removes stale temp files left by a crash. Oldest entries are removed first.
 func (c *metadataCache) prune(maxFiles int, maxBytes int64, now time.Time) error {
-	entries, err := os.ReadDir(c.dir)
+	d, err := os.Open(c.dir)
 	if err != nil {
 		return err
 	}
+	defer d.Close()
 	type cacheFile struct {
 		path string
 		size int64
 		mod  time.Time
 	}
-	var files []cacheFile
-	for _, entry := range entries {
-		name := entry.Name()
-		path := filepath.Join(c.dir, name)
-		info, err := entry.Info()
-		if err != nil || !info.Mode().IsRegular() {
-			continue
-		}
-		if strings.HasPrefix(name, ".http-") && strings.HasSuffix(name, ".tmp") {
-			if now.Sub(info.ModTime()) >= cacheTempAge {
-				_ = os.Remove(path)
+	// Only the newest maxFiles candidates can survive the byte budget.
+	// Limit transient memory even after a long period without pruning.
+	const batch = 128
+	files := make([]cacheFile, 0, maxFiles+batch)
+	for {
+		entries, readErr := d.ReadDir(batch)
+		for _, entry := range entries {
+			name := entry.Name()
+			temp := strings.HasPrefix(name, ".http-") && strings.HasSuffix(name, ".tmp")
+			if !temp && !(strings.HasPrefix(name, "http-") && strings.HasSuffix(name, ".json")) {
+				continue
 			}
-			continue
+			info, err := entry.Info()
+			if err != nil || !info.Mode().IsRegular() {
+				continue
+			}
+			path := filepath.Join(c.dir, name)
+			if temp {
+				if now.Sub(info.ModTime()) >= cacheTempAge {
+					_ = os.Remove(path)
+				}
+				continue
+			}
+			files = append(files, cacheFile{path: path, size: info.Size(), mod: info.ModTime()})
 		}
-		if !strings.HasPrefix(name, "http-") || !strings.HasSuffix(name, ".json") {
-			continue
+		if readErr != nil && readErr != io.EOF {
+			return readErr
 		}
-		files = append(files, cacheFile{path: path, size: info.Size(), mod: info.ModTime()})
+		if len(files) > maxFiles || readErr == io.EOF {
+			slices.SortFunc(files, func(a, b cacheFile) int {
+				if n := b.mod.Compare(a.mod); n != 0 {
+					return n
+				}
+				return strings.Compare(a.path, b.path)
+			})
+			for len(files) > maxFiles {
+				last := len(files) - 1
+				_ = os.Remove(files[last].path)
+				files = files[:last]
+			}
+		}
+		if readErr == io.EOF {
+			break
+		}
 	}
-	sort.Slice(files, func(i, j int) bool { return files[i].mod.After(files[j].mod) })
-	var total int64
 	for i, file := range files {
-		total += file.size
-		if i < maxFiles && total <= maxBytes {
-			continue
+		if file.size > maxBytes {
+			for _, old := range files[i:] {
+				_ = os.Remove(old.path)
+			}
+			break
 		}
-		_ = os.Remove(file.path)
+		maxBytes -= file.size
 	}
 	return nil
 }

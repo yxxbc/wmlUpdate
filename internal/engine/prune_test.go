@@ -38,7 +38,7 @@ func TestPruneDownloads(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	pruneDownloads(dir)
+	pruneDownloads(t.Context(), dir)
 
 	for _, path := range newest {
 		if _, err := os.Stat(path); err != nil {
@@ -63,7 +63,7 @@ func TestPruneDownloads(t *testing.T) {
 }
 
 func TestPruneDownloadsMissingDir(t *testing.T) {
-	pruneDownloads(filepath.Join(t.TempDir(), "missing"))
+	pruneDownloads(t.Context(), filepath.Join(t.TempDir(), "missing"))
 }
 
 func TestCancelledCacheVerificationPreservesFile(t *testing.T) {
@@ -89,5 +89,50 @@ func TestCancelledCacheVerificationPreservesFile(t *testing.T) {
 	chk.Asset.Size++
 	if _, _, err = e.download(t.Context(), chk); err == nil {
 		t.Fatal("accepted cache entry with wrong declared size")
+	}
+}
+
+func BenchmarkPruneDownloads(b *testing.B) {
+	dir := b.TempDir()
+	for i := range 10000 {
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprint(i)), nil, 0600); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		pruneDownloads(b.Context(), dir)
+	}
+}
+
+func TestPruneDownloadsAcrossBatches(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now().Add(-48 * time.Hour)
+	const count = 300
+	for i := range count {
+		path := filepath.Join(dir, fmt.Sprintf("%03d", i))
+		if err := os.WriteFile(path, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+		mod := now.Add(time.Duration(i) * time.Minute)
+		if err := os.Chtimes(path, mod, mod); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	pruneDownloads(ctx, dir)
+	if files, err := os.ReadDir(dir); err != nil || len(files) != count {
+		t.Fatalf("cancelled prune: %d %v", len(files), err)
+	}
+	pruneDownloads(t.Context(), dir)
+	files, err := os.ReadDir(dir)
+	if err != nil || len(files) != keepDownloadArtifacts {
+		t.Fatalf("kept %d: %v", len(files), err)
+	}
+	for i, f := range files {
+		if f.Name() != fmt.Sprint(count-keepDownloadArtifacts+i) {
+			t.Fatal(f.Name())
+		}
 	}
 }

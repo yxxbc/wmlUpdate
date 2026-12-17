@@ -4,6 +4,9 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"context"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -87,7 +90,7 @@ func TestExtractZipAndStrip(t *testing.T) {
 		"bundle/config/b/c": "c",
 	})
 	dest := filepath.Join(t.TempDir(), "out")
-	if err := Extract(path, dest, "zip", ExtractOptions{StripComponents: 1, AllowSymlinks: true}); err != nil {
+	if err := Extract(t.Context(), path, dest, "zip", ExtractOptions{StripComponents: 1, AllowSymlinks: true}); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(dest, "app"))
@@ -102,7 +105,7 @@ func TestExtractZipAndStrip(t *testing.T) {
 func TestExtractRejectsTraversal(t *testing.T) {
 	for _, name := range []string{"../evil", "..\\evil", "/evil", "C:/evil", "//server/share"} {
 		path := makeZip(t, map[string]string{name: "bad"})
-		err := Extract(path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true})
+		err := Extract(t.Context(), path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true})
 		if err == nil {
 			t.Errorf("entry %q unexpectedly extracted", name)
 		}
@@ -122,7 +125,7 @@ func TestExtractRejectsEscapingSymlink(t *testing.T) {
 	_, _ = w.Write([]byte("../../etc"))
 	_ = zw.Close()
 	_ = f.Close()
-	if err := Extract(path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true}); err == nil {
+	if err := Extract(t.Context(), path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true}); err == nil {
 		t.Fatal("escaping symlink was accepted")
 	}
 }
@@ -136,7 +139,7 @@ func TestExtractRejectsSymlinkParent(t *testing.T) {
 		{Name: "link/file", Typeflag: tar.TypeReg, Mode: 0o644},
 	}
 	path := makeTarGz(t, entries, map[string]string{"link/file": "bad"})
-	if err := Extract(path, filepath.Join(t.TempDir(), "out"), "tar.gz", ExtractOptions{AllowSymlinks: true}); err == nil {
+	if err := Extract(t.Context(), path, filepath.Join(t.TempDir(), "out"), "tar.gz", ExtractOptions{AllowSymlinks: true}); err == nil {
 		t.Fatal("write through a symlink parent was accepted")
 	}
 }
@@ -144,7 +147,7 @@ func TestExtractRejectsSymlinkParent(t *testing.T) {
 func TestExtractTarTraversal(t *testing.T) {
 	entries := []tar.Header{{Name: "../evil", Typeflag: tar.TypeReg, Mode: 0o644}}
 	path := makeTarGz(t, entries, map[string]string{"../evil": "bad"})
-	if err := Extract(path, filepath.Join(t.TempDir(), "out"), "tar.gz", ExtractOptions{AllowSymlinks: true}); err == nil {
+	if err := Extract(t.Context(), path, filepath.Join(t.TempDir(), "out"), "tar.gz", ExtractOptions{AllowSymlinks: true}); err == nil {
 		t.Fatal("tar traversal was accepted")
 	}
 }
@@ -152,7 +155,7 @@ func TestExtractTarTraversal(t *testing.T) {
 func TestMaxEntries(t *testing.T) {
 	entries := map[string]string{"a": "1", "b": "2", "c": "3"}
 	path := makeZip(t, entries)
-	if err := Extract(path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true, MaxFiles: 2}); err == nil {
+	if err := Extract(t.Context(), path, filepath.Join(t.TempDir(), "out"), "zip", ExtractOptions{AllowSymlinks: true, MaxFiles: 2}); err == nil {
 		t.Fatal("expected max entries error")
 	}
 }
@@ -177,7 +180,7 @@ func TestCreateRoundTrip(t *testing.T) {
 				t.Fatal(err)
 			}
 			out := filepath.Join(t.TempDir(), "out")
-			if err := Extract(dest, out, format, ExtractOptions{AllowSymlinks: true}); err != nil {
+			if err := Extract(t.Context(), dest, out, format, ExtractOptions{AllowSymlinks: true}); err != nil {
 				t.Fatal(err)
 			}
 			data, err := os.ReadFile(filepath.Join(out, "sub", "file"))
@@ -207,5 +210,110 @@ func TestDetectFormat(t *testing.T) {
 	_ = os.WriteFile(raw, []byte("plain"), 0o600)
 	if got := DetectFormat(raw); got != "" {
 		t.Errorf("DetectFormat(raw) = %q", got)
+	}
+}
+
+func BenchmarkExtractSmallFiles(b *testing.B) {
+	dir := b.TempDir()
+	src := filepath.Join(dir, "files.zip")
+	f, err := os.Create(src)
+	if err != nil {
+		b.Fatal(err)
+	}
+	zw := zip.NewWriter(f)
+	for i := 0; i < 10000; i++ {
+		w, err := zw.CreateHeader(&zip.FileHeader{Name: fmt.Sprintf("app/share/%02d/%05d.txt", i/100, i), Method: zip.Store})
+		if err != nil {
+			b.Fatal(err)
+		}
+		if _, err := w.Write([]byte("small file")); err != nil {
+			b.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		b.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		b.Fatal(err)
+	}
+	dest := filepath.Join(dir, "out")
+	b.ReportAllocs()
+	for b.Loop() {
+		if err := Extract(b.Context(), src, dest, "zip", ExtractOptions{}); err != nil {
+			b.Fatal(err)
+		}
+		b.StopTimer()
+		if err := os.RemoveAll(dest); err != nil {
+			b.Fatal(err)
+		}
+		b.StartTimer()
+	}
+}
+
+func TestExtractEntrySizeAndCancellation(t *testing.T) {
+	for _, size := range []int{0, 8, 32 << 10, 128 << 10} {
+		t.Run(fmt.Sprint(size), func(t *testing.T) {
+			for _, delta := range []int{-1, 0, 1} {
+				if size+delta < 0 {
+					continue
+				}
+				dir := t.TempDir()
+				state := extractState{ctx: t.Context(), dest: dir, opts: ExtractOptions{MaxFiles: 1, MaxBytes: int64(size + 10)}}
+				file := filepath.Join(dir, "file")
+				err := state.addFile(file, 0644, int64(size), strings.NewReader(strings.Repeat("x", size+delta)))
+				if delta == 0 && err != nil {
+					t.Fatal(err)
+				}
+				if delta != 0 {
+					if err == nil {
+						t.Fatal("accepted mismatched size")
+					}
+					if _, err := os.Stat(file); !os.IsNotExist(err) {
+						t.Fatalf("partial file left: %v", err)
+					}
+				}
+			}
+		})
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := Extract(ctx, "missing", t.TempDir(), "zip", ExtractOptions{}); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+}
+
+func TestExtractDuplicatesAndSymlinkCollisions(t *testing.T) {
+	dir := t.TempDir()
+	state := extractState{ctx: t.Context(), dest: dir, opts: ExtractOptions{MaxFiles: 10, MaxBytes: 1024}, dirModes: map[string]os.FileMode{}}
+	file := filepath.Join(dir, "a")
+	for _, body := range []string{"first", "last"} {
+		if err := state.addFile(file, 0644, int64(len(body)), strings.NewReader(body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := os.ReadFile(file); err != nil || string(got) != "last" {
+		t.Fatalf("%s %v", got, err)
+	}
+	if err := state.addDir("a"); err == nil {
+		t.Fatal("accepted file as directory")
+	}
+	if err := state.addDir("real"); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.addDir("real"); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "alias")
+	if err := os.Symlink(filepath.Join(dir, "real"), link); err != nil {
+		t.Skip(err)
+	}
+	if err := state.addDir("alias"); err == nil {
+		t.Fatal("accepted symlink as directory")
+	}
+	if err := state.addFile(link, 0644, 1, strings.NewReader("x")); err == nil {
+		t.Fatal("overwrote symlink")
+	}
+	if err := ensureEmptyDir(link); err == nil {
+		t.Fatal("accepted symlink destination")
 	}
 }

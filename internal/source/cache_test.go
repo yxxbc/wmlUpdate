@@ -10,14 +10,14 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
 	"time"
 
 	"github.com/yxxbc/wmlUpdate/internal/httpx"
 	"github.com/yxxbc/wmlUpdate/internal/manifest"
 	"github.com/yxxbc/wmlUpdate/internal/sign"
-	"sync"
-	"sync/atomic"
-	"testing"
 )
 
 func TestMetadataCacheConcurrentAccess(t *testing.T) {
@@ -252,5 +252,94 @@ func TestMetadataCachePrune(t *testing.T) {
 	kept, _ := filepath.Glob(filepath.Join(dir, "http-*.json"))
 	if len(kept) != 1 {
 		t.Fatalf("kept %d files under a 15-byte budget, want 1: %v", len(kept), kept)
+	}
+}
+
+// Some origins return 200 and a validator even when the content is unchanged.
+func BenchmarkMetadataRepeated200(b *testing.B) {
+	body := bytes.Repeat([]byte{'a'}, 1<<20)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"same"`)
+		_, _ = w.Write(body)
+	}))
+	defer server.Close()
+	s := base{client: server.Client(), cache: newMetadataCache(b.TempDir())}
+	if _, err := s.fetchMetadata(b.Context(), server.URL, nil, 1<<20); err != nil {
+		b.Fatal(err)
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		got, err := s.fetchMetadata(b.Context(), server.URL, nil, 1<<20)
+		if err != nil || !bytes.Equal(got, body) {
+			b.Fatalf("metadata response: %v", err)
+		}
+	}
+	b.ReportMetric(float64(s.cache.puts-1), "rewrites")
+}
+
+func TestMetadataRepeated200RequiresExactMatch(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := calls.Add(1)
+		if n <= 3 {
+			w.Header().Set("ETag", "v1")
+		} else if n == 4 {
+			w.Header().Set("ETag", "v2")
+		}
+		if n <= 2 {
+			_, _ = w.Write([]byte("a"))
+		} else {
+			_, _ = w.Write([]byte("b"))
+		}
+	}))
+	defer server.Close()
+	s := base{client: server.Client(), cache: newMetadataCache(t.TempDir())}
+	for i, want := range []int{1, 1, 2, 3, 3} {
+		got, err := s.fetchMetadata(t.Context(), server.URL, nil, 100)
+		if err != nil || s.cache.puts != want || string(got) != []string{"a", "a", "b", "b", "b"}[i] {
+			t.Fatalf("step %d got %q writes %d err %v", i, got, s.cache.puts, err)
+		}
+	}
+	if calls.Load() != 5 {
+		t.Fatal("skipped network check")
+	}
+	if _, ok := s.cache.get(server.URL, server.URL, 100); ok {
+		t.Fatal("validator removal did not invalidate cache")
+	}
+}
+
+func TestMetadataSmallSliceDoesNotPinLargeBuffer(t *testing.T) {
+	cache := newMetadataCache(t.TempDir())
+	cache.remember("key", cachedResponse{Body: make([]byte, 10, 1<<20)})
+	got, ok := cache.warmGet("key", 10)
+	if !ok || cap(got.Body) > memoryCacheMaxEntry {
+		t.Fatal("retained oversized backing array")
+	}
+}
+
+func TestMetadataPruneAcrossBatches(t *testing.T) {
+	c := newMetadataCache(t.TempDir())
+	now := time.Now()
+	for i := range 300 {
+		path := filepath.Join(c.dir, fmt.Sprintf("http-%03d.json", i))
+		if err := os.WriteFile(path, []byte("xx"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		mod := now.Add(time.Duration(i) * time.Second)
+		if err := os.Chtimes(path, mod, mod); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := c.prune(7, 9, now); err != nil {
+		t.Fatal(err)
+	}
+	files, err := os.ReadDir(c.dir)
+	if err != nil || len(files) != 4 {
+		t.Fatalf("kept %d files: %v", len(files), err)
+	}
+	for i, f := range files {
+		if f.Name() != fmt.Sprintf("http-%03d.json", i+296) {
+			t.Fatal(f.Name())
+		}
 	}
 }

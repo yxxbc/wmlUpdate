@@ -3,6 +3,7 @@
 package source
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -117,6 +118,11 @@ func (b *base) fetchMetadata(ctx context.Context, rawURL string, headers map[str
 		ETag:         respHeaders.Get("ETag"),
 		LastModified: respHeaders.Get("Last-Modified"),
 		Body:         body,
+	}
+	// Some origins ignore conditional headers. Skip the atomic rewrite
+	// only if both the validators and the exact response bytes match.
+	if hasCache && cached.ETag == entry.ETag && cached.LastModified == entry.LastModified && bytes.Equal(cached.Body, body) {
+		return body, nil
 	}
 	if hasCache || entry.ETag != "" || entry.LastModified != "" {
 		// Caching is an optimization; a read-only state directory must not make
