@@ -108,4 +108,16 @@
          <loc>https://wml.yxxbc.bid/dev/adr/0007-optional-signed-deltas/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
+    <url>
+         <loc>https://wml.yxxbc.bid/dev/zh/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
+         <loc>https://wml.yxxbc.bid/dev/zh/package-managers/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
+    <url>
+         <loc>https://wml.yxxbc.bid/dev/zh/start/</loc>
+         <lastmod>2026-12-17</lastmod>
+    </url>
 </urlset>
