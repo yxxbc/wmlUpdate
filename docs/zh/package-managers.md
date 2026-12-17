@@ -52,7 +52,7 @@
 | Termux | 路径或标记 | `/data/data/com.termux/files/usr/` |
 | Portage, Paludis, Slackware pkgtools, opkg, Entware, Solus eopkg, Clear Linux swupd, AppImage managers, 自定义 OSTree 部署 | 显式配置 | 无专用检测器 |
 
-仅在本机 Linux 的自动模式下，路径未命中时按表中顺序查询。查询共用 3 秒超时，不调用 shell、不搜索用户 PATH、不查远程索引。退出码 0 且有输出表示命中；工具缺失、退出码 1 或成功但无输出视为未命中。其他执行错误和超时阻止操作。包含通配符的路径跳过查询。Flatpak 的 `/app` 等沙箱路径请显式声明。前端工具按底层数据库报告。
+仅在本机 Linux 的自动模式下，路径未命中时按表中顺序查询。查询共用 15 秒超时，调用方指定更短时限时以调用方为准，不调用 shell、不搜索用户 PATH、不查远程索引。退出码 0 且有输出表示命中；工具缺失、退出码 1 或成功但无输出视为未命中。其他执行错误和超时阻止操作。包含通配符的路径跳过查询。Flatpak 的 `/app` 等沙箱路径请显式声明。前端工具按底层数据库报告。
 
 ## macOS
 

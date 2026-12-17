@@ -1,6 +1,8 @@
 package engine
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -62,4 +64,30 @@ func TestPruneDownloads(t *testing.T) {
 
 func TestPruneDownloadsMissingDir(t *testing.T) {
 	pruneDownloads(filepath.Join(t.TempDir(), "missing"))
+}
+
+func TestCancelledCacheVerificationPreservesFile(t *testing.T) {
+	fx := newFixture(t)
+	fx.cfg.Download.Retries = 0
+	e := fx.engine(t)
+	chk, err := e.CheckDetailed(t.Context(), "1.0.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path, _, err := e.download(t.Context(), chk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, _, err = e.download(ctx, chk); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if _, err = os.Stat(path); err != nil {
+		t.Fatal(err)
+	}
+	chk.Asset.Size++
+	if _, _, err = e.download(t.Context(), chk); err == nil {
+		t.Fatal("accepted cache entry with wrong declared size")
+	}
 }

@@ -7,6 +7,7 @@
 package bufcopy
 
 import (
+	"context"
 	"io"
 	"sync"
 )
@@ -29,4 +30,21 @@ func Copy(dst io.Writer, src io.Reader) (int64, error) {
 	buf := pool.Get().(*[]byte)
 	defer pool.Put(buf)
 	return io.CopyBuffer(struct{ io.Writer }{dst}, struct{ io.Reader }{src}, *buf)
+}
+
+type contextReader struct {
+	ctx context.Context
+	src io.Reader
+}
+
+func (r contextReader) Read(p []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return r.src.Read(p)
+}
+
+// CopyContext checks cancellation between buffered reads of large files.
+func CopyContext(ctx context.Context, dst io.Writer, src io.Reader) (int64, error) {
+	return Copy(dst, contextReader{ctx, src})
 }

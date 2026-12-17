@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-
 	"strings"
 	"time"
 )
@@ -27,7 +26,9 @@ var linuxQueries = []ownerQuery{
 }
 
 func linuxOwner(ctx context.Context, paths []string, query func(context.Context, ownerQuery, string) (bool, error)) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	// A cold dpkg database can take several seconds to scan. Bound the
+	// entire probe sequence, respecting any shorter host deadline.
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	for _, p := range paths {
 		// Some queries accept glob patterns. Do not interpret a filename as a pattern.
@@ -35,7 +36,13 @@ func linuxOwner(ctx context.Context, paths []string, query func(context.Context,
 			continue
 		}
 		for _, q := range linuxQueries {
+			if err := ctx.Err(); err != nil {
+				return "", err
+			}
 			found, err := query(ctx, q, p)
+			if ctx.Err() != nil {
+				err = ctx.Err()
+			}
 			if err != nil {
 				return "", fmt.Errorf("%s ownership: %w", q.name, err)
 			}

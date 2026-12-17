@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Give Linux package ownership probes up to 15 seconds in total on cold
+  package databases, without overriding a shorter caller deadline.
+- Coalesce fragmented writes with a 64 KiB block per download worker. Preserve
+  complete partial downloads on cancellation or rename failure and stop hashing
+  on cancellation. Reject wrong-size cache entries before hashing.
+
 ### Added
 
 - Standalone website at the domain root and a task-oriented user manual

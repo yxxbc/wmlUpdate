@@ -712,10 +712,20 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 	dest := filepath.Join(downloads, key)
 
 	if asset.SHA256 != "" {
-		if _, err := os.Stat(dest); err == nil {
-			if digest, _, err := checksum.File(dest); err == nil && strings.EqualFold(digest, asset.SHA256) {
-				e.emitLog("download", "using cached verified artifact")
-				return dest, strings.ToLower(asset.SHA256), nil
+		if info, err := os.Lstat(dest); err == nil {
+			if err := ctx.Err(); err != nil {
+				return "", "", wrap("cancelled", err)
+			}
+			// Reject impossible sizes before reading the entire cache entry.
+			if info.Mode().IsRegular() && (asset.Size <= 0 || info.Size() == asset.Size) && info.Size() <= e.cfg.Download.MaxBytes {
+				digest, _, err := checksum.FileContext(ctx, dest)
+				if ctx.Err() != nil {
+					return "", "", wrap("cancelled", ctx.Err())
+				}
+				if err == nil && strings.EqualFold(digest, asset.SHA256) {
+					e.emitLog("download", "using cached verified artifact")
+					return dest, strings.ToLower(asset.SHA256), nil
+				}
 			}
 			_ = os.Remove(dest)
 		}
@@ -802,7 +812,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 	}
 
 	finish := func() (string, string, error) {
-		path, digest, err := e.finishDownload(dest, downloaded, verified)
+		path, digest, err := e.finishDownload(ctx, dest, downloaded, verified)
 		if digest == "" {
 			digest = strings.ToLower(asset.SHA256)
 		}
@@ -858,9 +868,12 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 
 // finishDownload finalizes a downloaded artifact. For unverified artifacts it
 // returns the computed digest so callers do not have to hash the file again.
-func (e *Engine) finishDownload(dest string, n int64, verified bool) (string, string, error) {
+func (e *Engine) finishDownload(ctx context.Context, dest string, n int64, verified bool) (string, string, error) {
 	if !verified {
-		digest, size, err := checksum.File(dest)
+		digest, size, err := checksum.FileContext(ctx, dest)
+		if ctx.Err() != nil {
+			return "", "", wrap("cancelled", ctx.Err())
+		}
 		if err != nil {
 			return "", "", wrap("integrity", err)
 		}

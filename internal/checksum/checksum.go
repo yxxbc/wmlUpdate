@@ -3,6 +3,8 @@ package checksum
 
 import (
 	"bufio"
+	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -15,13 +17,18 @@ import (
 
 // File computes the SHA-256 and size of path.
 func File(path string) (digest string, size int64, err error) {
+	return FileContext(context.Background(), path)
+}
+
+// FileContext hashes a local artifact without ignoring caller cancellation.
+func FileContext(ctx context.Context, path string) (digest string, size int64, err error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return "", 0, err
 	}
 	defer f.Close()
 	h := sha256.New()
-	n, err := bufcopy.Copy(h, f)
+	n, err := bufcopy.CopyContext(ctx, h, f)
 	if err != nil {
 		return "", 0, err
 	}
@@ -33,7 +40,7 @@ func File(path string) (digest string, size int64, err error) {
 // and by base name for compatibility with relative paths.
 func Parse(data []byte) (map[string]string, error) {
 	out := make(map[string]string)
-	sc := bufio.NewScanner(strings.NewReader(string(data)))
+	sc := bufio.NewScanner(bytes.NewReader(data))
 	lineNo := 0
 	for sc.Scan() {
 		lineNo++

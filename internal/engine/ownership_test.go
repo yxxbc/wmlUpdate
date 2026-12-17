@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 )
 
 func TestManagerForPath(t *testing.T) {
@@ -116,5 +117,33 @@ func TestNativeDpkgOwner(t *testing.T) {
 	got, err := detectOwner(t.Context(), "linux", "/usr/bin/dpkg-query")
 	if got != "dpkg" || err != nil {
 		t.Fatal(got, err)
+	}
+}
+
+func TestOwnershipProbeDeadline(t *testing.T) {
+	paths := []string{"/usr/bin/test"}
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	want, _ := ctx.Deadline()
+	_, err := linuxOwner(ctx, paths, func(probe context.Context, _ ownerQuery, _ string) (bool, error) {
+		if got, ok := probe.Deadline(); !ok || !got.Equal(want) {
+			t.Fatalf("host deadline lost: %v", got)
+		}
+		cancel()
+		return true, nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	owner, err := linuxOwner(t.Context(), paths, func(probe context.Context, _ ownerQuery, _ string) (bool, error) {
+		deadline, ok := probe.Deadline()
+		if !ok || deadline.Sub(start) < 15*time.Second {
+			t.Fatalf("insufficient cold database budget: %v", deadline)
+		}
+		return true, nil
+	})
+	if owner != "dpkg" || err != nil {
+		t.Fatal(owner, err)
 	}
 }

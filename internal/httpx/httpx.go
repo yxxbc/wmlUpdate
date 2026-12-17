@@ -3,6 +3,7 @@
 package httpx
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -257,7 +258,7 @@ func (k *kickReader) Read(p []byte) (int, error) {
 }
 
 func readLimited(r io.Reader, limit int64) ([]byte, error) {
-	var b strings.Builder
+	var b bytes.Buffer
 	n, err := io.Copy(&b, io.LimitReader(r, limit+1))
 	if err != nil {
 		return nil, err
@@ -265,7 +266,7 @@ func readLimited(r io.Reader, limit int64) ([]byte, error) {
 	if n > limit {
 		return nil, fmt.Errorf("response exceeds %d bytes", limit)
 	}
-	return []byte(b.String()), nil
+	return b.Bytes(), nil
 }
 
 func retryableStatus(err error) bool {
@@ -363,6 +364,7 @@ var ErrStalled = errors.New("download stalled")
 
 const (
 	defaultStallTimeout = 60 * time.Second
+	downloadBlockSize   = 64 << 10
 	// Parallel transfers only pay off above this size; smaller artifacts stay
 	// on the sequential path to avoid extra requests and connections.
 	parallelMinSize   = 4 << 20
@@ -408,10 +410,16 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 
 	if opts.ExpectedSize > 0 {
 		if info, err := os.Stat(part); err == nil && info.Size() == opts.ExpectedSize {
-			if err := verifyFile(part, opts.ExpectedSHA256, opts.ExpectedSize, opts.AllowUnverified); err == nil {
-				if err := os.Rename(part, opts.Dest); err == nil {
-					return info.Size(), nil
+			if err := verifyFile(ctx, part, opts.ExpectedSHA256, opts.ExpectedSize, opts.AllowUnverified); err == nil {
+				if err := ctx.Err(); err != nil {
+					return info.Size(), err
 				}
+				if err := os.Rename(part, opts.Dest); err != nil {
+					return info.Size(), fmt.Errorf("finalize download: %w", err)
+				}
+				return info.Size(), nil
+			} else if !errors.Is(err, ErrChecksum) {
+				return info.Size(), err
 			}
 			_ = os.Remove(part)
 		}
@@ -453,6 +461,9 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 				// sequential path.
 				useParallel = false
 				_ = os.Remove(part)
+				if ctx.Err() != nil {
+					return n, ctx.Err()
+				}
 				n, err = downloadOnce(ctx, client, opts, part)
 			}
 		} else {
@@ -460,7 +471,7 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 		}
 		downloaded = n
 		if err == nil {
-			if err = verifyFile(part, opts.ExpectedSHA256, opts.ExpectedSize, opts.AllowUnverified); err == nil {
+			if err = verifyFile(ctx, part, opts.ExpectedSHA256, opts.ExpectedSize, opts.AllowUnverified); err == nil {
 				lastErr = nil
 				break
 			}
@@ -493,6 +504,9 @@ func Download(ctx context.Context, client *http.Client, opts DownloadOptions) (i
 	if lastErr != nil {
 		return downloaded, lastErr
 	}
+	if err := ctx.Err(); err != nil {
+		return downloaded, err
+	}
 	if err := os.Rename(part, opts.Dest); err != nil {
 		return downloaded, fmt.Errorf("finalize download: %w", err)
 	}
@@ -520,6 +534,38 @@ func contentRange(header string, offset, contentLength, expectedSize, maxBytes i
 		return 0, errRangeResponse
 	}
 	return total, nil
+}
+
+// Combine small network reads into one file write. Renew the watchdog on
+// every fragment, not only once a block fills. Return partial data on error
+// so sequential retries resume from the last bytes actually received.
+func readDownloadBlock(ctx context.Context, body io.Reader, buf []byte, watch *stallWatch) (int, error) {
+	start := time.Now()
+	used, empty := 0, 0
+	for used < len(buf) {
+		if err := ctx.Err(); err != nil {
+			return used, err
+		}
+		n, err := body.Read(buf[used:])
+		if n > 0 {
+			used += n
+			empty = 0
+			watch.kick()
+		}
+		if err != nil {
+			return used, err
+		}
+		if n == 0 {
+			empty++
+			if empty >= 100 {
+				return used, io.ErrNoProgress
+			}
+		}
+		if used > 0 && time.Since(start) >= 100*time.Millisecond {
+			break
+		}
+	}
+	return used, nil
 }
 
 func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (_ int64, err error) {
@@ -606,16 +652,14 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 		return offset, fmt.Errorf("open partial download: %w", err)
 	}
 
-	buf := make([]byte, 256<<10)
+	buf := make([]byte, downloadBlockSize)
 	written := offset
 	lastProgress := time.Now()
 	var copyErr error
 	for {
-		n, readErr := resp.Body.Read(buf)
+		n, readErr := readDownloadBlock(ctx, resp.Body, buf, watch)
 		if n > 0 {
-			watch.kick()
-			written += int64(n)
-			if written > opts.MaxBytes {
+			if int64(n) > opts.MaxBytes-written {
 				copyErr = fmt.Errorf("download exceeds max_bytes %d", opts.MaxBytes)
 				break
 			}
@@ -623,6 +667,7 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 				copyErr = fmt.Errorf("write download: %w", err)
 				break
 			}
+			written += int64(n)
 			if opts.Progress != nil && (time.Since(lastProgress) > 100*time.Millisecond || written == total) {
 				opts.Progress(written, total)
 				lastProgress = time.Now()
@@ -651,7 +696,7 @@ func downloadOnce(ctx context.Context, client *http.Client, opts DownloadOptions
 	return written, nil
 }
 
-func verifyFile(path, expectedSHA256 string, expectedSize int64, allowUnverified bool) error {
+func verifyFile(ctx context.Context, path, expectedSHA256 string, expectedSize int64, allowUnverified bool) error {
 	info, err := os.Stat(path)
 	if err != nil {
 		return fmt.Errorf("stat download: %w", err)
@@ -671,7 +716,7 @@ func verifyFile(path, expectedSHA256 string, expectedSize int64, allowUnverified
 	}
 	defer f.Close()
 	h := sha256.New()
-	if _, err := bufcopy.Copy(h, f); err != nil {
+	if _, err := bufcopy.CopyContext(ctx, h, f); err != nil {
 		return fmt.Errorf("hash download: %w", err)
 	}
 	got := hex.EncodeToString(h.Sum(nil))

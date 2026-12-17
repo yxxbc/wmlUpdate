@@ -188,3 +188,24 @@ go test . -run '^$' -bench '^BenchmarkSDK$' -benchmem -count=5
 `CheckUpToDate` reuses one updater against a loopback server returning the full
 manifest (HTTP 200), with no artifact download. Compare runs on the same host
 and Go toolchain; these timings do not model public network latency.
+
+## Download memory and file I/O
+
+The fragment benchmark uses a 100 MiB generated zero stream in 4 KiB reads.
+It includes file writes, sync and SHA-256 readback, not network latency or a
+second in-memory payload. Use a fresh process per sample for peak RSS:
+
+```sh
+go test -c -o /tmp/wml-httpx.test ./internal/httpx
+for workers in 1 8; do
+  for run in 1 2 3 4 5; do
+    /usr/bin/time -l /tmp/wml-httpx.test -test.run '^$' \
+      -test.bench "DownloadFragments/workers$workers" -test.benchtime=1x
+  done
+done
+```
+
+The command uses macOS time (RSS in bytes); on Linux use GNU time with
+`-v` (RSS in KiB). Compare medians on the same filesystem. B/op is cumulative
+Go allocation, not peak resident memory. Write calls are not device writes:
+the OS may cache, coalesce or defer I/O.

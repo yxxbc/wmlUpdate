@@ -125,7 +125,7 @@ func splitRanges(size int64, chunks int) []byteRange {
 // downloadParallel fetches the artifact with bounded concurrent Range requests
 // into one preallocated .part file. The caller verifies the whole file after
 // this returns.
-func downloadParallel(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (int64, error) {
+func downloadParallel(ctx context.Context, client *http.Client, opts DownloadOptions, part string) (n int64, err error) {
 	if opts.ExpectedSize <= 0 {
 		return 0, errors.New("parallel download requires a known size")
 	}
@@ -137,7 +137,11 @@ func downloadParallel(ctx context.Context, client *http.Client, opts DownloadOpt
 	if err != nil {
 		return 0, fmt.Errorf("open partial download: %w", err)
 	}
-	defer f.Close()
+	defer func() {
+		if closeErr := f.Close(); closeErr != nil && err == nil {
+			err = fmt.Errorf("close download: %w", closeErr)
+		}
+	}()
 	if err := f.Truncate(opts.ExpectedSize); err != nil {
 		return 0, fmt.Errorf("prepare partial download: %w", err)
 	}
@@ -191,8 +195,10 @@ func downloadParallel(ctx context.Context, client *http.Client, opts DownloadOpt
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			// Reuse one block across all spans and retries assigned to this worker.
+			buf := make([]byte, downloadBlockSize)
 			for r := range jobs {
-				if err := downloadRange(runCtx, client, opts, f, r, &done); err != nil {
+				if err := downloadRange(runCtx, client, opts, f, r, &done, buf); err != nil {
 					mu.Lock()
 					if firstErr == nil {
 						firstErr = err
@@ -236,7 +242,7 @@ func downloadParallel(ctx context.Context, client *http.Client, opts DownloadOpt
 	return opts.ExpectedSize, nil
 }
 
-func downloadRange(ctx context.Context, client *http.Client, opts DownloadOptions, f *os.File, r byteRange, done *atomic.Int64) error {
+func downloadRange(ctx context.Context, client *http.Client, opts DownloadOptions, f *os.File, r byteRange, done *atomic.Int64, buf []byte) error {
 	var lastErr error
 	for attempt := 0; attempt <= opts.Retries; attempt++ {
 		if attempt > 0 {
@@ -249,7 +255,7 @@ func downloadRange(ctx context.Context, client *http.Client, opts DownloadOption
 				return err
 			}
 		}
-		n, err := downloadRangeOnce(ctx, client, opts, f, r, done)
+		n, err := downloadRangeOnce(ctx, client, opts, f, r, done, buf)
 		if err == nil {
 			return nil
 		}
@@ -271,7 +277,7 @@ func downloadRange(ctx context.Context, client *http.Client, opts DownloadOption
 	return lastErr
 }
 
-func downloadRangeOnce(ctx context.Context, client *http.Client, opts DownloadOptions, f *os.File, r byteRange, done *atomic.Int64) (written int64, err error) {
+func downloadRangeOnce(ctx context.Context, client *http.Client, opts DownloadOptions, f *os.File, r byteRange, done *atomic.Int64, buf []byte) (written int64, err error) {
 	ctx, watch := watchStall(ctx, opts.StallTimeout)
 	defer func() {
 		if watch.finish() && err != nil {
@@ -318,7 +324,6 @@ func downloadRangeOnce(ctx context.Context, client *http.Client, opts DownloadOp
 			errRangeResponse, start, end, total, r.start, r.end, opts.ExpectedSize)
 	}
 
-	buf := make([]byte, 256<<10)
 	offset := r.start
 	remaining := r.length()
 	for remaining > 0 {
@@ -326,9 +331,8 @@ func downloadRangeOnce(ctx context.Context, client *http.Client, opts DownloadOp
 		if remaining < size {
 			size = remaining
 		}
-		n, readErr := resp.Body.Read(buf[:size])
+		n, readErr := readDownloadBlock(ctx, resp.Body, buf[:size], watch)
 		if n > 0 {
-			watch.kick()
 			if _, werr := f.WriteAt(buf[:n], offset); werr != nil {
 				return written, fmt.Errorf("write download: %w", werr)
 			}

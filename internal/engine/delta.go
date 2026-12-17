@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -97,7 +96,7 @@ func (e *Engine) reconstructDelta(ctx context.Context, basePath, dest, rawURL st
 	}
 	defer base.Close()
 	h := sha256.New()
-	if _, err := bufcopy.Copy(h, &cancelReader{ctx, base}); err != nil || !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), p.BaseSHA256) {
+	if _, err := bufcopy.CopyContext(ctx, h, base); err != nil || !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), p.BaseSHA256) {
 		return errors.New("cached delta base hash mismatch")
 	}
 	work, err := os.MkdirTemp(filepath.Dir(dest), ".delta-")
@@ -135,16 +134,4 @@ func (e *Engine) reconstructDelta(ctx context.Context, basePath, dest, rawURL st
 	}
 	_ = os.Remove(dest + ".part")
 	return nil
-}
-
-type cancelReader struct {
-	ctx context.Context
-	in  io.Reader
-}
-
-func (r *cancelReader) Read(p []byte) (int, error) {
-	if err := r.ctx.Err(); err != nil {
-		return 0, err
-	}
-	return r.in.Read(p)
 }
