@@ -5,10 +5,6 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
-         <loc>https://wml.yxxbc.bid/dev/architecture/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
          <loc>https://wml.yxxbc.bid/dev/configuration/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
@@ -45,14 +41,6 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
-         <loc>https://wml.yxxbc.bid/dev/release-signing/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/roadmap/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
          <loc>https://wml.yxxbc.bid/dev/sdk/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
@@ -65,47 +53,7 @@
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
-         <loc>https://wml.yxxbc.bid/dev/testing/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
          <loc>https://wml.yxxbc.bid/dev/troubleshooting/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/versioning/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0001-go-static-binary/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0002-subprocess-json-and-http/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0003-transactional-install/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0004-supply-chain-verification/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0005-sdk-first-public-api/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0006-source-chains/</loc>
-         <lastmod>2026-12-17</lastmod>
-    </url>
-    <url>
-         <loc>https://wml.yxxbc.bid/dev/adr/0007-optional-signed-deltas/</loc>
          <lastmod>2026-12-17</lastmod>
     </url>
     <url>
