@@ -1,0 +1,1931 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight Go update library with a release CLI and a sidecar for any language.">
+      
+      
+      
+        <link rel="canonical" href="https://wml.yxxbc.bid/dev/zh/adapters/">
+      
+      
+        <link rel="prev" href="../package-managers/">
+      
+      
+        <link rel="next" href="../../migration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>包管理器适配器 - WML Update</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wuap-v1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="WML Update" class="md-header__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WML Update
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              包管理器适配器
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="WML Update" class="md-nav__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    WML Update
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User manual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other languages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package managers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package manager adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stability-lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://pkg.go.dev/github.com/yxxbc/wmlUpdate" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go API ↗
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Publishing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../github-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../frequent-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequent releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional delta updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    中文指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    中文指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速接入
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生态接入
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    包管理器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    包管理器适配器
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    包管理器适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        路由与归属
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        检查快照与计划安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        协议
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="协议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果、事件与状态
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误码
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安全与限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        编写适配器
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    迁移指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        配置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        路由与归属
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        检查快照与计划安全
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        协议
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="协议">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结果、事件与状态
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        错误码
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        安全与限制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        编写适配器
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="wuap-v1">包管理器适配器（WUAP v1）<a class="headerlink" href="#wuap-v1" title="Permanent link">&para;</a></h1>
+<p><strong>可选、纯本地。</strong> 当 <code>install.update_policy</code> 表明安装目标由其他包管理器拥有时，WML Update 可以通过 <code>manager_adapters</code> 把检查与安装路由给外部适配器。适配器默认关闭；未配置 <code>manager_adapters</code> 时行为与原来完全一致，不增加所有权检测或网络开销。</p>
+<p>协议名为 <code>wml-update-adapter/v1</code>（<strong>WUAP v1</strong>）。WML 继续负责配置、归属路由、应用锁、检查快照、进度事件和结果模型；适配器负责通过原生管理器自身的权限、依赖、签名与事务规则完成发现和执行。走到适配器路由后，WML 不会下载或覆盖安装制品。</p>
+<p>设计记录：<a href="https://github.com/yxxbc/wmlUpdate/blob/main/docs/adr/0008-package-manager-adapter-protocol.md">ADR 0008</a> · JSON Schema：<a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/adapter-protocol.schema.json"><code>schema/adapter-protocol.schema.json</code></a>。</p>
+<h2 id="_1">配置<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>在严格 <code>updater.json</code> 中加入 <code>manager_adapters</code>（<code>schema_version</code> 仍为 <code>1</code>）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"install"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/bin/myapp"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"update_policy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"managed"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"manager"</span><span class="p">:</span><span class="w"> </span><span class="s2">"spark.aptss"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"manager_adapters"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"org.example.spark-aptss"</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">"transport"</span><span class="p">:</span><span class="w"> </span><span class="s2">"exec"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/libexec/wml-adapters/spark-aptss"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"30m"</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>是</td>
+<td>—</td>
+<td>带命名空间的稳定适配器 ID（至少含一个点），唯一且必须等于 <code>describe.id</code></td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>否</td>
+<td><code>false</code></td>
+<td>显式 opt-in；未启用的适配器不会被启动</td>
+</tr>
+<tr>
+<td><code>transport</code></td>
+<td>否</td>
+<td><code>exec</code></td>
+<td>v1 仅支持 <code>exec</code></td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>是</td>
+<td>—</td>
+<td>可执行文件绝对路径；不经过 shell/PATH，不接受相对路径、换行或 NUL</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>否</td>
+<td><code>[]</code></td>
+<td>参数数组（最多 64 项，每项 ≤ 2048 字符）</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>否</td>
+<td><code>30m</code></td>
+<td>正的 apply 超时；describe/status/cancel 与 discover/plan/refresh 使用更短协议上限</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>否</td>
+<td><code>{}</code></td>
+<td>显式变量；值支持 <code>${VAR}</code>，未设置时配置失败</td>
+</tr>
+</tbody>
+</table>
+<p>最多配置 16 个适配器。完整 Schema 见 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/config.schema.json"><code>schema/config.schema.json</code></a>，模板见 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/config/adapters.json"><code>examples/config/adapters.json</code></a>。</p>
+<p><code>manager_adapters</code> 是 v1 的<strong>加法字段</strong>。旧版客户端会因严格字段校验拒绝包含该字段的配置，因此应先升级客户端/SDK 再下发适配器配置；新客户端仍可读取所有旧配置。</p>
+<h2 id="_2">路由与归属<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>所有权检测区分稳定的<strong>管理器 ID</strong> 与既有显示名。已知目录布局和查询结果映射为固定 ID，如 <code>homebrew</code>、<code>snap</code>、<code>flatpak</code>、<code>dpkg</code>、<code>rpm</code>、<code>pacman</code>、<code>apk</code>、<code>xbps</code>、<code>winget</code>、<code>chocolatey</code>、<code>scoop</code>、<code>cargo</code>、<code>pipx</code>、<code>uv</code>、<code>node-package-manager</code>。适配器只有在其 <code>manager_ids</code> 精确包含该 ID 时才匹配；例如 <code>dpkg</code> 不会推断出 <code>spark.aptss</code>，只有 <code>install.manager</code> 或 <code>DetectManager</code> 显式给出 <code>spark.aptss</code> 才会路由到 Spark 适配器。</p>
+<table>
+<thead>
+<tr>
+<th><code>install.update_policy</code></th>
+<th>无启用适配器</th>
+<th>有启用适配器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disabled</code></td>
+<td>以 <code>updates_disabled</code> 阻止 check/fetch</td>
+<td>相同</td>
+</tr>
+<tr>
+<td><code>self</code></td>
+<td>原 WML 路径</td>
+<td>仍走原 WML 路径（适配器不会自动接管）</td>
+</tr>
+<tr>
+<td><code>managed</code></td>
+<td>既有 <code>package_managed</code> 行为</td>
+<td>按 <code>install.manager</code> 确定 owner 并匹配适配器；不匹配则保持既有行为</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>零新增检测，完全沿用现有路径</td>
+<td>需要路由时才检测归属（Check 也可检测）；匹配走适配器，不匹配保持既有行为</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不回退：</strong> 一旦选中适配器路由，任何失败都不会回退到 WML 覆盖安装。若已知归属、已启用适配器但匹配适配器缺失、describe 失败或冲突，修改操作安全失败为 <code>adapter_unavailable</code>/<code>adapter_conflict</code>，检查也不会给出误导结果。未配置适配器时，既有检测与错误语义保持不变。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>适配器路由行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Check</code></td>
+<td>只读 <code>discover</code> + <code>plan</code>；返回 <code>update_available</code>/<code>up_to_date</code>，可带 backend/plan 字段</td>
+</tr>
+<tr>
+<td><code>Update</code> / SDK <code>Apply</code></td>
+<td>使用检查时的 plan；<code>Update</code> 在同一把锁内 discover + plan + apply</td>
+</tr>
+<tr>
+<td><code>Fetch</code></td>
+<td><code>adapter_unsupported</code>（原生管理器没有 WML 制品可下载）</td>
+</tr>
+<tr>
+<td><code>Rollback</code></td>
+<td>仅 <code>capabilities.rollback=true</code> 时执行；否则 <code>adapter_unsupported</code>，绝不使用 WML 备份</td>
+</tr>
+<tr>
+<td><code>MarkInstalled</code></td>
+<td><code>adapter_unsupported</code>（不得伪造原生管理器状态）</td>
+</tr>
+<tr>
+<td><code>Defer</code> / <code>WaitPIDs</code></td>
+<td><code>adapter_unsupported</code>（WML helper 仅用于 WML 事务）</td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td>协议已定义；v1 不隐式触发</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">检查快照与计划安全<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p><code>Check</code> 调用 <code>discover</code>，有候选时再调用 <code>plan</code>；两者必须只读。候选与<strong>原始 plan</strong> 保存在检查快照中，<code>Apply</code> 重新校验同一路由，并把原 plan 原样传给 <code>apply</code>。plan 含 RFC 3339 的 <code>expires_at</code>，且只能消费一次：</p>
+<ul>
+<li>已过期 → <code>plan_expired</code>，不会静默重新规划；</li>
+<li>对同一检查结果重复 <code>Apply</code> → <code>plan_consumed</code>，不会再次调用适配器 <code>apply</code>；</li>
+<li>适配器/路由/管理器变化 → <code>adapter_conflict</code>；</li>
+<li>未声明 <code>scoped_update</code> 能力 → <code>adapter_unsupported</code>。</li>
+</ul>
+<p>计划范围采取保守策略：目标变更必须匹配候选的 <code>target_id</code> 与 <code>available_version</code>；额外包变更仅允许 <code>upgrade</code> 或 <code>install</code> 且带有效 <code>required_by</code> 归属；出现 <code>remove</code>、<code>downgrade</code>、<code>replace</code> 或无法归属的额外目标返回 <code>plan_invalid</code>。所有变更、<code>download_size</code>、<code>requires_privilege</code> 和 <code>warnings</code> 都会交给宿主展示与确认。</p>
+<p><code>native_reference</code> 是不透明 JSON，原样往返（≤ 64 KiB）；WML 不解释、不执行、不记录其内容。</p>
+<h2 id="_4">协议<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>WML 以参数数组（不经过 shell）启动配置的可执行文件，使用行分隔 JSON：</p>
+<ul>
+<li><strong>stdin</strong>：每行一个请求对象；</li>
+<li><strong>stdout</strong>：每行一个事件对象，单行最多 1 MiB；</li>
+<li><strong>stderr</strong>：有界诊断，只转为日志/警告，绝不作为协议解析。</li>
+</ul>
+<p>未知字段在 v1 中忽略以保持加法兼容；空行、非法 JSON、超限行、未知 <code>type</code>/<code>operation</code>、缺必填字段、未知 <code>request_id</code> 事件以及重复终止事件都属于协议错误。每个请求恰好一个 <code>result</code> 或 <code>error</code> 终止事件；请求按 <code>request_id</code> 多路复用，因此 <code>apply</code> 进行中可以并发发送 <code>status</code>/<code>cancel</code>。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">"protocol"</span><span class="p">:</span><span class="s2">"wml-update-adapter/v1"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r1"</span><span class="p">,</span><span class="nt">"operation"</span><span class="p">:</span><span class="s2">"discover"</span><span class="p">,</span><span class="nt">"input"</span><span class="p">:{</span><span class="nt">"app_id"</span><span class="p">:</span><span class="s2">"com.example.myapp"</span><span class="p">,</span><span class="nt">"current_version"</span><span class="p">:</span><span class="s2">"1.4.2"</span><span class="p">,</span><span class="nt">"targets"</span><span class="p">:[</span><span class="s2">"com.example.myapp"</span><span class="p">],</span><span class="nt">"channel"</span><span class="p">:</span><span class="s2">"stable"</span><span class="p">}}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"progress"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"phase"</span><span class="p">:</span><span class="s2">"download"</span><span class="p">,</span><span class="nt">"percent"</span><span class="p">:</span><span class="mi">45</span><span class="p">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"log"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="s2">"info"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"running native transaction"</span><span class="p">}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"warning"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"package index is 12 hours old"</span><span class="p">}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"result"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"data"</span><span class="p">:{</span><span class="nt">"status"</span><span class="p">:</span><span class="s2">"updated"</span><span class="p">,</span><span class="nt">"operation_id"</span><span class="p">:</span><span class="s2">"op-1"</span><span class="p">,</span><span class="nt">"warnings"</span><span class="p">:[],</span><span class="nt">"state_modified"</span><span class="p">:</span><span class="s2">"yes"</span><span class="p">}}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"error"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r1"</span><span class="p">,</span><span class="nt">"error"</span><span class="p">:{</span><span class="nt">"code"</span><span class="p">:</span><span class="s2">"dependency_conflict"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"held packages: libfoo"</span><span class="p">,</span><span class="nt">"retryable"</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">"state_modified"</span><span class="p">:</span><span class="s2">"no"</span><span class="p">}}</span>
+</code></pre></div>
+<h3 id="_5">操作<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>输入</th>
+<th>结果 <code>data</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>describe</code></td>
+<td><code>{}</code></td>
+<td><code>Descriptor</code>（<code>protocol</code>、带命名空间的 <code>id</code>、<code>name</code>、<code>version</code>、<code>manager_ids[]</code>、<code>capabilities</code>）</td>
+</tr>
+<tr>
+<td><code>discover</code></td>
+<td><code>{app_id, current_version, targets[], install_path?, channel?}</code></td>
+<td><code>{candidates:[{target_id, name, current_version, available_version, channel, manager_id, summary?, native_reference?}]}</code></td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td><code>{target_id, current_version, candidate, native_reference?}</code></td>
+<td><code>{plan_id, expires_at, targets[], changes[{package_id, action, from?, to?, required_by?, reason?}], download_size, requires_privilege, warnings[]}</code></td>
+</tr>
+<tr>
+<td><code>apply</code></td>
+<td><code>{operation_id, plan}</code></td>
+<td><code>{status:"updated"|"up_to_date", operation_id, target_id?, package_id?, previous_version?, version?, warnings[], state_modified}</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>{operation_id}</code></td>
+<td><code>{operation_id, status:"running"|"succeeded"|"failed"|"cancelled"|"unknown", error?}</code></td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td><code>{operation_id}</code></td>
+<td><code>{operation_id, accepted}</code></td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td><code>{target_id?, package_id?, current_version?, requested_version?}</code></td>
+<td><code>ApplyResult</code></td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td><code>{}</code></td>
+<td><code>{refreshed, warnings?}</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>describe</code> 必须返回全部 9 个能力布尔值：<code>discover</code>、<code>plan</code>、<code>apply</code>、<code>progress</code>、<code>status</code>、<code>cancel</code>、<code>rollback</code>、<code>batch</code>、<code>scoped_update</code>。<code>batch</code> 为未来保留；v1 只路由单个应用且要求最多一个候选。校验上限与 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/adapter-protocol.schema.json">JSON Schema</a> 一致：消息 ≤ 4096 字符，warnings/targets/manager_ids/args 最多 64，plan changes 最多 256。</p>
+<h2 id="_6">结果、事件与状态<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>适配器路由的 <code>Result</code>/CLI <code>result.data</code> 保留全部既有字段，并追加可选字段：</p>
+<ul>
+<li><code>backend</code>：<code>{"type":"package_manager","id":"org.example.spark-aptss","manager_id":"spark.aptss"}</code>；</li>
+<li><code>target</code>：<code>{"target_id":"...","package_id":"...","version":"..."}</code>；</li>
+<li><code>plan</code>：经过校验的 plan（id、过期时间、目标、变更、下载大小、提权需求、警告）；</li>
+<li><code>operation_id</code>：原生操作使用的稳定 ID。</li>
+</ul>
+<p>原生（非适配器）结果不填这些字段；状态字符串仍为 <code>update_available</code>、<code>up_to_date</code>、<code>updated</code>，失败通过错误码表达。</p>
+<p>适配器的 <code>progress</code>/<code>log</code>/<code>warning</code> 映射到现有 NDJSON/SSE 事件外形，不改变外层信封；错误事件可带加法字段 <code>adapter_id</code>、<code>adapter_code</code>、<code>retryable</code>、<code>state_modified</code>。</p>
+<p>适配器成功后在状态中记录新版本、通道与 <code>LastUpdate</code>（<code>Strategy: "package_manager"</code>，附可选 backend/adapter/manager/package/operation 元数据）。不会把 plan 或安装授权持久化为可复用凭据。</p>
+<h2 id="_7">错误码<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>错误码</th>
+<th>CLI exit</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适配器无法启动、describe 失败或请求中途退出</td>
+<td><code>adapter_unavailable</code></td>
+<td>3</td>
+<td>502</td>
+</tr>
+<tr>
+<td>非法 JSON/超限行、协议版本错误、响应结构错误、重复终止或未知 <code>request_id</code></td>
+<td><code>adapter_protocol</code></td>
+<td>3</td>
+<td>502</td>
+</tr>
+<tr>
+<td>操作超时</td>
+<td><code>adapter_timeout</code></td>
+<td>3</td>
+<td>504</td>
+</tr>
+<tr>
+<td>能力/操作不支持（<code>scoped_update=false</code>、<code>fetch</code>、<code>mark</code>、<code>defer</code>、无 rollback 能力）</td>
+<td><code>adapter_unsupported</code></td>
+<td>3</td>
+<td>400</td>
+</tr>
+<tr>
+<td>适配器 ID/<code>manager_ids</code> 冲突，或 Apply 时后端不一致</td>
+<td><code>adapter_conflict</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>计划过期</td>
+<td><code>plan_expired</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>计划已消费/重复 Apply</td>
+<td><code>plan_consumed</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>计划结构/范围/版本错误或破坏性变更</td>
+<td><code>plan_invalid</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>适配器返回 <code>error</code> 事件或 apply 失败</td>
+<td><code>adapter_failed</code></td>
+<td>5</td>
+<td>502</td>
+</tr>
+<tr>
+<td>所有权检测失败</td>
+<td><code>manager_detection</code></td>
+<td>既有</td>
+<td>既有</td>
+</tr>
+</tbody>
+</table>
+<p>原生归属失败继续使用 <code>package_managed</code> 与 <code>updates_disabled</code>。参见<a href="../package-managers/">包管理器兼容性</a> 与<a href="../../integration/#error-codes-and-exit-codes">接入错误码表（英文）</a>。</p>
+<h2 id="_8">安全与限制<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<ul>
+<li>绝对 <code>command</code>、argv 数组、不经过 shell/PATH；适配器 <code>stdout</code> 视为不可信输入并做边界校验。</li>
+<li>最小继承环境：不传递 <code>GITHUB_TOKEN</code>、<code>WML_UPDATE_TOKEN</code> 等宿主秘密；<code>env</code> 必须显式配置，<code>${VAR}</code> 未设置时配置失败。</li>
+<li>操作超时上限：<code>describe</code>/<code>status</code>/<code>cancel</code> 15 秒，<code>discover</code>/<code>plan</code>/<code>refresh</code> 2 分钟，<code>apply</code> 使用配置超时（默认 30 分钟），且始终受调用方 context 更短期限约束。</li>
+<li>超时、取消或 <code>Close</code> 时终止适配器进程组/进程树，有界等待后强制杀死并回收；<code>Close</code> 幂等且并发安全；失败的 apply 绝不自动重试。</li>
+<li>stderr 有界并转为诊断，不作为协议解析，不污染 stdout。</li>
+<li>适配器是本地配置的可执行文件，按用户权限运行；WML 无法沙箱化原生包管理器，也不替代其授权与依赖规则。</li>
+</ul>
+<h2 id="_9">编写适配器<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<ol>
+<li>先实现 <code>describe</code>：返回协议版本、配置的 ID、全部能力和精确 <code>manager_ids</code>。<code>discover</code>/<code>plan</code> 必须只读。</li>
+<li>为单个 scoped 目标实现 <code>discover</code> → <code>plan</code> → <code>apply</code>。<code>apply</code> 必须校验传入的 <code>plan_id</code>、过期时间与目标，不得执行计划外操作。</li>
+<li>每个 <code>request_id</code> 最多一个终止 <code>result</code>/<code>error</code>；诊断写 stderr；把原生失败映射为稳定错误码、<code>retryable</code> 与 <code>state_modified</code>。</li>
+<li>尊重原生权限与依赖；除非原生管理器本身如此，不要在适配器里自行提权，而是在 plan 中报告 <code>requires_privilege</code>。</li>
+<li>使用真实 <code>wml-update</code> 二进制与仓库内的一致性测试/Mock 适配器验证成功、已是最新、错误、超时、非法协议、计划过期、重复消费、依赖冲突、权限拒绝、取消和进程崩溃/退出等场景。</li>
+</ol>
+<p>仓库一致性测试会同时驱动 Go 与 Python Mock 适配器走真实引擎：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./internal/engine<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestAdapterConformanceMocks'</span><span class="w"> </span>-v
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./internal/engine<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestAdapterIntegration|TestAdapterPythonMock'</span><span class="w"> </span>-v
+</code></pre></div>
+<p>v1 不包含：系统级/批量自动升级、自动刷新索引或后台调度、把远程元数据变成本地命令，以及内置 APM/amber-pm 参考适配器。Spark Store/APTSS 示例适配器位于 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/adapters/spark_aptss/README.md"><code>examples/adapters/spark_aptss/</code></a>，已在 Linux Mint 27 + Spark Store 5.3.9 上完成真机验证，声明不支持回滚并拒绝非 SemVer 的 Debian 版本；APM 适配器尚未实现。源码级接口研究记录在仓库专用文档 <a href="https://github.com/yxxbc/wmlUpdate/blob/main/docs/adapters/spark-research.md">Spark Store / APTSS / APM 接口研究</a>（不发布到在线手册）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../package-managers/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 包管理器">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                包管理器
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../migration/" class="md-footer__link md-footer__link--next" aria-label="Next: 迁移指南">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                迁移指南
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WML Update contributors &middot; Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/yxxbc/wmlUpdate" target="_blank" rel="noopener" title="WML Update on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "announce.dismiss"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../javascripts/docs.js"></script>
+      
+    
+  </body>
+</html>

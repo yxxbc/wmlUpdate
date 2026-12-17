@@ -1,0 +1,2021 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight Go update library with a release CLI and a sidecar for any language.">
+      
+      
+      
+        <link rel="canonical" href="https://wml.yxxbc.bid/dev/adapters/">
+      
+      
+        <link rel="prev" href="../package-managers/">
+      
+      
+        <link rel="next" href="../configuration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Package manager adapters - WML Update</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#package-manager-adapters-wuap-v1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="WML Update" class="md-header__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WML Update
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Package manager adapters
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="cyan"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="WML Update" class="md-nav__button md-logo" aria-label="WML Update" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    WML Update
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/yxxbc/wmlUpdate" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yxxbc/wmlUpdate
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User manual
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other languages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cookbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration cookbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package managers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package manager adapters
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package manager adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#routing-and-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Routing and ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checked-snapshot-and-plan-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checked snapshot and plan safety
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Protocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-events-and-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results, events and state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-and-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security and limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-an-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing an adapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stability-lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability lab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://pkg.go.dev/github.com/yxxbc/wmlUpdate" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go API ↗
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Publishing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../github-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frequent-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequent releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../delta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional delta updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    中文指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    中文指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zh/start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速接入
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zh/ecosystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生态接入
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zh/package-managers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    包管理器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zh/adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    包管理器适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    迁移指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#routing-and-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Routing and ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checked-snapshot-and-plan-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checked snapshot and plan safety
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Protocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-events-and-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results, events and state
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-and-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security and limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-an-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing an adapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="package-manager-adapters-wuap-v1">Package manager adapters (WUAP v1)<a class="headerlink" href="#package-manager-adapters-wuap-v1" title="Permanent link">&para;</a></h1>
+<p><strong>Optional, local-only.</strong> WML Update can route update checks and installs to an
+external package-manager adapter when <code>install.update_policy</code> says the target is
+owned by another manager. Adapters are disabled by default; a configuration
+without <code>manager_adapters</code> behaves exactly as before and adds no detection or
+network work.</p>
+<p>The protocol is <code>wml-update-adapter/v1</code>, also called <strong>WUAP v1</strong>. WML still owns
+the configuration, ownership routing, application lock, checked snapshot,
+progress events and result model. The adapter owns discovery and execution
+through the native manager's own permissions, dependencies, signing and
+transaction rules. WML never downloads or installs an artifact on an adapter
+route.</p>
+<p>Design record: <a href="https://github.com/yxxbc/wmlUpdate/blob/main/docs/adr/0008-package-manager-adapter-protocol.md">ADR 0008</a> ·
+JSON Schema: <a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/adapter-protocol.schema.json"><code>schema/adapter-protocol.schema.json</code></a>.</p>
+<h2 id="configure">Configure<a class="headerlink" href="#configure" title="Permanent link">&para;</a></h2>
+<p>Add <code>manager_adapters</code> to the same strict <code>updater.json</code> (still
+<code>schema_version: 1</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"install"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/bin/myapp"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"update_policy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"managed"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"manager"</span><span class="p">:</span><span class="w"> </span><span class="s2">"spark.aptss"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"manager_adapters"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"org.example.spark-aptss"</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">"transport"</span><span class="p">:</span><span class="w"> </span><span class="s2">"exec"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/libexec/wml-adapters/spark-aptss"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"30m"</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td>—</td>
+<td>Stable namespaced adapter ID (must contain a dot); unique and must equal <code>describe.id</code></td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Explicit opt-in; disabled adapters are never started</td>
+</tr>
+<tr>
+<td><code>transport</code></td>
+<td>no</td>
+<td><code>exec</code></td>
+<td>Only <code>exec</code> exists in v1</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>yes</td>
+<td>—</td>
+<td>Absolute path to the executable. No shell, no PATH lookup, no relative paths, no newlines/NUL</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>no</td>
+<td><code>[]</code></td>
+<td>Argv array (up to 64 items, each ≤ 2048 characters)</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>no</td>
+<td><code>30m</code></td>
+<td>Positive apply timeout; describe/status/cancel and discover/plan/refresh use shorter protocol caps</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>no</td>
+<td><code>{}</code></td>
+<td>Explicit variables; values support <code>${VAR}</code> and fail configuration when the variable is unset</td>
+</tr>
+</tbody>
+</table>
+<p>Up to 16 adapters may be configured. The full schema is
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/config.schema.json"><code>schema/config.schema.json</code></a>
+and a complete template is
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/config/adapters.json"><code>examples/config/adapters.json</code></a>.</p>
+<p><code>manager_adapters</code> is an <strong>additive</strong> v1 field. Older WML versions reject the
+configuration because unknown fields are rejected; upgrade the client/SDK before
+shipping an adapter configuration. New clients keep reading old configurations.</p>
+<h2 id="routing-and-ownership">Routing and ownership<a class="headerlink" href="#routing-and-ownership" title="Permanent link">&para;</a></h2>
+<p>Ownership detection now distinguishes a stable <strong>manager ID</strong> from the existing
+display name. Known layouts and query results map to fixed IDs such as
+<code>homebrew</code>, <code>snap</code>, <code>flatpak</code>, <code>dpkg</code>, <code>rpm</code>, <code>pacman</code>, <code>apk</code>, <code>xbps</code>, <code>winget</code>,
+<code>chocolatey</code>, <code>scoop</code>, <code>cargo</code>, <code>pipx</code>, <code>uv</code> and <code>node-package-manager</code>. An
+adapter matches only when its descriptor lists that exact ID in <code>manager_ids</code>.
+For example, <code>dpkg</code> never implies <code>spark.aptss</code>; a Spark adapter is selected only
+when <code>install.manager</code> or <code>DetectManager</code> explicitly supplies <code>spark.aptss</code>.</p>
+<table>
+<thead>
+<tr>
+<th><code>install.update_policy</code></th>
+<th>No enabled adapters</th>
+<th>Enabled adapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disabled</code></td>
+<td>Blocks check/fetch with <code>updates_disabled</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>self</code></td>
+<td>Native WML path</td>
+<td>Native WML path (adapters do not auto-take-over)</td>
+</tr>
+<tr>
+<td><code>managed</code></td>
+<td>Existing <code>package_managed</code> behavior</td>
+<td>Match owner from <code>install.manager</code> → adapter route; no match → existing behavior</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Exact existing behavior, no new detection</td>
+<td>Detect ownership when routing needs it (including <code>Check</code>); match → adapter; no match → existing behavior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No fallback:</strong> once an adapter route is selected, a failure never falls back to
+WML overwriting the managed installation. If an owner is known, adapters are
+enabled and the matching adapter is missing, broken or conflicting, mutations
+fail with <code>adapter_unavailable</code>/<code>adapter_conflict</code> and checks do not report a
+misleading result. Without configured adapters, existing detection and error
+semantics are unchanged.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Adapter route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Check</code></td>
+<td>Read-only <code>discover</code> + <code>plan</code>; returns <code>update_available</code>/<code>up_to_date</code> with optional backend/plan fields</td>
+</tr>
+<tr>
+<td><code>Update</code> / SDK <code>Apply</code></td>
+<td>Uses the checked plan, or discover + plan + apply inside one lock for <code>Update</code></td>
+</tr>
+<tr>
+<td><code>Fetch</code></td>
+<td><code>adapter_unsupported</code> — there is no WML artifact to download</td>
+</tr>
+<tr>
+<td><code>Rollback</code></td>
+<td>Only when <code>capabilities.rollback</code> is true; otherwise <code>adapter_unsupported</code>; never uses WML backups</td>
+</tr>
+<tr>
+<td><code>MarkInstalled</code></td>
+<td><code>adapter_unsupported</code> — must not fabricate native-manager state</td>
+</tr>
+<tr>
+<td><code>Defer</code> / <code>WaitPIDs</code></td>
+<td><code>adapter_unsupported</code> — the WML helper is for WML transactions only</td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td>Protocol operation exists; v1 does not trigger it implicitly</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checked-snapshot-and-plan-safety">Checked snapshot and plan safety<a class="headerlink" href="#checked-snapshot-and-plan-safety" title="Permanent link">&para;</a></h2>
+<p><code>Check</code> calls <code>discover</code> and, when a candidate exists, <code>plan</code>. Both must be
+read-only. The candidate and the exact plan are retained in the checked snapshot;
+<code>Apply</code> re-validates the same adapter route and passes the <strong>original plan</strong>
+unchanged to <code>apply</code>. A plan has an RFC 3339 <code>expires_at</code> and is single-use:</p>
+<ul>
+<li>expired plan → <code>plan_expired</code>, no silent re-planning;</li>
+<li>repeated <code>Apply</code> on the same checked update → <code>plan_consumed</code>, adapter <code>apply</code>
+  is not called again;</li>
+<li>changed adapter/route/manager → <code>adapter_conflict</code>;</li>
+<li>capabilities must include <code>scoped_update</code>; otherwise <code>adapter_unsupported</code>.</li>
+</ul>
+<p>Plan scope is conservative. The target change must match the candidate's
+<code>target_id</code> and <code>available_version</code>. Extra package changes are accepted only as
+<code>upgrade</code> or <code>install</code> with valid <code>required_by</code> attribution. <code>remove</code>,
+<code>downgrade</code>, <code>replace</code> or unattributed extra targets are rejected as
+<code>plan_invalid</code>. Warnings, <code>download_size</code>, <code>requires_privilege</code> and all changes
+are exposed to the host for display and consent.</p>
+<p><code>native_reference</code> is opaque JSON passed through verbatim (≤ 64 KiB). WML does
+not interpret, execute or log it.</p>
+<h2 id="protocol">Protocol<a class="headerlink" href="#protocol" title="Permanent link">&para;</a></h2>
+<p>WML launches the configured executable with an argv array (no shell) and speaks
+newline-delimited JSON:</p>
+<ul>
+<li><strong>stdin</strong>: one request object per line;</li>
+<li><strong>stdout</strong>: events, one JSON object per line, at most 1 MiB per line;</li>
+<li><strong>stderr</strong>: bounded diagnostics only (mapped to logs/warnings, never parsed as
+  protocol).</li>
+</ul>
+<p>Unknown fields are ignored for v1 additive compatibility. Empty lines, invalid
+JSON, oversized lines, unknown <code>type</code>/<code>operation</code>, missing required fields,
+unknown <code>request_id</code> events and duplicate terminal events are protocol errors.
+Every request has exactly one terminal <code>result</code> or <code>error</code> event. Requests are
+multiplexed by <code>request_id</code>, so <code>status</code>/<code>cancel</code> can run while <code>apply</code> is in
+progress.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">"protocol"</span><span class="p">:</span><span class="s2">"wml-update-adapter/v1"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r1"</span><span class="p">,</span><span class="nt">"operation"</span><span class="p">:</span><span class="s2">"discover"</span><span class="p">,</span><span class="nt">"input"</span><span class="p">:{</span><span class="nt">"app_id"</span><span class="p">:</span><span class="s2">"com.example.myapp"</span><span class="p">,</span><span class="nt">"current_version"</span><span class="p">:</span><span class="s2">"1.4.2"</span><span class="p">,</span><span class="nt">"targets"</span><span class="p">:[</span><span class="s2">"com.example.myapp"</span><span class="p">],</span><span class="nt">"channel"</span><span class="p">:</span><span class="s2">"stable"</span><span class="p">}}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"progress"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"phase"</span><span class="p">:</span><span class="s2">"download"</span><span class="p">,</span><span class="nt">"percent"</span><span class="p">:</span><span class="mi">45</span><span class="p">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"log"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"level"</span><span class="p">:</span><span class="s2">"info"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"running native transaction"</span><span class="p">}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"warning"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"package index is 12 hours old"</span><span class="p">}</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"result"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r2"</span><span class="p">,</span><span class="nt">"data"</span><span class="p">:{</span><span class="nt">"status"</span><span class="p">:</span><span class="s2">"updated"</span><span class="p">,</span><span class="nt">"operation_id"</span><span class="p">:</span><span class="s2">"op-1"</span><span class="p">,</span><span class="nt">"warnings"</span><span class="p">:[],</span><span class="nt">"state_modified"</span><span class="p">:</span><span class="s2">"yes"</span><span class="p">}}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"error"</span><span class="p">,</span><span class="nt">"request_id"</span><span class="p">:</span><span class="s2">"r1"</span><span class="p">,</span><span class="nt">"error"</span><span class="p">:{</span><span class="nt">"code"</span><span class="p">:</span><span class="s2">"dependency_conflict"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"held packages: libfoo"</span><span class="p">,</span><span class="nt">"retryable"</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">"state_modified"</span><span class="p">:</span><span class="s2">"no"</span><span class="p">}}</span>
+</code></pre></div>
+<h3 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Input</th>
+<th>Result <code>data</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>describe</code></td>
+<td><code>{}</code></td>
+<td><code>Descriptor</code> (<code>protocol</code>, namespaced <code>id</code>, <code>name</code>, <code>version</code>, <code>manager_ids[]</code>, <code>capabilities</code>)</td>
+</tr>
+<tr>
+<td><code>discover</code></td>
+<td><code>{app_id, current_version, targets[], install_path?, channel?}</code></td>
+<td><code>{candidates:[{target_id, name, current_version, available_version, channel, manager_id, summary?, native_reference?}]}</code></td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td><code>{target_id, current_version, candidate, native_reference?}</code></td>
+<td><code>{plan_id, expires_at, targets[], changes[{package_id, action, from?, to?, required_by?, reason?}], download_size, requires_privilege, warnings[]}</code></td>
+</tr>
+<tr>
+<td><code>apply</code></td>
+<td><code>{operation_id, plan}</code></td>
+<td><code>{status:"updated"|"up_to_date", operation_id, target_id?, package_id?, previous_version?, version?, warnings[], state_modified}</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>{operation_id}</code></td>
+<td><code>{operation_id, status:"running"|"succeeded"|"failed"|"cancelled"|"unknown", error?}</code></td>
+</tr>
+<tr>
+<td><code>cancel</code></td>
+<td><code>{operation_id}</code></td>
+<td><code>{operation_id, accepted}</code></td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td><code>{target_id?, package_id?, current_version?, requested_version?}</code></td>
+<td><code>ApplyResult</code></td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td><code>{}</code></td>
+<td><code>{refreshed, warnings?}</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Describe</code> must return all nine capability booleans: <code>discover</code>, <code>plan</code>, <code>apply</code>,
+<code>progress</code>, <code>status</code>, <code>cancel</code>, <code>rollback</code>, <code>batch</code> and <code>scoped_update</code>. <code>batch</code>
+is reserved for future versions; v1 routes single applications and requires at
+most one candidate. Validation limits are mirrored in the
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/schema/adapter-protocol.schema.json">JSON Schema</a>:
+messages ≤ 4096 characters, up to 64 warnings/targets/manager IDs/args and up to
+256 plan changes.</p>
+<h2 id="results-events-and-state">Results, events and state<a class="headerlink" href="#results-events-and-state" title="Permanent link">&para;</a></h2>
+<p>On adapter routes, the engine <code>Result</code> / CLI <code>result.data</code> keeps all existing
+fields and adds optional:</p>
+<ul>
+<li><code>backend</code>: <code>{"type":"package_manager","id":"org.example.spark-aptss","manager_id":"spark.aptss"}</code>;</li>
+<li><code>target</code>: <code>{"target_id":"...","package_id":"...","version":"..."}</code>;</li>
+<li><code>plan</code>: the validated plan (id, expiry, targets, changes, download size,
+  privilege requirement, warnings);</li>
+<li><code>operation_id</code>: the stable ID used for the native operation.</li>
+</ul>
+<p>Native (non-adapter) results omit these fields. Status strings stay
+<code>update_available</code>, <code>up_to_date</code> and <code>updated</code>; failures are errors with stable
+codes.</p>
+<p>Adapter <code>progress</code>, <code>log</code> and <code>warning</code> events map onto the existing NDJSON/SSE
+event envelope unchanged. Error events may include additive
+<code>adapter_id</code>, <code>adapter_code</code>, <code>retryable</code> and <code>state_modified</code> fields.</p>
+<p>After a successful adapter update, state records the new installed version,
+channel and <code>LastUpdate</code> with <code>Strategy: "package_manager"</code> plus optional
+backend/adapter/manager/package/operation metadata. Plans and installation
+authorization are never persisted as reusable credentials.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Code</th>
+<th>CLI exit</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adapter cannot start, describe fails, or process exits mid-request</td>
+<td><code>adapter_unavailable</code></td>
+<td>3</td>
+<td>502</td>
+</tr>
+<tr>
+<td>Invalid JSON/oversized line, wrong protocol version, malformed response, duplicate terminal or unknown <code>request_id</code></td>
+<td><code>adapter_protocol</code></td>
+<td>3</td>
+<td>502</td>
+</tr>
+<tr>
+<td>Operation timeout</td>
+<td><code>adapter_timeout</code></td>
+<td>3</td>
+<td>504</td>
+</tr>
+<tr>
+<td>Capability/operation unsupported (<code>scoped_update=false</code>, <code>fetch</code>, <code>mark</code>, <code>defer</code>, rollback without capability)</td>
+<td><code>adapter_unsupported</code></td>
+<td>3</td>
+<td>400</td>
+</tr>
+<tr>
+<td>Adapter ID/<code>manager_ids</code> conflict or backend changed between check and apply</td>
+<td><code>adapter_conflict</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>Plan expired</td>
+<td><code>plan_expired</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>Plan already consumed / repeated apply</td>
+<td><code>plan_consumed</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>Invalid plan structure/scope/version or destructive change</td>
+<td><code>plan_invalid</code></td>
+<td>3</td>
+<td>409</td>
+</tr>
+<tr>
+<td>Adapter returned an <code>error</code> event or apply failed</td>
+<td><code>adapter_failed</code></td>
+<td>5</td>
+<td>502</td>
+</tr>
+<tr>
+<td>Ownership detection failure</td>
+<td><code>manager_detection</code></td>
+<td>Existing</td>
+<td>Existing</td>
+</tr>
+</tbody>
+</table>
+<p>Native ownership failures keep <code>package_managed</code> and <code>updates_disabled</code> as
+before. See <a href="../package-managers/">package manager compatibility</a> and the
+<a href="../integration/#error-codes-and-exit-codes">integration error table</a>.</p>
+<h2 id="security-and-limits">Security and limits<a class="headerlink" href="#security-and-limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Absolute <code>command</code>, argv array, no shell and no PATH lookup. Adapter <code>stdout</code>
+  is untrusted input and is validated and bounded.</li>
+<li>Minimal inherited environment. Host secrets such as <code>GITHUB_TOKEN</code> and
+  <code>WML_UPDATE_TOKEN</code> are not passed; configured <code>env</code> is explicit
+  (<code>${VAR}</code> expansion fails when unset).</li>
+<li>Per-request timeout caps: 15 s for <code>describe</code>/<code>status</code>/<code>cancel</code>, 2 minutes for
+  <code>discover</code>/<code>plan</code>/<code>refresh</code>, configured timeout (default 30 minutes) for
+  <code>apply</code>, all additionally bounded by the caller context.</li>
+<li>On timeout, cancellation or <code>Close</code>, WML terminates the adapter's process
+  group/tree, waits briefly, then force-kills and reaps it. <code>Close</code> is
+  idempotent and race-safe. Failed apply operations are never automatically
+  retried.</li>
+<li>stderr is bounded and converted to diagnostics; it is never parsed as protocol
+  and never pollutes stdout.</li>
+<li>The adapter is a locally configured executable trusted to run with the user's
+  privileges. WML cannot sandbox a native package manager or replace its
+  authorization and dependency rules.</li>
+</ul>
+<h2 id="writing-an-adapter">Writing an adapter<a class="headerlink" href="#writing-an-adapter" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Implement <code>describe</code> first: return the protocol ID, the configured ID,
+   capabilities and exact <code>manager_ids</code>. Keep <code>discover</code>/<code>plan</code> read-only.</li>
+<li>Implement <code>discover</code> → <code>plan</code> → <code>apply</code> for one scoped target. Return <code>plan</code>
+   fields exactly as declared; validate the incoming <code>plan_id</code>, expiry and target
+   in <code>apply</code>, and never perform work outside the plan.</li>
+<li>Emit at most one terminal <code>result</code>/<code>error</code> per <code>request_id</code>; send diagnostics
+   to stderr. Map native failures to stable error codes, <code>retryable</code> and
+   <code>state_modified</code>.</li>
+<li>Respect native privileges and dependencies. Do not prompt or elevate from the
+   adapter itself unless the native manager normally does so; report
+   <code>requires_privilege</code> in the plan instead.</li>
+<li>Test against a real <code>wml-update</code> binary and the conformance suite/mock
+   adapters shipped in this repository. Cover success, up-to-date, error,
+   timeout, invalid protocol, expiry, consumed plan, dependency conflict,
+   permission denied, cancellation and crash/exit.</li>
+</ol>
+<p>The repository conformance suite drives both the Go and Python mock adapters
+through the real engine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./internal/engine<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestAdapterConformanceMocks'</span><span class="w"> </span>-v
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./internal/engine<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestAdapterIntegration|TestAdapterPythonMock'</span><span class="w"> </span>-v
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python3<span class="w"> </span>examples/adapters/spark_aptss/test_adapter.py<span class="w"> </span>-v
+</code></pre></div>
+<p>Out of scope for v1: automatic system-wide/batch upgrades, automatic index
+refresh or background scheduling, remote metadata as local commands, and a
+bundled APM/amber-pm reference adapter. A Spark Store/APTSS example adapter
+lives in <a href="https://github.com/yxxbc/wmlUpdate/blob/main/examples/adapters/spark_aptss/README.md"><code>examples/adapters/spark_aptss/</code></a>;
+it was live-validated against Spark Store 5.3.9 on Linux Mint 27, declares no
+rollback, and rejects non-SemVer Debian versions. An APM adapter is not
+implemented. The source-level interface research is recorded in the
+repository-only
+<a href="https://github.com/yxxbc/wmlUpdate/blob/main/docs/adapters/spark-research.md">Spark Store / APTSS / APM research</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../package-managers/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Package managers">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Package managers
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WML Update contributors &middot; Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/yxxbc/wmlUpdate" target="_blank" rel="noopener" title="WML Update on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "announce.dismiss"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../javascripts/docs.js"></script>
+      
+    
+  </body>
+</html>
