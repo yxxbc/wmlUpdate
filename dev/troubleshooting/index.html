@@ -863,6 +863,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#insufficient-disk-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Insufficient disk space
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1533,6 +1544,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#insufficient-disk-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Insufficient disk space
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1735,6 +1757,15 @@ state while <code>pending</code> is set without first inspecting the target and 
 <p>Every progress/log/warning is a JSON line on stdout; <code>stderr.log</code> contains any
 human diagnostics. The terminal <code>error</code> object has a stable code suitable for
 support tickets.</p>
+<h2 id="insufficient-disk-space">Insufficient disk space<a class="headerlink" href="#insufficient-disk-space" title="Permanent link">&para;</a></h2>
+<p>Check both the download directory and the installation volume. On Linux,
+macOS and Windows the updater checks known additional download bytes (excluding
+resumable bytes), patch plus reconstructed output, file staging and archive
+entries as they are extracted. A skipped patch may still allow a full download.
+These checks do not reserve space. Concurrent writes, filesystem overhead or
+unavailable capacity information can still lead to a write failure.</p>
+<p>If recovery reports inconsistent paths, preserve the journal, target, stage
+and backup. Verify which copy is usable before attempting manual repair.</p>
 
 
 
