@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -16,7 +17,11 @@ func buildSDKAdapterMock(t *testing.T) string {
 	if _, err := os.Stat("cmd/wml-adapter-mock/main.go"); err != nil {
 		t.Skipf("mock adapter source missing: %v", err)
 	}
-	bin := filepath.Join(t.TempDir(), "wml-adapter-mock")
+	name := "wml-adapter-mock"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	bin := filepath.Join(t.TempDir(), name)
 	cmd := exec.Command("go", "build", "-trimpath", "-o", bin, "./cmd/wml-adapter-mock")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build mock adapter: %v\n%s", err, out)
