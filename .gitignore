@@ -17,6 +17,9 @@ coverage.out
 coverage.html
 __pycache__/
 *.pyc
+/ecosystem/csharp/bin/
+/ecosystem/csharp/obj/
+/.commandcode/
 
 # Signing material must never be committed
 *.pem
