@@ -493,3 +493,101 @@ func TestInterruptedSwapJournal(t *testing.T) {
 		})
 	}
 }
+
+func TestRecoverFreshActivationAfterInterruptedCommit(t *testing.T) {
+	for _, strategy := range []string{"directory", "file"} {
+		t.Run(strategy, func(t *testing.T) {
+			root := t.TempDir()
+			target := filepath.Join(root, "app")
+			stage := filepath.Join(root, "stage")
+			backup := filepath.Join(root, "backup")
+			payload := target
+			if strategy == "directory" {
+				if err := os.Mkdir(target, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				payload = filepath.Join(target, "VERSION")
+			}
+			if err := os.WriteFile(payload, []byte("new"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			store, err := state.Open(filepath.Join(root, "state"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			existed := false
+			st := &state.State{
+				AppID:            "test",
+				InstalledVersion: "1.0.0",
+				Pending: &state.Pending{
+					ID: "fresh", Strategy: strategy, Target: target, Stage: stage, Backup: backup,
+					Phase: "prepared", Previous: "1.0.0", Version: "2.0.0", TargetExisted: &existed,
+				},
+			}
+			if err := store.Save(st); err != nil {
+				t.Fatal(err)
+			}
+			warnings, err := (&Manager{Store: store, Data: st}).Recover()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(warnings) == 0 {
+				t.Fatal("expected a recovery warning")
+			}
+			loaded, err := store.Load("test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if loaded.Pending != nil || loaded.InstalledVersion != "2.0.0" {
+				t.Fatalf("fresh activation not recorded: %+v", loaded)
+			}
+			if loaded.LastUpdate == nil || loaded.LastUpdate.Version != "2.0.0" || len(loaded.Backups) != 0 {
+				t.Fatalf("unexpected recovery bookkeeping: %+v", loaded)
+			}
+			if got, err := os.ReadFile(payload); err != nil || string(got) != "new" {
+				t.Fatalf("target payload: %q %v", got, err)
+			}
+			if _, err := os.Lstat(stage); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("stage remains: %v", err)
+			}
+		})
+	}
+}
+
+func TestRecoverLegacyJournalDoesNotAssumeFirstInstall(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "app")
+	if err := os.WriteFile(target, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := state.Open(filepath.Join(root, "state"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Journals written before target_existed was recorded must stay conservative:
+	// an upgrade that lost its stage cannot be mistaken for an activated first install.
+	st := &state.State{
+		AppID: "test", InstalledVersion: "1.0.0",
+		Pending: &state.Pending{
+			ID: "legacy", Strategy: "file", Target: target,
+			Stage: filepath.Join(root, "stage"), Backup: filepath.Join(root, "backup"),
+			Phase: "prepared", Previous: "1.0.0", Version: "2.0.0",
+		},
+	}
+	if err := store.Save(st); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&Manager{Store: store, Data: st}).Recover(); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := store.Load("test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Pending != nil || loaded.InstalledVersion != "1.0.0" {
+		t.Fatalf("legacy journal was treated as a first install: %+v", loaded)
+	}
+	if got, err := os.ReadFile(target); err != nil || string(got) != "old" {
+		t.Fatalf("target: %q %v", got, err)
+	}
+}

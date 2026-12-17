@@ -16,8 +16,8 @@ This runs:
 
 - strict SemVer, config, manifest and signing tests
 - archive traversal, symlink, hardlink and expansion defenses
-- source discovery for GitHub Releases, static mirrors, ordered chains and
-  download failover
+- source discovery for GitHub Releases, static mirrors, ordered chains,
+  health-scored mirror migration/cooldown and download failover
 - resumable downloads, checksums and HTTP policy
 - transactional directory/file installs, backups, recovery and rollback
 - the public SDK and local HTTP API
@@ -62,6 +62,37 @@ go run ./examples/playground -keep
 The playground uses an **unsigned** loopback manifest to keep the harness small.
 Ed25519 manifest and checksum signatures are covered by the automated tests and
 are expected in production.
+
+## Package-manager adapter conformance
+
+When `manager_adapters` is enabled, the engine conformance suite drives both the
+Go and Python mock adapters through real checked-plan and apply flows:
+
+```bash
+go test ./internal/engine -run 'TestAdapterConformanceMocks' -v
+go test ./internal/engine -run 'TestAdapterIntegration|TestAdapterPythonMock' -v
+```
+
+It covers success, up-to-date, permission/dependency errors, protocol garbage,
+oversized lines, duplicate terminals, unknown request IDs, expired and consumed
+plans, scope violations, cancellation, timeouts, crashes and concurrent checks.
+The Python implementation is skipped when no interpreter is available. See the
+[package manager adapter guide](adapters.md) for the protocol and mock contracts.
+
+## Stability lab
+
+The unit and end-to-end suites above do not kill real processes or inject
+network faults. The separate stability lab does:
+
+```bash
+go run ./cmd/wml-lab --quick
+go run ./cmd/wml-lab --suite interrupt --keep
+```
+
+It builds a `wmlab`-tagged CLI, serves signed releases over loopback HTTP with
+injectable failures, kills child processes at transaction boundaries, runs
+concurrent CLI/SDK operations and soak cycles, and writes a structured report.
+See the [stability lab guide](stability-lab.md) for the matrix and limits.
 
 ## Test your own configuration
 

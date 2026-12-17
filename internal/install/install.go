@@ -485,21 +485,25 @@ func (m *Manager) Apply(ctx context.Context, plan *Plan) error {
 	if m.Data.Pending != nil {
 		return errors.New("another install transaction is pending; run recovery first")
 	}
+	_, statErr := os.Lstat(plan.Target)
+	targetExisted := statErr == nil
 	m.Data.Pending = &state.Pending{
-		ID:       plan.ID,
-		Target:   plan.Target,
-		Stage:    plan.Stage,
-		Backup:   plan.Backup,
-		Version:  plan.Version,
-		Previous: plan.CurrentVersion,
-		Strategy: plan.Strategy,
-		Phase:    "prepared",
-		Started:  time.Now().UTC(),
+		ID:            plan.ID,
+		Target:        plan.Target,
+		Stage:         plan.Stage,
+		Backup:        plan.Backup,
+		Version:       plan.Version,
+		Previous:      plan.CurrentVersion,
+		Strategy:      plan.Strategy,
+		Phase:         "prepared",
+		Started:       time.Now().UTC(),
+		TargetExisted: &targetExisted,
 	}
 	if err := m.Store.Save(m.Data); err != nil {
 		m.Data.Pending = nil
 		return fmt.Errorf("write install journal: %w", err)
 	}
+	labPoint("prepared")
 
 	committed := false
 	defer func() {
@@ -561,6 +565,7 @@ func (m *Manager) applyReplace(ctx context.Context, plan *Plan) error {
 		if err := m.Store.Save(m.Data); err != nil {
 			return fmt.Errorf("write install journal: %w", err)
 		}
+		labPoint("backed_up")
 	}
 	if err := renameRetry(ctx, plan.Stage, plan.Target); err != nil {
 		return fmt.Errorf("activate staged installation: %w", err)
@@ -573,6 +578,7 @@ func (m *Manager) applyReplace(ctx context.Context, plan *Plan) error {
 			return err
 		}
 	}
+	labPoint("activated")
 	m.Data.Pending.Phase = "committed"
 	if err := m.Store.Save(m.Data); err != nil {
 		// The previous on-disk phase must remain recoverable, even if the
@@ -584,6 +590,7 @@ func (m *Manager) applyReplace(ctx context.Context, plan *Plan) error {
 		}
 		return fmt.Errorf("record committed installation: %w", err)
 	}
+	labPoint("committed")
 	return nil
 }
 
@@ -657,6 +664,7 @@ func (m *Manager) complete(plan *Plan) {
 		m.warn("installation applied but state could not be saved: %v", err)
 		return
 	}
+	labPoint("completed")
 	m.trimBackups(plan.KeepBackups)
 	if err := m.Store.Save(m.Data); err != nil {
 		m.warn("state backup pruning could not be saved: %v", err)
@@ -709,6 +717,7 @@ func (m *Manager) restorePending() error {
 		if err := renameRetry(context.Background(), p.Backup, p.Target); err != nil {
 			return fmt.Errorf("restore backup: %w", err)
 		}
+		labPoint("restore_restored")
 	}
 	if p.Stage != "" {
 		if err := os.RemoveAll(p.Stage); err != nil {
@@ -952,7 +961,10 @@ func (m *Manager) Recover() ([]string, error) {
 		switch {
 		// Restoring the old target consumes the backup. If recovery itself
 		// crashed after stage cleanup, only a completed swap still has both.
-		case targetExists && !stageExists && (p.Phase == "committed" || (p.Phase == "backed_up" && backupExists)):
+		// A first install has no backup: an activated target without a stage
+		// is the committed new tree even if the journal write was interrupted.
+		case targetExists && !stageExists && (p.Phase == "committed" || (p.Phase == "backed_up" && backupExists) ||
+			(p.Phase == "prepared" && !backupExists && p.TargetExisted != nil && !*p.TargetExisted)):
 			next.InstalledVersion = p.Version
 			next.LastUpdate = &state.Record{
 				Version:         p.Version,
@@ -979,6 +991,7 @@ func (m *Manager) Recover() ([]string, error) {
 			if err := renameRetry(context.Background(), p.Backup, p.Target); err != nil {
 				return nil, fmt.Errorf("recover: restore backup: %w", err)
 			}
+			labPoint("recover_restored")
 			warnings = append(warnings, "restored the previous version after an interrupted installation")
 		case backupExists || p.Phase == "committed" || (p.Phase == "backed_up" && !targetExists):
 			return nil, errors.New("recover: inconsistent installation paths; retaining journal for manual recovery")
@@ -990,6 +1003,7 @@ func (m *Manager) Recover() ([]string, error) {
 				return nil, fmt.Errorf("recover: remove stage: %w", err)
 			}
 		}
+		labPoint("recover_stage_removed")
 	case "command":
 		warnings = append(warnings, "cleared an interrupted command installer journal; verify the application manually")
 	default:
