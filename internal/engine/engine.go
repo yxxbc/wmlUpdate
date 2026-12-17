@@ -953,7 +953,7 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 	}
 
 	if errors.Is(lastErr, syscall.ENOSPC) {
-		return "", "", wrap("download", lastErr)
+		return "", "", wrap("io", lastErr)
 	}
 	// A source chain can provide the same version from another mirror after
 	// metadata succeeded but the artifact host is unreachable. The fallback
@@ -980,15 +980,30 @@ func (e *Engine) download(ctx context.Context, chk *Check) (string, string, erro
 	if lastErr == nil {
 		lastErr = errors.New("no download URL succeeded")
 	}
-	code := "download"
+	code := "network"
 	var se *httpx.StatusError
 	switch {
 	case errors.Is(lastErr, httpx.ErrChecksum), errors.Is(lastErr, io.ErrUnexpectedEOF):
 		code = "integrity"
 	case errors.As(lastErr, &se):
 		code = "network"
+	case isIOError(lastErr):
+		code = "io"
 	}
 	return "", "", wrap(code, lastErr)
+}
+
+// isIOError reports whether a download failure came from local filesystem I/O
+// (permissions, missing paths, rename/sync errors, disk space) rather than the
+// network protocol.
+func isIOError(err error) bool {
+	if errors.Is(err, syscall.ENOSPC) {
+		return true
+	}
+	var pathErr *os.PathError
+	var linkErr *os.LinkError
+	var sysErr *os.SyscallError
+	return errors.As(err, &pathErr) || errors.As(err, &linkErr) || errors.As(err, &sysErr)
 }
 
 // finishDownload finalizes a downloaded artifact. For unverified artifacts it
