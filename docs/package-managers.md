@@ -2,7 +2,10 @@
 
 **Since v1.4.0.** Choose who updates each installation.
 WML Update can step aside for **any** package manager, including a private one.
-It does not install packages, run upgrade commands or request elevation.
+By itself it does not install packages, run upgrade commands or request
+elevation; when an optional [package-manager adapter](adapters.md) is enabled and
+matches the detected owner, WML hands the scoped update to that adapter instead
+of overwriting files.
 
 [Find a manager](#how-to-read-the-tables) · [Linux](#linux) · [macOS](#macos) · [Windows](#windows) · [Developer tools](#developer-tools) · [Custom managers](#custom-managers)
 
@@ -28,9 +31,14 @@ For a packaged build, ship this fragment in the **local** configuration:
 }
 ```
 
-The manager is a display name, **not a command**. With a known owner, prefer
-`managed` over guessing. In particular, a directory may contain packaged files
-even when the directory itself has no registered owner.
+The manager is a display name or a stable manager ID, **not a command**. With a
+known owner, prefer `managed` over guessing. In particular, a directory may
+contain packaged files even when the directory itself has no registered owner.
+
+If `manager_adapters` is configured and an enabled adapter matches that owner,
+`managed` and `auto` route checks and updates to the adapter (with no fallback to
+WML overwrite installation). Without a matching adapter, the behavior in the
+tables below is unchanged. See [package manager adapters](adapters.md).
 
 ## How to read the tables
 

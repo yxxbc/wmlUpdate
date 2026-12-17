@@ -7,3 +7,4 @@
 - [0005: SDK-first public API](0005-sdk-first-public-api.md)
 - [0006: ordered source chains](0006-source-chains.md)
 - [0007: optional signed deltas](0007-optional-signed-deltas.md)
+- [0008: external package-manager adapter protocol (WUAP v1)](0008-package-manager-adapter-protocol.md)

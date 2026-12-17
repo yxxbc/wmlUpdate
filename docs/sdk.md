@@ -231,6 +231,11 @@ if err != nil {
 protocol: `config`, `source`, `source_incomplete`, `network`, `no_release`, `no_asset`, `integrity`,
 `install`, `rollback`, `locked`, `state`, `io`, `cancelled`, `no_update`.
 
+With configured external package-manager adapters, additional stable codes are
+`adapter_unavailable`, `adapter_protocol`, `adapter_timeout`,
+`adapter_unsupported`, `adapter_conflict`, `plan_expired`, `plan_consumed`,
+`plan_invalid` and `adapter_failed`. See [package manager adapters](adapters.md).
+
 ## Lifetime and concurrency
 
 - `New` opens the state directory and configures an HTTP client.

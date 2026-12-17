@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "descriptor": {
+    "protocol": "wml-update-adapter/v1",
+    "id": "org.example.mock",
+    "name": "WML Mock Adapter",
+    "version": "1.0.0",
+    "manager_ids": ["mock.manager"],
+    "capabilities": {
+      "discover": true,
+      "plan": true,
+      "apply": true,
+      "progress": true,
+      "status": true,
+      "cancel": true,
+      "rollback": false,
+      "batch": false,
+      "scoped_update": true
+    }
+  },
+  "describe": {
+    "events": [
+      {"type": "log", "level": "info", "message": "mock adapter describe"}
+    ]
+  },
+  "discover": {
+    "candidates": [
+      {
+        "target_id": "com.example.app",
+        "name": "Example App",
+        "current_version": "1.0.0",
+        "available_version": "2.0.0",
+        "channel": "stable",
+        "manager_id": "mock.manager",
+        "summary": "Mock update to 2.0.0",
+        "native_reference": {"package": "example-app", "origin": "mock"}
+      }
+    ],
+    "events": [
+      {"type": "log", "level": "info", "message": "mock adapter discover"}
+    ]
+  },
+  "plan": {
+    "expires_in_ms": 300000,
+    "warnings": []
+  },
+  "apply": {
+    "status": "updated",
+    "state_modified": "yes",
+    "warnings": [],
+    "progress_steps": [
+      {"phase": "download", "percent": 50},
+      {"phase": "install", "percent": 100}
+    ],
+    "events": [
+      {"type": "log", "level": "info", "message": "mock adapter apply"}
+    ]
+  },
+  "status": {},
+  "cancel": {},
+  "rollback": {},
+  "refresh": {}
+}

@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/yxxbc/wmlUpdate/main/schema/adapter-protocol.schema.json",
+  "title": "WML Update adapter protocol v1 (WUAP v1)",
+  "description": "One NDJSON line on an adapter's stdin (request) or stdout (event). Each line must be a single JSON object of at most 1 MiB (x-wml-max-line-bytes). Unknown fields are ignored for v1 additive compatibility; unknown type/operation/request_id and missing required fields are protocol errors.",
+  "oneOf": [
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/event"}
+  ],
+  "x-wml-protocol": "wml-update-adapter/v1",
+  "x-wml-max-line-bytes": 1048576,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Non-secret identifier (request_id, operation_id, plan_id, target_id)."
+    },
+    "adapterId": {
+      "type": "string",
+      "pattern": "^(?=[A-Za-z0-9._-]{3,128}$)[A-Za-z0-9][A-Za-z0-9._-]*\\.[A-Za-z0-9._-]+$",
+      "description": "Stable namespaced adapter ID with at least one dot; must equal the configured manager_adapters[].id and describe.id."
+    },
+    "managerId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "description": "Exact, case-sensitive manager identifier such as dpkg, homebrew or spark.aptss."
+    },
+    "appId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)([.](0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*)?([+][0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?$",
+      "description": "Strict SemVer 2.0.0 version."
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "nativeReference": {
+      "description": "Opaque JSON value passed through verbatim (at most 64 KiB). WML does not interpret, execute or log its contents.",
+      "x-wml-max-bytes": 65536
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/message"}
+    },
+    "request": {
+      "type": "object",
+      "required": ["protocol", "request_id", "operation", "input"],
+      "properties": {
+        "protocol": {"const": "wml-update-adapter/v1"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "operation": {
+          "enum": ["describe", "discover", "plan", "apply", "status", "cancel", "rollback", "refresh"]
+        },
+        "input": {"type": "object"}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "operation": {"const": "describe"},
+            "input": {"$ref": "#/$defs/describeInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "discover"},
+            "input": {"$ref": "#/$defs/discoverInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "plan"},
+            "input": {"$ref": "#/$defs/planInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "apply"},
+            "input": {"$ref": "#/$defs/applyInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "status"},
+            "input": {"$ref": "#/$defs/statusInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "cancel"},
+            "input": {"$ref": "#/$defs/cancelInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "rollback"},
+            "input": {"$ref": "#/$defs/rollbackInput"}
+          }
+        },
+        {
+          "properties": {
+            "operation": {"const": "refresh"},
+            "input": {"$ref": "#/$defs/refreshInput"}
+          }
+        }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {"$ref": "#/$defs/progressEvent"},
+        {"$ref": "#/$defs/logEvent"},
+        {"$ref": "#/$defs/warningEvent"},
+        {"$ref": "#/$defs/resultEvent"},
+        {"$ref": "#/$defs/errorEvent"}
+      ]
+    },
+    "progressEvent": {
+      "type": "object",
+      "required": ["type", "request_id", "phase", "percent"],
+      "properties": {
+        "type": {"const": "progress"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "phase": {"type": "string", "minLength": 1, "maxLength": 64},
+        "percent": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "logEvent": {
+      "type": "object",
+      "required": ["type", "request_id", "level", "message"],
+      "properties": {
+        "type": {"const": "log"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "level": {"enum": ["debug", "info", "warn", "error"]},
+        "message": {"$ref": "#/$defs/message"}
+      }
+    },
+    "warningEvent": {
+      "type": "object",
+      "required": ["type", "request_id", "message"],
+      "properties": {
+        "type": {"const": "warning"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "message": {"$ref": "#/$defs/message"}
+      }
+    },
+    "resultEvent": {
+      "type": "object",
+      "required": ["type", "request_id", "data"],
+      "properties": {
+        "type": {"const": "result"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "data": {
+          "type": "object",
+          "description": "Operation result: Descriptor for describe, discoverOutput for discover, UpdatePlan for plan, ApplyResult for apply, operationStatus for status, cancelOutput for cancel, ApplyResult for rollback, refreshOutput for refresh."
+        }
+      }
+    },
+    "errorEvent": {
+      "type": "object",
+      "required": ["type", "request_id", "error"],
+      "properties": {
+        "type": {"const": "error"},
+        "request_id": {"$ref": "#/$defs/id"},
+        "error": {"$ref": "#/$defs/adapterError"}
+      }
+    },
+    "adapterError": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "description": "Adapter-defined stable code such as dependency_conflict, permission_denied or network_error."
+        },
+        "message": {"$ref": "#/$defs/message"},
+        "retryable": {"type": "boolean", "default": false},
+        "state_modified": {
+          "enum": ["no", "yes", "unknown"],
+          "description": "Whether the adapter believes it modified target/system state before failing."
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["discover", "plan", "apply", "progress", "status", "cancel", "rollback", "batch", "scoped_update"],
+      "properties": {
+        "discover": {"type": "boolean"},
+        "plan": {"type": "boolean"},
+        "apply": {"type": "boolean"},
+        "progress": {"type": "boolean"},
+        "status": {"type": "boolean"},
+        "cancel": {"type": "boolean"},
+        "rollback": {"type": "boolean"},
+        "batch": {"type": "boolean"},
+        "scoped_update": {"type": "boolean"}
+      }
+    },
+    "descriptor": {
+      "type": "object",
+      "required": ["protocol", "id", "name", "version", "manager_ids", "capabilities"],
+      "properties": {
+        "protocol": {"const": "wml-update-adapter/v1"},
+        "id": {"$ref": "#/$defs/adapterId"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "manager_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/managerId"}
+        },
+        "capabilities": {"$ref": "#/$defs/capabilities"}
+      }
+    },
+    "describeInput": {
+      "type": "object"
+    },
+    "discoverInput": {
+      "type": "object",
+      "required": ["app_id", "current_version", "targets"],
+      "properties": {
+        "app_id": {"$ref": "#/$defs/appId"},
+        "current_version": {"$ref": "#/$defs/version"},
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "install_path": {"type": "string", "maxLength": 4096},
+        "channel": {"type": "string", "minLength": 1, "maxLength": 64}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["target_id", "name", "current_version", "available_version", "channel", "manager_id"],
+      "properties": {
+        "target_id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "current_version": {"$ref": "#/$defs/version"},
+        "available_version": {"$ref": "#/$defs/version"},
+        "channel": {"type": "string", "minLength": 1, "maxLength": 64},
+        "manager_id": {"$ref": "#/$defs/managerId"},
+        "summary": {"type": "string", "maxLength": 2048},
+        "native_reference": {"$ref": "#/$defs/nativeReference"}
+      }
+    },
+    "discoverOutput": {
+      "type": "object",
+      "required": ["candidates"],
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {"$ref": "#/$defs/candidate"}
+        }
+      }
+    },
+    "planInput": {
+      "type": "object",
+      "required": ["target_id", "current_version", "candidate"],
+      "properties": {
+        "target_id": {"$ref": "#/$defs/id"},
+        "current_version": {"$ref": "#/$defs/version"},
+        "candidate": {"$ref": "#/$defs/candidate"},
+        "native_reference": {"$ref": "#/$defs/nativeReference"}
+      }
+    },
+    "planTarget": {
+      "type": "object",
+      "required": ["target_id", "package_id", "available_version"],
+      "properties": {
+        "target_id": {"$ref": "#/$defs/id"},
+        "package_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "current_version": {"$ref": "#/$defs/version"},
+        "available_version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "planChange": {
+      "type": "object",
+      "required": ["package_id", "action"],
+      "properties": {
+        "package_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "action": {"enum": ["upgrade", "install", "remove", "downgrade", "replace"]},
+        "from": {"$ref": "#/$defs/version"},
+        "to": {"$ref": "#/$defs/version"},
+        "required_by": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "reason": {"type": "string", "maxLength": 2048}
+      }
+    },
+    "updatePlan": {
+      "type": "object",
+      "required": ["plan_id", "expires_at", "targets", "changes", "download_size", "requires_privilege", "warnings"],
+      "properties": {
+        "plan_id": {"$ref": "#/$defs/id"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {"$ref": "#/$defs/planTarget"}
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {"$ref": "#/$defs/planChange"}
+        },
+        "download_size": {"type": "integer", "minimum": 0},
+        "requires_privilege": {"type": "boolean"},
+        "warnings": {"$ref": "#/$defs/warnings"}
+      }
+    },
+    "planOutput": {"$ref": "#/$defs/updatePlan"},
+    "applyInput": {
+      "type": "object",
+      "required": ["operation_id", "plan"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"},
+        "plan": {"$ref": "#/$defs/updatePlan"}
+      }
+    },
+    "applyResult": {
+      "type": "object",
+      "required": ["status", "operation_id", "warnings", "state_modified"],
+      "properties": {
+        "status": {"enum": ["updated", "up_to_date"]},
+        "operation_id": {"$ref": "#/$defs/id"},
+        "target_id": {"$ref": "#/$defs/id"},
+        "package_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "previous_version": {"$ref": "#/$defs/version"},
+        "version": {"$ref": "#/$defs/version"},
+        "warnings": {"$ref": "#/$defs/warnings"},
+        "state_modified": {"enum": ["no", "yes", "unknown"]}
+      }
+    },
+    "applyOutput": {"$ref": "#/$defs/applyResult"},
+    "statusInput": {
+      "type": "object",
+      "required": ["operation_id"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "operationStatus": {
+      "type": "object",
+      "required": ["operation_id", "status"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["running", "succeeded", "failed", "cancelled", "unknown"]},
+        "error": {"$ref": "#/$defs/adapterError"}
+      }
+    },
+    "statusOutput": {"$ref": "#/$defs/operationStatus"},
+    "cancelInput": {
+      "type": "object",
+      "required": ["operation_id"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "cancelOutput": {
+      "type": "object",
+      "required": ["operation_id", "accepted"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/id"},
+        "accepted": {"type": "boolean"}
+      }
+    },
+    "rollbackInput": {
+      "type": "object",
+      "properties": {
+        "target_id": {"$ref": "#/$defs/id"},
+        "package_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "current_version": {"$ref": "#/$defs/version"},
+        "requested_version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "rollbackOutput": {"$ref": "#/$defs/applyResult"},
+    "refreshInput": {
+      "type": "object"
+    },
+    "refreshOutput": {
+      "type": "object",
+      "required": ["refreshed"],
+      "properties": {
+        "refreshed": {"type": "boolean"},
+        "warnings": {"$ref": "#/$defs/warnings"}
+      }
+    }
+  }
+}

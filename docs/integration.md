@@ -137,9 +137,18 @@ Failure:
 | `no_release` / `no_asset` | 3 | Nothing eligible / no asset for this platform |
 | `integrity` | 4 | Signature, checksum or size failure |
 | `install` / `rollback` | 5 | Filesystem/install failure |
+| `adapter_unavailable` / `adapter_protocol` / `adapter_timeout` | 3 | External package-manager adapter failed to start, spoke invalid protocol or timed out |
+| `adapter_unsupported` / `adapter_conflict` / `plan_expired` / `plan_consumed` / `plan_invalid` | 3 | Adapter capability, conflict or plan rejection |
+| `adapter_failed` | 5 | Adapter reported an error or failed apply |
 | `locked` / `state` / `io` | 6 | Concurrent update, state or I/O failure |
 | `cancelled` | 130 | Context/signal cancellation |
 | `internal` | 1 | Unexpected error |
+
+Adapter error rows apply only when `manager_adapters` routes the target; see
+[package manager adapters](adapters.md) for the detailed routing/plan rules and
+HTTP mappings (`adapter_unavailable`/`adapter_protocol`/`adapter_failed` → 502,
+`adapter_timeout` → 504, `adapter_unsupported` → 400, `adapter_conflict`/
+`plan_expired`/`plan_consumed`/`plan_invalid` → 409).
 
 ### Choosing a command
 

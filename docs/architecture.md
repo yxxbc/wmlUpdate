@@ -18,8 +18,9 @@
 - Mandatory delta distribution. The full artifact remains the default and the
   fallback; optional signed deltas for static feeds are an opt-in optimization.
 - A system-wide scheduler. The host application decides when to check.
-- Arbitrary package-manager integration. The `command` strategy can invoke one,
-  but rollback is owned by that installer.
+- A built-in package-manager update engine. The `command` strategy can invoke an
+  installer, and optional external adapters (WUAP v1) can route scoped updates to
+  the native manager, but rollback and native policy remain owned by that manager.
 - Code signing. The updater preserves bytes; macOS notarization and Windows
   Authenticode signing remain part of your release pipeline.
 - A hosted update service. Any static web server is sufficient.
@@ -40,6 +41,7 @@ github.com/yxxbc/wmlUpdate (package wmlupdate)
             ├─ internal/source ──┬─ github.go   Releases API + checksums
             │                    ├─ static.go   signed manifest + mirrors
             │                    ├─ chain.go    ordered failover
+            │                    ├─ mirrors.go  health-scored adaptive pool
             │                    └─ newest.go   bounded concurrent discovery
             ├─ internal/httpx ──── hardened client, retry, resumable download
             ├─ internal/manifest  manifest model, validation, signature
@@ -49,6 +51,7 @@ github.com/yxxbc/wmlUpdate (package wmlupdate)
             ├─ internal/install ─┬─ Prepare    staging / extract / preserve
             │                    └─ Apply      journal, backup, swap, rollback
             ├─ internal/archive   safe zip/tar extraction and creation
+            ├─ internal/adapter   external package-manager adapter protocol (WUAP v1)
             ├─ internal/state     atomic JSON state and install journal
             ├─ internal/lock      per-app advisory lock
             └─ internal/sign      Ed25519 keys and detached signatures
@@ -69,7 +72,20 @@ application's runtime unless the application chooses the sidecar mode.
 Supporting packages: `internal/version` (strict SemVer), `internal/platform`
 (normalization and asset heuristics), `internal/event` (event contract),
 `internal/config` (strict JSON loading, programmatic preparation, validation),
+`internal/adapter` (external package-manager adapter protocol and transport),
 `internal/buildinfo` (ldflags).
+
+## External package-manager adapters
+
+When `manager_adapters` is configured, ownership routing (`managed`/`auto`) can
+select an external adapter instead of the native WML download/install path.
+`Check` remains read-only (`discover` + `plan`), `Apply` sends the exact checked
+plan to the adapter under the application lock, and failures stay on the adapter
+route with no fallback to WML overwrite installation. Without adapter
+configuration the original ownership and update paths are unchanged. The
+protocol, plan scope rules, error codes and security limits are documented in
+the [package manager adapter guide](adapters.md) and
+[ADR 0008](https://github.com/yxxbc/wmlUpdate/blob/main/docs/adr/0008-package-manager-adapter-protocol.md).
 
 ## Public SDK surface
 
