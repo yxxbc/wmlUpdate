@@ -57,6 +57,7 @@ Commands that do not operate on an installation (`version`, `keygen`, `sign`,
 | `source` | yes | — | Release discovery source |
 | `asset_rules` | no | auto-detect | Platform asset selection rules |
 | `install` | yes | — | Installation strategy |
+| `manager_adapters` | no | `[]` | Optional external package-manager adapters for `managed`/`auto` ownership routes; additive v1 field |
 | `state_dir` | no | platform default | State, cache, lock and download directory |
 | `security` | no | secure defaults | Signatures, host allowlist, HTTP policy |
 | `download` | no | see below | Size, timeout and retry limits |
@@ -91,14 +92,15 @@ accepted and removed. Build metadata is ignored for ordering.
 
 ## `source`
 
-Exactly one top-level source type is used. A source can itself be a chain of
-mirrors.
+Exactly one top-level source type is used. A source can itself be a chain, a
+concurrent newest set, or a health-scored mirror pool.
 
 Metadata discovery is bounded independently from downloads: one attempt — a
 GitHub release listing (including its checksum assets) or one static manifest
 plus its signature — must finish within 30 seconds. An ordered `chain` still
-tries its next source after one attempt fails or times out, and a static
-`manifest_urls` list still tries its next mirror. `newest` applies its own
+tries its next source after one attempt fails or times out, a static
+`manifest_urls` list still tries its next mirror, and a `mirrors` pool applies
+its health ordering to each bounded attempt. `newest` applies its own
 eight-second budget to the whole concurrent check. This keeps a stalled or
 trickling metadata endpoint from pinning a check for the much longer
 `download.timeout`.
@@ -272,6 +274,63 @@ fresh. Only configure trusted release sources.
 
 `Apply` is unchanged: it uses the exact checked release. Download failover
 requires the same version and the original SHA-256.
+
+### Adaptive mirrors / health scoring
+
+```json
+{
+  "type": "mirrors",
+  "health": {
+    "failure_threshold": 3,
+    "cooldown": "10m"
+  },
+  "sources": [
+    {
+      "type": "github",
+      "owner": "acme",
+      "repo": "myapp"
+    },
+    {
+      "type": "static",
+      "manifest_url": "https://updates.example.com/stable/manifest.json"
+    },
+    {
+      "type": "static",
+      "manifest_url": "https://mirror.example.net/stable/manifest.json"
+    }
+  ]
+}
+```
+
+`mirrors` is a health-scored pool of leaf `github` and `static` sources (up to
+16). Unlike `chain`, the order is decided by persisted health rather than only
+configuration order. A mirror starts at score 100: each failure costs 25 points
+and a success restores up to 20. After `failure_threshold` consecutive failures
+(or score 0), the mirror enters `cooldown` and is skipped. When a cooldown
+expires, that mirror is probed before normal ordering: a success clears the
+failure count and cooldown, while another failure re-enters cooldown. When every
+mirror is cooling, the updater probes the one closest to recovery instead of
+reporting a permanent outage.
+
+| Field | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `sources` | yes | — | Leaf `github` or `static` sources; nested chains/newest/mirrors are rejected |
+| `health.failure_threshold` | no | `3` | Consecutive failures that start cooldown (1–100) |
+| `health.cooldown` | no | `10m` | Positive duration a failing mirror is skipped before a probe |
+
+Selection prefers higher score, fewer consecutive failures, then the most
+recent success, with configuration order as the final tie-break. A failed
+metadata attempt immediately lowers that mirror's score; the next check naturally
+migrates to a healthier mirror. No-release results prove reachability and do not
+count as host failures.
+
+Health state is best-effort cache data at `<state_dir>/cache/mirror-health.json`,
+written atomically and containing hashed endpoint identities and host labels
+only—not URLs, headers or tokens. A read-only cache degrades to in-memory
+scoring. This state changes availability only: the selected version and every
+asset SHA-256 remain the contract, and `Apply` still uses the exact checked
+snapshot. A reachable mirror can still be stale; health scoring is not proof of
+freshness.
 
 ## `asset_rules`
 
@@ -510,6 +569,45 @@ The exact `os-arch` key wins, then the `os` key, then `path`.
 After a successful install, `relaunch_path` is started detached with
 `relaunch_args`. A relaunch failure is a warning: the update itself succeeded.
 The process is not waited for.
+
+## `manager_adapters`
+
+Optional array of up to 16 external package-manager adapters. Each entry is
+disabled unless `enabled: true`; routing applies only when `install.update_policy`
+is `managed` or `auto` and an enabled adapter's `describe.manager_ids` matches
+the detected stable manager ID. Without adapters, ownership behavior is unchanged.
+
+```json
+{
+  "manager_adapters": [
+    {
+      "id": "org.example.spark-aptss",
+      "enabled": true,
+      "transport": "exec",
+      "command": "/usr/libexec/wml-adapters/spark-aptss",
+      "args": [],
+      "timeout": "30m",
+      "env": {}
+    }
+  ]
+}
+```
+
+| Field | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `id` | yes | — | Namespaced stable ID (must contain `.`); unique and must match `describe.id` |
+| `enabled` | no | `false` | Explicit opt-in; disabled adapters are never started |
+| `transport` | no | `exec` | v1 supports only an absolute executable over NDJSON stdin/stdout |
+| `command` | yes | — | Absolute path; no shell/PATH, relative path, newline or NUL |
+| `args` | no | `[]` | Argv array |
+| `timeout` | no | `30m` | Positive apply timeout |
+| `env` | no | `{}` | Explicit variables with `${VAR}` expansion; unset variables fail configuration |
+
+`manager_adapters` is an additive `schema_version: 1` field, so configurations
+containing it require a WML version that recognizes it (older strict parsers
+reject it). See the [package manager adapter guide](adapters.md), the
+[configuration Schema](https://github.com/yxxbc/wmlUpdate/blob/main/schema/config.schema.json)
+and [`examples/config/adapters.json`](https://github.com/yxxbc/wmlUpdate/blob/main/examples/config/adapters.json).
 
 ## `security`
 

@@ -23,23 +23,41 @@ type Config struct {
 	StateDir       string         `json:"state_dir,omitempty"`
 	Security       SecurityConfig `json:"security,omitempty"`
 	Download       DownloadConfig `json:"download,omitempty"`
+	// ManagerAdapters configures optional external package-manager adapters.
+	ManagerAdapters []ManagerAdapterConfig `json:"manager_adapters,omitempty"`
+}
+
+// ManagerAdapterConfig describes one external package-manager adapter.
+// It mirrors manager_adapters[] in updater.json (WUAP v1).
+type ManagerAdapterConfig struct {
+	ID        string            `json:"id"`
+	Enabled   bool              `json:"enabled,omitempty"`
+	Transport string            `json:"transport,omitempty"`
+	Command   string            `json:"command"`
+	Args      []string          `json:"args,omitempty"`
+	Timeout   time.Duration     `json:"timeout,omitempty"`
+	Env       map[string]string `json:"env,omitempty"`
 }
 
 // Source type values.
 const (
-	SourceGitHub = "github"
-	SourceStatic = "static"
-	SourceChain  = "chain"
-	SourceNewest = "newest"
+	SourceGitHub  = "github"
+	SourceStatic  = "static"
+	SourceChain   = "chain"
+	SourceNewest  = "newest"
+	SourceMirrors = "mirrors"
 )
 
 // SourceConfig describes GitHub Releases or a self-hosted manifest.
 type SourceConfig struct {
 	Type string `json:"type"`
 
-	// Chain tries sources in order. Newest checks sources concurrently and
-	// selects the highest eligible release.
+	// Chain tries sources in order. Newest checks sources concurrently. Mirrors
+	// adaptively orders healthy leaf sources and cools down failing ones.
 	Sources []SourceConfig `json:"sources,omitempty"`
+
+	// Health controls adaptive mirror scoring. It is only valid for mirrors.
+	Health MirrorHealthConfig `json:"health,omitempty"`
 
 	// GitHub Releases.
 	Owner             string `json:"owner,omitempty"`
@@ -57,6 +75,12 @@ type SourceConfig struct {
 
 	// AssetMirrors are URL templates for download failover.
 	AssetMirrors []string `json:"asset_mirrors,omitempty"`
+}
+
+// MirrorHealthConfig controls failure isolation and recovery for mirrors.
+type MirrorHealthConfig struct {
+	FailureThreshold int           `json:"failure_threshold,omitempty"`
+	Cooldown         time.Duration `json:"cooldown,omitempty"`
 }
 
 // PrereleaseFilter narrows GitHub results after the channel opt-in check.
@@ -164,6 +188,11 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 	if c.Install.Timeout < 0 || c.Download.Timeout < 0 {
 		return nil, errors.New("timeouts cannot be negative")
 	}
+	for i, a := range c.ManagerAdapters {
+		if a.Timeout < 0 {
+			return nil, fmt.Errorf("manager_adapters[%d].timeout cannot be negative", i)
+		}
+	}
 	cfg := &config.Config{
 		SchemaVersion:  config.CurrentSchemaVersion,
 		AppID:          c.AppID,
@@ -171,8 +200,12 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 		CurrentVersion: c.CurrentVersion,
 		StateDir:       c.StateDir,
 		Source: config.SourceConfig{
-			Type:              c.Source.Type,
-			Sources:           cloneSources(c.Source.Sources),
+			Type:    c.Source.Type,
+			Sources: cloneSources(c.Source.Sources),
+			Health: config.MirrorHealthConfig{
+				FailureThreshold: c.Source.Health.FailureThreshold,
+				Cooldown:         config.Duration(c.Source.Health.Cooldown),
+			},
 			Owner:             c.Source.Owner,
 			Repo:              c.Source.Repo,
 			APIBase:           c.Source.APIBase,
@@ -232,6 +265,17 @@ func (c *Config) internal(baseDir string) (*config.Config, error) {
 			OS: r.OS, Arch: r.Arch, Match: r.Match, Format: r.Format,
 		})
 	}
+	for _, a := range c.ManagerAdapters {
+		cfg.ManagerAdapters = append(cfg.ManagerAdapters, config.ManagerAdapterConfig{
+			ID:        a.ID,
+			Enabled:   a.Enabled,
+			Transport: a.Transport,
+			Command:   a.Command,
+			Args:      cloneSlice(a.Args),
+			Timeout:   config.Duration(a.Timeout),
+			Env:       cloneMap(a.Env),
+		})
+	}
 	if err := config.Prepare(cfg, baseDir); err != nil {
 		return nil, err
 	}
@@ -263,8 +307,12 @@ func cloneSources(s []SourceConfig) []config.SourceConfig {
 	out := make([]config.SourceConfig, len(s))
 	for i := range s {
 		out[i] = config.SourceConfig{
-			Type:              s[i].Type,
-			Sources:           cloneSources(s[i].Sources),
+			Type:    s[i].Type,
+			Sources: cloneSources(s[i].Sources),
+			Health: config.MirrorHealthConfig{
+				FailureThreshold: s[i].Health.FailureThreshold,
+				Cooldown:         config.Duration(s[i].Health.Cooldown),
+			},
 			Owner:             s[i].Owner,
 			Repo:              s[i].Repo,
 			APIBase:           s[i].APIBase,

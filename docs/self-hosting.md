@@ -32,6 +32,13 @@ distribute `signing-key.pub.pem`, or embed its base64 raw form in client config.
 The private key is 32 bytes of authority over every client channel: do not put it
 in the web root or a repository.
 
+`keygen` prints the SHA-256 public-key fingerprint. On POSIX systems `sign` and
+`publish` warn when the private key file is readable or writable by group or
+others; keep it at mode `0600`. A local key is recovery level L0: an encrypted
+off-device backup is your responsibility. See the repository
+[WML Identity design draft](https://github.com/yxxbc/wmlUpdate/blob/main/docs/identity.md)
+for recovery levels L0–L3.
+
 Key rotation: distribute a new client release that trusts the new public key
 before switching the channel to the new key. A client supports one public key.
 
@@ -219,13 +226,15 @@ A single static host is a single point of failure. Deploy the same manifest and
 assets to multiple hosts and configure either:
 
 - `source.manifest_urls` with ordered URLs for the same static channel;
-- a `source.type: chain` containing GitHub, static mirrors, jsDelivr, ghproxy,
+- `source.type: chain` containing GitHub, static mirrors, jsDelivr, ghproxy,
   Gitee and your own site;
+- `source.type: mirrors` with a health-scored pool of leaf GitHub/static mirrors;
 - `asset_mirrors` URL templates for artifact hosts.
 
 Fallback downloads must match the originally checked SHA-256. Mirrors cannot
 change the version or bytes. See
-[configuration](configuration.md#chain-automatic-failover).
+[configuration](configuration.md#chain-automatic-failover) and
+[adaptive mirror health](configuration.md#adaptive-mirrors-health-scoring).
 
 ## Multiple channels
 

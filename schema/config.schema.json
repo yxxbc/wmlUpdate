@@ -299,9 +299,76 @@
           "description": "Explicit HTTP(S)/SOCKS proxy URL. Overrides HTTP(S)_PROXY. Supports ${ENV_VAR}."
         }
       }
+    },
+    "manager_adapters": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Optional external package-manager adapters for policy=managed/auto. Disabled unless enabled=true. Older WML versions reject this additive v1 field; keep a matching client version. See docs/adapters.md.",
+      "items": {
+        "$ref": "#/$defs/managerAdapter"
+      }
     }
   },
   "$defs": {
+    "managerAdapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "command"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?=[A-Za-z0-9._-]{3,128}$)[A-Za-z0-9][A-Za-z0-9._-]*\\.[A-Za-z0-9._-]+$",
+          "description": "Stable namespaced adapter ID with at least one dot; must match describe.id and be unique within manager_adapters."
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Explicit opt-in. Disabled adapters are never started."
+        },
+        "transport": {
+          "enum": ["exec"],
+          "default": "exec",
+          "description": "Transport v1 is a configured absolute executable using NDJSON on stdin/stdout, with an argv array and no shell."
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\).+$",
+          "description": "Absolute path to the adapter executable. Relative paths, shell interpretation, newlines and NUL bytes are rejected; the process receives an argv array.",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\n\\r\\u0000]"
+              }
+            }
+          ]
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "default": [],
+          "description": "Arguments passed as an argv array; no shell or PATH lookup is used."
+        },
+        "timeout": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$",
+          "default": "30m",
+          "description": "Positive per-apply timeout (describe/status/cancel and discover/plan/refresh use shorter protocol caps)."
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Explicit environment variables for the adapter; values support ${ENV_VAR} expansion and unset variables fail configuration. The inherited environment is a minimal security baseline, not the full host environment."
+        }
+      }
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -314,7 +381,8 @@
             "github",
             "static",
             "chain",
-            "newest"
+            "newest",
+            "mirrors"
           ]
         },
         "owner": {
@@ -371,7 +439,27 @@
           "items": {
             "$ref": "#/$defs/source"
           },
-          "description": "Ordered sources for type=chain or type=newest. Nested source groups are rejected at runtime."
+          "description": "Ordered sources for type=chain or type=newest; health-scored leaf github/static sources for type=mirrors. Nested source groups are rejected at runtime."
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "failure_threshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 3,
+              "description": "Consecutive failures that start mirror cooldown."
+            },
+            "cooldown": {
+              "type": "string",
+              "pattern": "^[0-9]+(ns|us|µs|ms|s|m|h)$",
+              "default": "10m",
+              "description": "How long a failing mirror is skipped before a recovery probe."
+            }
+          },
+          "description": "Adaptive mirror health policy; only valid for type=mirrors."
         },
         "manifest_urls": {
           "type": "array",
@@ -441,6 +529,32 @@
             "required": [
               "sources"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mirrors"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sources"
+            ],
+            "properties": {
+              "sources": {
+                "maxItems": 16
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "health"
+              ]
+            }
           }
         },
         {

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/yxxbc/wmlUpdate/main/schema/config.schema.json",
+  "schema_version": 1,
+  "app_id": "com.example.myapp",
+  "channel": "stable",
+  "current_version": "1.0.0",
+  "source": {
+    "type": "mirrors",
+    "health": {
+      "failure_threshold": 3,
+      "cooldown": "10m"
+    },
+    "sources": [
+      {
+        "type": "github",
+        "owner": "acme",
+        "repo": "myapp",
+        "tag_prefix": "v",
+        "asset_mirrors": [
+          "https://ghproxy.net/https://github.com/{owner}/{repo}/releases/download/{tag}/{asset}"
+        ]
+      },
+      {
+        "type": "static",
+        "manifest_url": "https://updates.example.com/stable/manifest.json"
+      },
+      {
+        "type": "static",
+        "manifest_url": "https://mirror.example.net/stable/manifest.json"
+      }
+    ]
+  },
+  "asset_rules": [
+    {
+      "os": "linux",
+      "arch": "amd64",
+      "match": "myapp-{version}-linux-amd64.tar.gz",
+      "format": "tar.gz"
+    }
+  ],
+  "install": {
+    "type": "directory",
+    "path": "/opt/myapp",
+    "update_policy": "self"
+  },
+  "security": {
+    "public_key_file": "/etc/wml/myapp-signing.pub"
+  }
+}

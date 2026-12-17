@@ -28,6 +28,16 @@ const CurrentSchemaVersion = 1
 // MaxNewestSources bounds the number of simultaneous discovery requests.
 const MaxNewestSources = 8
 
+// MaxMirrorSources bounds the adaptive mirror pool.
+const MaxMirrorSources = 16
+
+// Mirror health defaults. A mirror starts at score 100; each failure costs
+// 25 points until it recovers by 20 points per success.
+const (
+	DefaultMirrorFailureThreshold = 3
+	DefaultMirrorCooldown         = 10 * time.Minute
+)
+
 // Config is the complete updater configuration. JSON is the only supported
 // format so it can be generated and consumed by any language.
 type Config struct {
@@ -42,17 +52,34 @@ type Config struct {
 	StateDir       string         `json:"state_dir,omitempty"`
 	Security       SecurityConfig `json:"security,omitempty"`
 	Download       DownloadConfig `json:"download,omitempty"`
+	// ManagerAdapters configures external package-manager adapters (WUAP v1).
+	ManagerAdapters []ManagerAdapterConfig `json:"manager_adapters,omitempty"`
 
 	// File is the absolute path of the loaded configuration file.
 	File string `json:"-"`
 }
 
+// ManagerAdapterConfig is one configured external package-manager adapter.
+type ManagerAdapterConfig struct {
+	ID        string            `json:"id"`
+	Enabled   bool              `json:"enabled,omitempty"`
+	Transport string            `json:"transport,omitempty"`
+	Command   string            `json:"command"`
+	Args      []string          `json:"args,omitempty"`
+	Timeout   Duration          `json:"timeout,omitempty"`
+	Env       map[string]string `json:"env,omitempty"`
+}
+
 // SourceConfig describes where releases are discovered and downloaded.
 type SourceConfig struct {
-	Type string `json:"type"` // github | static | chain | newest
+	Type string `json:"type"` // github | static | chain | newest | mirrors
 
-	// Chain tries sources in order; Newest checks them concurrently.
+	// Chain tries sources in order. Newest checks them concurrently. Mirrors
+	// adaptively orders healthy leaf sources and cools down failing ones.
 	Sources []SourceConfig `json:"sources,omitempty"`
+
+	// Health controls adaptive mirror scoring. It is only valid for mirrors.
+	Health MirrorHealthConfig `json:"health,omitempty"`
 
 	// GitHub
 	Owner             string `json:"owner,omitempty"`
@@ -72,6 +99,14 @@ type SourceConfig struct {
 	// fails. Placeholders: {url}, {owner}, {repo}, {tag}, {version}, {asset},
 	// {name}, {os}, {arch}.
 	AssetMirrors []string `json:"asset_mirrors,omitempty"`
+}
+
+// MirrorHealthConfig controls failure isolation and recovery for mirrors.
+type MirrorHealthConfig struct {
+	// FailureThreshold is the consecutive failure count that starts cooldown.
+	FailureThreshold int `json:"failure_threshold,omitempty"`
+	// Cooldown is how long a failing mirror is skipped before it may be probed.
+	Cooldown Duration `json:"cooldown,omitempty"`
 }
 
 // PrereleaseFilter narrows GitHub results after the channel opt-in check.
@@ -251,6 +286,16 @@ func ensureEOF(dec *json.Decoder) error {
 }
 
 var appIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+var adapterIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*\.[A-Za-z0-9._-]+$`)
+var windowsAbsPathPattern = regexp.MustCompile(`^[A-Za-z]:[\\/]`)
+var uncPathPattern = regexp.MustCompile(`^\\\\`) // UNC \\server\share
+
+const (
+	maxManagerAdapters    = 16
+	maxAdapterArgs        = 64
+	maxAdapterArgLen      = 2048
+	defaultAdapterTimeout = 30 * time.Minute
+)
 
 func (c *Config) finalize() error {
 	if c.SchemaVersion == 0 {
@@ -291,6 +336,9 @@ func (c *Config) finalize() error {
 		return err
 	}
 	if err := c.finalizeDownload(); err != nil {
+		return err
+	}
+	if err := c.finalizeManagerAdapters(); err != nil {
 		return err
 	}
 
@@ -400,6 +448,44 @@ func finalizeSourceConfig(sc *SourceConfig, path string, depth int) error {
 				return err
 			}
 		}
+	case "mirrors":
+		if depth > 0 {
+			return fmt.Errorf("%s: nested mirror pools are not supported", path)
+		}
+		if len(sc.Sources) == 0 {
+			return fmt.Errorf("%s.sources must contain at least one mirror source", path)
+		}
+		if len(sc.Sources) > MaxMirrorSources {
+			return fmt.Errorf("%s.sources must contain at most %d mirror sources", path, MaxMirrorSources)
+		}
+		if sc.ManifestURL != "" || len(sc.ManifestURLs) > 0 || sc.Owner != "" || sc.Repo != "" {
+			return fmt.Errorf("%s: mirror sources must be configured inside sources[]", path)
+		}
+		for i := range sc.Sources {
+			if err := finalizeSourceConfig(&sc.Sources[i], fmt.Sprintf("%s.sources[%d]", path, i), depth+1); err != nil {
+				return err
+			}
+			switch sc.Sources[i].Type {
+			case "github", "static":
+			default:
+				return fmt.Errorf("%s.sources[%d].type must be github or static for a mirror pool", path, i)
+			}
+		}
+		if sc.Health.FailureThreshold < 0 {
+			return fmt.Errorf("%s.health.failure_threshold cannot be negative", path)
+		}
+		if sc.Health.FailureThreshold == 0 {
+			sc.Health.FailureThreshold = DefaultMirrorFailureThreshold
+		}
+		if sc.Health.FailureThreshold > 100 {
+			return fmt.Errorf("%s.health.failure_threshold must be between 1 and 100", path)
+		}
+		if sc.Health.Cooldown < 0 {
+			return fmt.Errorf("%s.health.cooldown must be positive", path)
+		}
+		if sc.Health.Cooldown == 0 {
+			sc.Health.Cooldown = Duration(DefaultMirrorCooldown)
+		}
 	case "github":
 		if sc.Owner == "" || sc.Repo == "" {
 			return fmt.Errorf("%s.owner and %s.repo are required for GitHub sources", path, path)
@@ -454,7 +540,10 @@ func finalizeSourceConfig(sc *SourceConfig, path string, depth int) error {
 			sc.Headers = headers
 		}
 	default:
-		return fmt.Errorf("%s.type must be github, static, chain or newest, got %q", path, sc.Type)
+		return fmt.Errorf("%s.type must be github, static, chain, newest or mirrors, got %q", path, sc.Type)
+	}
+	if sc.Type != "mirrors" && (sc.Health.FailureThreshold != 0 || sc.Health.Cooldown != 0) {
+		return fmt.Errorf("%s.health is only valid for mirrors sources", path)
 	}
 	return nil
 }
@@ -656,6 +745,72 @@ func (c *Config) finalizeDownload() error {
 			return errors.New("download.proxy must be an http, https, socks5 or socks5h URL")
 		}
 		c.Download.Proxy = expanded
+	}
+	return nil
+}
+
+func (c *Config) finalizeManagerAdapters() error {
+	if len(c.ManagerAdapters) > maxManagerAdapters {
+		return fmt.Errorf("manager_adapters must contain at most %d entries", maxManagerAdapters)
+	}
+	seen := make(map[string]bool, len(c.ManagerAdapters))
+	for i := range c.ManagerAdapters {
+		a := &c.ManagerAdapters[i]
+		a.ID = strings.TrimSpace(a.ID)
+		if len(a.ID) < 3 || len(a.ID) > 128 || !adapterIDPattern.MatchString(a.ID) {
+			return fmt.Errorf("manager_adapters[%d].id %q must be a namespaced id containing a dot", i, a.ID)
+		}
+		if seen[a.ID] {
+			return fmt.Errorf("manager_adapters[%d].id duplicates %q", i, a.ID)
+		}
+		seen[a.ID] = true
+		a.Transport = strings.ToLower(strings.TrimSpace(a.Transport))
+		if a.Transport == "" {
+			a.Transport = "exec"
+		}
+		if a.Transport != "exec" {
+			return fmt.Errorf("manager_adapters[%d].transport must be exec, got %q", i, a.Transport)
+		}
+		if a.Command == "" || strings.TrimSpace(a.Command) == "" {
+			return fmt.Errorf("manager_adapters[%d].command is required", i)
+		}
+		if len(a.Command) > 4096 || strings.ContainsAny(a.Command, "\r\n\x00") {
+			return fmt.Errorf("manager_adapters[%d].command must be a single absolute path without newlines or NUL", i)
+		}
+		if !filepath.IsAbs(a.Command) && !windowsAbsPathPattern.MatchString(a.Command) && !uncPathPattern.MatchString(a.Command) && !strings.HasPrefix(a.Command, "/") {
+			return fmt.Errorf("manager_adapters[%d].command %q must be an absolute path", i, a.Command)
+		}
+		if len(a.Args) > maxAdapterArgs {
+			return fmt.Errorf("manager_adapters[%d].args must contain at most %d entries", i, maxAdapterArgs)
+		}
+		for j, arg := range a.Args {
+			if len([]rune(arg)) > maxAdapterArgLen {
+				return fmt.Errorf("manager_adapters[%d].args[%d] exceeds %d characters", i, j, maxAdapterArgLen)
+			}
+			if strings.ContainsAny(arg, "\x00") {
+				return fmt.Errorf("manager_adapters[%d].args[%d] contains NUL", i, j)
+			}
+		}
+		if a.Timeout < 0 {
+			return fmt.Errorf("manager_adapters[%d].timeout must be positive", i)
+		}
+		if a.Timeout == 0 {
+			a.Timeout = Duration(defaultAdapterTimeout)
+		}
+		if len(a.Env) > 0 {
+			env := make(map[string]string, len(a.Env))
+			for k, v := range a.Env {
+				if k == "" || strings.ContainsAny(k, "=\x00") {
+					return fmt.Errorf("manager_adapters[%d].env has invalid name %q", i, k)
+				}
+				ev, err := expandEnv(v)
+				if err != nil {
+					return fmt.Errorf("manager_adapters[%d].env[%s]: %w", i, k, err)
+				}
+				env[k] = ev
+			}
+			a.Env = env
+		}
 	}
 	return nil
 }

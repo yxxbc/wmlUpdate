@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/yxxbc/wmlUpdate/main/schema/config.schema.json",
+  "schema_version": 1,
+  "app_id": "com.example.myapp",
+  "channel": "stable",
+  "current_version": "1.4.2",
+  "source": {
+    "type": "static",
+    "manifest_url": "https://updates.example.com/myapp/stable/manifest.json"
+  },
+  "asset_rules": [
+    {"os": "darwin", "arch": "arm64", "match": "myapp-*-darwin-arm64.zip", "format": "zip"},
+    {"os": "windows", "arch": "amd64", "match": "myapp-*-windows-amd64.zip", "format": "zip"},
+    {"os": "linux", "arch": "amd64", "match": "myapp-*-linux-amd64.tar.gz", "format": "tar.gz"}
+  ],
+  "install": {
+    "type": "file",
+    "path": "/usr/bin/myapp",
+    "update_policy": "managed",
+    "manager": "spark.aptss"
+  },
+  "manager_adapters": [
+    {
+      "id": "org.example.spark-aptss",
+      "enabled": true,
+      "transport": "exec",
+      "command": "/usr/libexec/wml-adapters/spark-aptss",
+      "args": [],
+      "timeout": "30m",
+      "env": {}
+    }
+  ],
+  "security": {
+    "public_key_file": "keys/signing-key.pub.pem"
+  }
+}

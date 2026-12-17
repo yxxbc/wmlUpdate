@@ -215,6 +215,9 @@ for a complete example including Ctrl-C cancellation and server cleanup.
   release. If no eligible release can be established it returns
   `source_incomplete` instead of silently reporting an older release as the
   latest.
+- `mirrors` health-scores leaf GitHub/static sources, migrates away from a
+  failing mirror immediately and applies cooldown before probing it again. Health
+  state is best-effort cache data; it changes availability only.
 - Mirrors and fallback sources are untrusted for bytes: they may change
   availability, never the selected version or SHA-256. Never send tokens or
   configured source headers to another host.

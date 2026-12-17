@@ -7,6 +7,10 @@
 - `chain.json` — GitHub plus static mirrors with asset template failover, proxy
   placeholder and macOS metadata options.
 - `newest.json` — concurrent discovery across GitHub and independent mirrors.
+- `mirrors.json` — health-scored adaptive GitHub/static mirror pool with cooldown
+  and recovery.
+- `adapters.json` — optional external package-manager adapter (`manager_adapters`)
+  with a managed owner and absolute adapter executable.
 - `publish.json` — input to `wml-update publish`.
 
 These are templates. Replace the app ID, repository, URLs, paths, public key and
