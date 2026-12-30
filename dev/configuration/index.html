@@ -2628,7 +2628,10 @@ non-installing equivalent.</p>
 <h3 id="command-placeholders-and-relaunch">Command placeholders and relaunch<a class="headerlink" href="#command-placeholders-and-relaunch" title="Permanent link">&para;</a></h3>
 <p>After a successful install, <code>relaunch_path</code> is started detached with
 <code>relaunch_args</code>. A relaunch failure is a warning: the update itself succeeded.
-The process is not waited for.</p>
+The process is not waited for. Both accept the placeholders above; a
+<code>relaunch_path</code> that starts with a path placeholder such as
+<code>{target}/Contents/MacOS/MyApp</code> is expanded from the install plan instead of
+being resolved against the configuration file's directory.</p>
 <h2 id="manager_adapters"><code>manager_adapters</code><a class="headerlink" href="#manager_adapters" title="Permanent link">&para;</a></h2>
 <p>Optional array of up to 16 external package-manager adapters. Each entry is
 disabled unless <code>enabled: true</code>; routing applies only when <code>install.update_policy</code>

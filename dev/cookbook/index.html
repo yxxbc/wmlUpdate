@@ -1684,8 +1684,7 @@ it out of the ready line.</p>
   (<code>update</code>, <code>fetch</code>, <code>rollback</code>) may run at once; a second returns HTTP 409
   <code>job_conflict</code>.</li>
 <li>Subscribe to <code>GET /v1/jobs/{id}/events</code> with SSE. Reconnect with
-  <code>Last-Event-ID</code> to resume after a dropped stream. <code>POST
-  /v1/jobs/{id}/cancel</code> requests cooperative cancellation.</li>
+  <code>Last-Event-ID</code> to resume after a dropped stream. <code>POST /v1/jobs/{id}/cancel</code> requests cooperative cancellation.</li>
 <li>Jobs live in memory and disappear when the server restarts. Use <code>/v1/status</code>
   for durable installed state and <code>/v1/health</code> for liveness (no auth required).</li>
 <li>The default bind is loopback. <code>--allow-remote</code> requires TLS and additional

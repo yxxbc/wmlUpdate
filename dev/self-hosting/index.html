@@ -1685,8 +1685,7 @@ which is preferable when the host or CDN domain may change.</p>
 <p>A client may fetch the manifest at any instant. Publishing the manifest before
 its assets creates a window where every update fails. Some object stores allow
 copy-and-swap or versioned objects; if not, uploading assets first is sufficient.</p>
-<p>Deploy manifests with a short cache lifetime, for example <code>Cache-Control:
-no-cache</code> or <code>max-age=60, must-revalidate</code>. Versioned assets can be immutable:</p>
+<p>Deploy manifests with a short cache lifetime, for example <code>Cache-Control: no-cache</code> or <code>max-age=60, must-revalidate</code>. Versioned assets can be immutable:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="err">Cache-Control: public, max-age=31536000, immutable</span>
 </code></pre></div>
 <p>The updater honors ETag/Last-Modified and uses conditional requests.</p>
