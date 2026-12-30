@@ -54,6 +54,10 @@ All notable changes to this project are documented here. The format follows
   was interrupted, using a backward-compatible `target_existed` journal field,
   and records the installed version instead of leaving the new target
   unrecorded.
+- Keep an `install.relaunch_path` that starts with an install placeholder (for
+  example `{target}/Contents/MacOS/MyApp`) unanchored instead of joining it
+  with the configuration directory, which expanded to a doubled path after
+  installation and made the relaunch fail.
 
 ## [1.4.0] - 2026-12-17
 

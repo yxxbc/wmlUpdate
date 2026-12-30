@@ -568,7 +568,10 @@ The exact `os-arch` key wins, then the `os` key, then `path`.
 
 After a successful install, `relaunch_path` is started detached with
 `relaunch_args`. A relaunch failure is a warning: the update itself succeeded.
-The process is not waited for.
+The process is not waited for. Both accept the placeholders above; a
+`relaunch_path` that starts with a path placeholder such as
+`{target}/Contents/MacOS/MyApp` is expanded from the install plan instead of
+being resolved against the configuration file's directory.
 
 ## `manager_adapters`
 

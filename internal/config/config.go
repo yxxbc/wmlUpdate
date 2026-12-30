@@ -630,7 +630,7 @@ func (c *Config) finalizeInstall() error {
 		c.Install.WorkDir = p
 	}
 	if c.Install.RelaunchPath != "" {
-		p, err := expandPath(c.Install.RelaunchPath, base)
+		p, err := expandRelaunchPath(c.Install.RelaunchPath, base)
 		if err != nil {
 			return fmt.Errorf("install.relaunch_path: %w", err)
 		}
@@ -907,6 +907,52 @@ func expandPath(s, baseDir string) (string, error) {
 			return "", err
 		}
 		expanded = filepath.Join(home, expanded[1:])
+	}
+	if !filepath.IsAbs(expanded) {
+		expanded = filepath.Join(baseDir, expanded)
+	}
+	return filepath.Clean(expanded), nil
+}
+
+// relaunchPathPlaceholders are the install placeholders that resolve to an
+// absolute path on the host when the plan is applied (see
+// install.expandPlaceholders).
+var relaunchPathPlaceholders = [...]string{"{target}", "{install_dir}", "{artifact}", "{state_dir}"}
+
+// startsWithPathPlaceholder reports whether s starts with a placeholder that
+// expands to an absolute path, optionally followed by a path separator.
+func startsWithPathPlaceholder(s string) bool {
+	for _, placeholder := range relaunchPathPlaceholders {
+		if !strings.HasPrefix(s, placeholder) {
+			continue
+		}
+		rest := s[len(placeholder):]
+		if rest == "" || strings.HasPrefix(rest, "/") || strings.HasPrefix(rest, `\`) {
+			return true
+		}
+	}
+	return false
+}
+
+// expandRelaunchPath resolves ~ and environment variables like expandPath, but
+// keeps a path that begins with an install placeholder (for example
+// "{target}/Contents/MacOS/MyApp") for the install plan to expand. Joining it
+// with the config directory would turn it into "<config base>/{target}/…",
+// which expands to a broken path after installation.
+func expandRelaunchPath(s, baseDir string) (string, error) {
+	expanded, err := expandEnv(s)
+	if err != nil {
+		return "", err
+	}
+	if expanded == "~" || strings.HasPrefix(expanded, "~/") || strings.HasPrefix(expanded, `~\`) {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		expanded = filepath.Join(home, expanded[1:])
+	}
+	if startsWithPathPlaceholder(expanded) {
+		return filepath.Clean(expanded), nil
 	}
 	if !filepath.IsAbs(expanded) {
 		expanded = filepath.Join(baseDir, expanded)

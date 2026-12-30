@@ -193,3 +193,62 @@ func TestPrereleaseFilterConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestRelaunchPathPlaceholderIsNotAnchoredToConfigDir(t *testing.T) {
+	dir := t.TempDir()
+	path := writeConfig(t, dir, `{
+	  "app_id": "com.example.app",
+	  "source": {"type": "static", "manifest_url": "https://updates.example.com/manifest.json"},
+	  "install": {"type": "directory", "path": "/opt/myapp",
+	              "relaunch_path": "{target}/Contents/MacOS/MyApp", "relaunch_args": ["--updated"]}
+	}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The placeholder expands to the resolved install target when the plan is
+	// applied; anchoring it to the config directory would break the relaunch.
+	if cfg.Install.RelaunchPath != "{target}/Contents/MacOS/MyApp" {
+		t.Errorf("relaunch_path = %q, want the unanchored placeholder path", cfg.Install.RelaunchPath)
+	}
+	if len(cfg.Install.RelaunchArgs) != 1 || cfg.Install.RelaunchArgs[0] != "--updated" {
+		t.Errorf("relaunch_args = %q", cfg.Install.RelaunchArgs)
+	}
+	for _, placeholder := range []string{"{install_dir}", "{artifact}", "{state_dir}"} {
+		candidate, err := expandRelaunchPath(placeholder+"/helper", dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if candidate != placeholder+"/helper" {
+			t.Errorf("%s path = %q, want it unanchored", placeholder, candidate)
+		}
+	}
+}
+
+func TestRelaunchPathWithoutPlaceholderStillUsesConfigDir(t *testing.T) {
+	dir := t.TempDir()
+	path := writeConfig(t, dir, `{
+	  "app_id": "com.example.app",
+	  "source": {"type": "static", "manifest_url": "https://updates.example.com/manifest.json"},
+	  "install": {"type": "directory", "path": "/opt/myapp", "relaunch_path": "bin/myapp"}
+	}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(dir, "bin", "myapp"); cfg.Install.RelaunchPath != want {
+		t.Errorf("relaunch_path = %q, want %q", cfg.Install.RelaunchPath, want)
+	}
+	absolute := filepath.Join(dir, "already", "absolute")
+	cfg, err = Load(writeConfig(t, t.TempDir(), `{
+	  "app_id": "com.example.app",
+	  "source": {"type": "static", "manifest_url": "https://updates.example.com/manifest.json"},
+	  "install": {"type": "directory", "path": "/opt/myapp", "relaunch_path": "`+filepath.ToSlash(absolute)+`"}
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Install.RelaunchPath != absolute {
+		t.Errorf("absolute relaunch_path = %q, want %q", cfg.Install.RelaunchPath, absolute)
+	}
+}
