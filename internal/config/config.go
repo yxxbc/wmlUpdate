@@ -952,7 +952,9 @@ func expandRelaunchPath(s, baseDir string) (string, error) {
 		expanded = filepath.Join(home, expanded[1:])
 	}
 	if startsWithPathPlaceholder(expanded) {
-		return filepath.Clean(expanded), nil
+		// Keep the placeholder path as written: cleaning it would rewrite the
+		// separators on Windows and break the exact template.
+		return expanded, nil
 	}
 	if !filepath.IsAbs(expanded) {
 		expanded = filepath.Join(baseDir, expanded)
