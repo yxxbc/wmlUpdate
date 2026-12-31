@@ -105,4 +105,4 @@ WML_UPDATE_BIN=/tmp/wml-update php ecosystem/php/test_wml_update.php
 
 ## 兼容性
 
-目录中的 `version_line` 表示当前描述的发布线（`v1.4.0`）。适配器依赖文档化的 NDJSON 与 HTTP 契约；生产环境请将适配器版本与 `wml-update` 二进制一起固定。
+目录中的 `version_line` 表示当前描述的发布线（`v1.5.0`）。适配器依赖文档化的 NDJSON 与 HTTP 契约；生产环境请将适配器版本与 `wml-update` 二进制一起固定。

@@ -180,7 +180,7 @@ realistic check:
 ```bash
 mkdir sdk-consumer && cd sdk-consumer
 go mod init example.com/sdk-consumer
-go get github.com/yxxbc/wmlUpdate@v1.4.0
+go get github.com/yxxbc/wmlUpdate@v1.5.0
 ```
 
 ```go

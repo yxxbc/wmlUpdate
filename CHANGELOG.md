@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
 ### Added
 
 - `source.type: mirrors`, an additive health-scored pool of leaf GitHub/static

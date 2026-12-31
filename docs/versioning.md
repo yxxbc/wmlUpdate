@@ -4,7 +4,7 @@ WML Update follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## Current status
 
-- **`v1.4.0`** is the current stable release. `v1.3.0`, `v1.2.0`, `v1.1.0` and `v1.0.0` remain
+- **`v1.5.0`** is the current stable release. `v1.4.0`, `v1.3.0`, `v1.2.0`, `v1.1.0` and `v1.0.0` remain
   available as historical releases; they freeze the public Go API and package
   import path.
 - `v0.1.0` was the initial public preview. It remains permanently available for

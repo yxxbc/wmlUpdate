@@ -223,7 +223,7 @@ before adopting one.
 ## Compatibility
 
 The catalog records the release line it describes (`version_line`, currently
-`v1.4.0`). Adapters target the documented NDJSON and HTTP contracts; additive
+`v1.5.0`). Adapters target the documented NDJSON and HTTP contracts; additive
 protocol fields are ignored, while breaking changes require a major version as
 described in the [versioning policy](https://github.com/yxxbc/wmlUpdate/blob/main/docs/versioning.md).
 Pin the adapter version alongside the `wml-update` binary in production.

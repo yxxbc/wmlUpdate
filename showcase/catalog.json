@@ -2,7 +2,7 @@
   "schema_version": 1,
   "title": "WML Showcase",
   "updated": "2026-12-17",
-  "version_line": "v1.4.0",
+  "version_line": "v1.5.0",
   "results": "showcase/results.json",
   "scenarios": [
     {
