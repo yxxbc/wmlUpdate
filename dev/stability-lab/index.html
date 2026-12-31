@@ -1405,8 +1405,8 @@ test suite so a normal <code>go test ./...</code> stays fast.</p>
 </tr>
 <tr>
 <td><code>concurrency</code></td>
-<td>Multiple CLI <code>update</code> processes on one installation; coalesced SDK checks with and without one canceled waiter; read-only target directory</td>
-<td>One writer wins, others observe <code>up_to_date</code>; overlapping checks issue one discovery request; canceling one waiter does not cancel the flight; permission failure preserves the old installation</td>
+<td>Multiple CLI <code>update</code> processes on one installation; coalesced SDK checks with and without one canceled waiter, and with the last waiter cancelling; two SDK <code>Apply</code> calls on one checked snapshot; read-only target directory</td>
+<td>One writer wins, others observe <code>up_to_date</code>; overlapping checks issue one discovery request; canceling one waiter does not cancel the flight (canceling the last one does); only the lock winner writes and keeps one backup; permission failure preserves the old installation</td>
 </tr>
 <tr>
 <td><code>soak</code></td>
