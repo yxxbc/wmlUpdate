@@ -238,6 +238,9 @@ const (
 	StatusUpdated        = "updated"
 	StatusDownloaded     = "downloaded"
 	StatusApplyScheduled = "apply_scheduled"
+	// StatusUpToDate means the installation already reached the checked
+	// release (for example a concurrent Apply won the lock); nothing was written.
+	StatusUpToDate = "up_to_date"
 )
 
 // Result describes a completed Apply.

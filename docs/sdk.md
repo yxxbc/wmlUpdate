@@ -178,6 +178,7 @@ Result statuses:
 | `StatusUpdated` | Installed in-process |
 | `StatusDownloaded` | `install.type=external`; artifact path returned |
 | `StatusApplyScheduled` | Deferred helper scheduled |
+| `StatusUpToDate` | The installation already reached the checked release (for example a concurrent `Apply` won the lock); nothing was written |
 
 ### Windows / running executable
 
@@ -244,7 +245,11 @@ With configured external package-manager adapters, additional stable codes are
   `Options.CoalesceChecks`, overlapping checks with the same explicit current
   version share one discovery; each caller still receives its own `Update`
   value, and a caller's cancellation does not abort the others.
-- `Apply` takes a per-application file lock; mutating calls are serialized.
+- `Apply` takes a per-application file lock; mutating calls are serialized. A
+  serialized `Apply` that finds the installation already at or past the checked
+  release (for example another caller applied the same snapshot first) returns
+  `StatusUpToDate` without writing again. Cancelling a context that is waiting
+  for the lock returns the `cancelled` code promptly.
 - An `Update` is an opaque checked snapshot. Call `Check` and `Apply` in the same
   process; do not serialize it or construct it manually.
 - `Apply` does not exit or restart the host. That remains your decision.

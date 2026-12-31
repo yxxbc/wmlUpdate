@@ -530,6 +530,20 @@ func (e *Engine) ApplyChecked(ctx context.Context, chk *Check, opts UpdateOption
 	if err := e.recover(mgr); err != nil {
 		return nil, err
 	}
+	// A concurrent Apply may have installed the checked release while this
+	// call waited for the lock. The installation state is authoritative here:
+	// do not write the same release twice or report a stale previous version.
+	if st.InstalledVersion != "" {
+		if installed, parseErr := version.Parse(st.InstalledVersion); parseErr == nil &&
+			installed.Compare(chk.Release.Version) >= 0 {
+			res := cloneResult(chk.Result)
+			res.Status = StatusUpToDate
+			res.CurrentVersion = installed.String()
+			e.recordCheck(st)
+			_ = e.store.Save(st)
+			return res, nil
+		}
+	}
 	return e.installChecked(ctx, st, mgr, chk, opts)
 }
 
@@ -755,6 +769,11 @@ func (e *Engine) Status() (*state.State, error) {
 func (e *Engine) acquire(ctx context.Context) (*lock.Lock, error) {
 	lk, err := lock.Acquire(ctx, e.cfg.StateDir, e.lockWait)
 	if err != nil {
+		// Waiting for the lock respects the caller's context; report that as a
+		// cancellation rather than a busy lock so callers do not retry it.
+		if ctx.Err() != nil {
+			return nil, wrap("cancelled", ctx.Err())
+		}
 		return nil, wrap("locked", err)
 	}
 	return lk, nil

@@ -54,6 +54,13 @@ All notable changes to this project are documented here. The format follows
   was interrupted, using a backward-compatible `target_existed` journal field,
   and records the installed version instead of leaving the new target
   unrecorded.
+- Cancelling a context while `Apply` waits for another writer's lock now returns
+  the `cancelled` code promptly instead of `locked`.
+- A serialized `Apply` that finds the checked release already installed (for
+  example two callers share one checked snapshot and the first wins the lock)
+  returns `StatusUpToDate` without rewriting the target or adding a second
+  backup. The SDK exports `StatusUpToDate`; `Apply` results can now be
+  `up_to_date`.
 - Keep an `install.relaunch_path` that starts with an install placeholder (for
   example `{target}/Contents/MacOS/MyApp`) unanchored instead of joining it
   with the configuration directory, which expanded to a doubled path after

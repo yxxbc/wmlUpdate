@@ -22,6 +22,9 @@ func suiteConcurrency(ctx context.Context, r *runner) {
 	r.caseRun(ctx, "concurrency", "sdk-cancel-one-waiter", func(c context.Context) (outcome, error) {
 		return runCancelOneWaiter(c, r.ws)
 	})
+	r.caseRun(ctx, "concurrency", "sdk-concurrent-applies-single-writer", func(c context.Context) (outcome, error) {
+		return runConcurrentSDKApplies(c, r.ws)
+	})
 	if canTestReadOnly() {
 		r.caseRun(ctx, "concurrency", "read-only-target-fails-safely", func(c context.Context) (outcome, error) {
 			return runReadOnlyTarget(c, r.ws)
@@ -327,5 +330,108 @@ func runReadOnlyTarget(ctx context.Context, ws *Workspace) (outcome, error) {
 		"exit_code":   res.ExitCode,
 		"error_code":  errorCode(res),
 		"target_kept": "1.0.0",
+	}}, nil
+}
+
+// Two goroutines Apply one checked snapshot at the same time. The file lock
+// serializes them: exactly one writes and reports updated, the other observes
+// the installed release and reports up_to_date without a second swap or backup.
+func runConcurrentSDKApplies(ctx context.Context, ws *Workspace) (outcome, error) {
+	dir := filepath.Join(ws.Root, "concurrency", "sdk-applies")
+	if err := FreshDir(dir); err != nil {
+		return outcome{}, err
+	}
+	target := filepath.Join(dir, "app", "current")
+	stateDir := filepath.Join(dir, "state")
+	cfg, err := ws.WriteConfig(ConfigParams{
+		Name:           "concurrency-sdk-applies",
+		InstallType:    "directory",
+		Target:         target,
+		StateDir:       stateDir,
+		CurrentVersion: "1.0.0",
+	})
+	if err != nil {
+		return outcome{}, err
+	}
+	if err := SeedDirectory(target, "1.0.0"); err != nil {
+		return outcome{}, err
+	}
+	if res := ws.RunCLI(ctx, cfg, nil, "mark", "--version", "1.0.0"); res.ExitCode != 0 {
+		return outcome{}, fmt.Errorf("mark: %s", cliFailure(res))
+	}
+	if err := ws.PublishDirectory("2.0.0", VersionFiles("2.0.0")); err != nil {
+		return outcome{}, err
+	}
+	u, err := wmlupdate.New(wmlupdate.Options{
+		ConfigPath:     cfg,
+		CurrentVersion: "1.0.0",
+		CoalesceChecks: true,
+	})
+	if err != nil {
+		return outcome{}, err
+	}
+	defer u.Close()
+	update, err := u.Check(ctx)
+	if err != nil {
+		return outcome{}, err
+	}
+	if update == nil || !update.Available || update.Version != "2.0.0" {
+		return outcome{}, fmt.Errorf("check update=%+v", update)
+	}
+	type applyResult struct {
+		result *wmlupdate.Result
+		err    error
+	}
+	results := make([]applyResult, 2)
+	var wg sync.WaitGroup
+	for i := range results {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			results[i].result, results[i].err = u.Apply(ctx, update, wmlupdate.ApplyOptions{})
+		}(i)
+	}
+	wg.Wait()
+	updated, upToDate := 0, 0
+	for i, r := range results {
+		if r.err != nil {
+			return outcome{}, fmt.Errorf("apply %d: %w", i, r.err)
+		}
+		switch r.result.Status {
+		case wmlupdate.StatusUpdated:
+			updated++
+		case wmlupdate.StatusUpToDate:
+			upToDate++
+		default:
+			return outcome{}, fmt.Errorf("apply %d status=%q", i, r.result.Status)
+		}
+	}
+	if updated != 1 || upToDate != 1 {
+		return outcome{}, fmt.Errorf("updated=%d up_to_date=%d, want one writer", updated, upToDate)
+	}
+	if err := CheckInstalled(target, "directory", "2.0.0"); err != nil {
+		return outcome{}, err
+	}
+	st, err := ws.ReadState(stateDir)
+	if err != nil {
+		return outcome{}, err
+	}
+	if st.InstalledVersion != "2.0.0" || st.Pending != nil {
+		return outcome{}, fmt.Errorf("final state: %+v", st)
+	}
+	if len(st.Backups) != 1 {
+		return outcome{}, fmt.Errorf("backups=%d, want 1", len(st.Backups))
+	}
+	stages, err := LeftoverStages(target)
+	if err != nil {
+		return outcome{}, err
+	}
+	if len(stages) != 0 {
+		return outcome{}, fmt.Errorf("staging directories remain: %v", stages)
+	}
+	return outcome{details: map[string]any{
+		"updated":    updated,
+		"up_to_date": upToDate,
+		"backups":    len(st.Backups),
 	}}, nil
 }

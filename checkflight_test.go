@@ -102,3 +102,48 @@ func TestSDKCoalescesCheckWithoutSharingCallerCancellation(t *testing.T) {
 		t.Fatalf("completed flight must not cache the check, requests = %d, err = %v", requests.Load(), err)
 	}
 }
+
+// When every waiter leaves, the shared work is canceled instead of running on
+// unattended, and a later caller starts a fresh flight rather than joining it.
+func TestCheckflightCancelsSharedFlightWhenLastWaiterLeaves(t *testing.T) {
+	g := &checkflight.Group[int]{}
+	var calls atomic.Int32
+	var sharedCancelled atomic.Bool
+	started := make(chan struct{})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	errc := make(chan error, 1)
+	go func() {
+		_, err := g.Do(ctx, "key", func(ctx context.Context) (int, error) {
+			if calls.Add(1) == 1 {
+				close(started)
+			}
+			<-ctx.Done()
+			sharedCancelled.Store(true)
+			return 0, ctx.Err()
+		})
+		errc <- err
+	}()
+	<-started
+	cancel()
+	if err := <-errc; !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled waiter error = %v", err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for !sharedCancelled.Load() && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if !sharedCancelled.Load() {
+		t.Fatal("shared flight kept running after its last waiter left")
+	}
+	if got := g.Waiters(); got != 0 {
+		t.Fatalf("waiters = %d after last cancellation, want 0", got)
+	}
+	value, err := g.Do(context.Background(), "key", func(context.Context) (int, error) { return 7, nil })
+	if err != nil || value != 7 {
+		t.Fatalf("fresh flight = %d, %v", value, err)
+	}
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("shared work calls = %d, want 1", got)
+	}
+}
